@@ -1,11 +1,11 @@
-"""Aceptación obligatoria del Aviso de Privacidad y de los términos de uso, y declaración del cliente antes de cargar información de terceros — Asistente y Validador de Migración · SINCO A&F.
+"""Aceptación obligatoria del Aviso de Privacidad, y declaración del cliente antes de cargar información de terceros — Asistente y Validador de Migración · SINCO A&F.
 
 Dos controles, los dos APAGADOS por defecto (se encienden en los Secrets de Streamlit; apagarlos es volver atrás)
 -------------------------------------------------------------------------------------------------------------
 1. PANTALLA DE INGRESO  ([consentimiento] activo = true). Sin aceptar no se llega a ninguna etapa (el código corre en el servidor; no se salta desde el navegador).
-   Paso 1: el correo. Si ese correo ya aceptó la versión vigente del Aviso Y de los términos, entra directo. Si no, paso 2: nombre, empresa o NIT, las dos casillas (desmarcadas) —el Aviso de Privacidad y los
-   términos de uso— y el botón ACEPTAR Y CONTINUAR (deshabilitado hasta marcar las dos). La evidencia (quién, cuándo, cada casilla, versión del aviso, versión de los términos y versión de la app) se guarda en
-   Supabase con registrar_aceptacion(). Si no se puede guardar o verificar, NO se deja entrar: mensaje claro y botón de reintentar. Si cambia la versión del aviso o de los términos, se vuelve a pedir.
+   Paso 1: el correo. Si ese correo ya aceptó la versión vigente del Aviso, entra directo. Si no, paso 2: nombre, empresa o NIT, la casilla del Aviso de Privacidad (desmarcada) y el botón ACEPTAR Y CONTINUAR
+   (deshabilitado hasta marcarla). La evidencia (quién, cuándo, la casilla, versión del aviso y versión de la app) se guarda en Supabase con registrar_aceptacion(). Si no se puede guardar o verificar,
+   NO se deja entrar: mensaje claro y botón de reintentar. Si cambia la versión del aviso, se vuelve a pedir. (No hay «términos y condiciones» aparte: los dos textos son el aviso y la declaración del cliente.)
 2. DECLARACIÓN DEL CLIENTE  ([consentimiento] declaracion_cliente = true, además de activo = true). UNA vez por etapa y por sesión, antes de la primera carga de información de terceros, hay que marcar la
    declaración (el cliente es Responsable, tiene la autorización de los titulares, instruye a SINCOSOFT como Encargado). Hasta marcarla, los cargadores de archivos con terceros o NIT quedan deshabilitados.
    Cada declaración se guarda en Supabase con registrar_declaracion_cliente() (correo, etapa, versión del texto y versión de la app); si no se puede guardar, no se habilitan los cargadores (reintentar).
@@ -16,12 +16,9 @@ Configuración (Secrets de Streamlit; sin valores secretos aquí):
     [consentimiento]
     activo = true
     aviso_version = "1.0"                         # obligatoria (la define jurídica; el aviso trae la vigencia en blanco)
-    aviso_fecha = "dd/mm/aaaa"                    # opcional: fecha de vigencia
+    aviso_fecha = "dd/mm/aaaa"                    # opcional: fecha de vigencia; también llena el espacio en blanco «rige a partir del ____» del aviso
     aviso_url = "https://..."                     # el enlace del aviso ... o  aviso_texto = \"\"\"...\"\"\"  ... o  aviso_archivo = "otro.md"
                                                   # Si no se pone ninguno, se usa el archivo aviso_privacidad.md que va junto a la app.
-    terminos_version = "1.0"                      # obligatoria
-    terminos_url = "https://..."                  # el enlace de los términos ... o  terminos_texto = \"\"\"...\"\"\"  (hace falta al menos uno)
-    terminos_fecha = "dd/mm/aaaa"                 # opcional
     declaracion_cliente = true                    # opcional: enciende la declaración del cliente antes de cargar terceros
 Supabase se toma de la sección [seguimiento] (url y clave_publica), la misma que usa el seguimiento.
 """
@@ -46,7 +43,6 @@ SITIO_URL = "https://www.sinco.co/"
 TEXTO_AVISO = ("He leído el Aviso de Privacidad de PLATAFORMA DE PARAMETRIZACIÓN, MIGRACIÓN Y VALIDACIÓN DE INFORMACIÓN CONTABLE y autorizo a SINCOSOFT S.A.S., NIT 830.021.894-9, "
                "para tratar mis datos personales como usuario de la plataforma, con las finalidades allí descritas. Conozco que puedo conocer, actualizar, rectificar y suprimir mis datos "
                "y revocar esta autorización a través de datos_personales@sinco.co.")
-TEXTO_TERMINOS = "He leído y acepto los términos y condiciones de uso de la aplicación Asistente y Validador de Migración – SINCO A&F."
 TEXTO_DECLARACION = ("Declaro, que la empresa a la que represento es Responsable del Tratamiento de los datos personales contenidos en este archivo, que cuenta con la autorización de sus titulares "
                      "o con una causal legal que la exime de obtenerla, y que instruye a SINCOSOFT S.A.S., como Encargado, para tratarlos únicamente con las finalidades de parametrización, "
                      "migración, carga de saldos y validación contable del sistema contratado.")
@@ -92,6 +88,15 @@ def _leer_archivo_aviso(nombre):
         return ""
 
 
+def con_vigencia(texto, fecha):
+    """Llena el espacio en blanco de la vigencia del aviso («rige a partir del ______») con la fecha de aviso_fecha de los Secrets. Así la fecha se cambia en UN solo lugar (no hay que editar el texto legal).
+    Sin fecha, o si el texto no tiene ese espacio en blanco (por ejemplo, un aviso propio ya con fecha), lo devuelve igual."""
+    fecha = str(fecha or "").strip()
+    if not fecha or not texto:
+        return texto
+    return re.sub(r"(rige a partir del )_{3,}", lambda m: m.group(1) + fecha, texto, count=1)
+
+
 def configuracion(cfg=None, seg=None):
     """(datos, faltantes). 'datos' trae las versiones y los documentos vigentes; 'faltantes' dice qué falta configurar (lista vacía = todo listo)."""
     cfg = _secreto("consentimiento") if cfg is None else cfg
@@ -104,19 +109,14 @@ def configuracion(cfg=None, seg=None):
     av_url, av_txt = str(cfg.get("aviso_url") or "").strip(), str(cfg.get("aviso_texto") or "").strip()
     if not av_url and not av_txt:
         av_txt = _leer_archivo_aviso(str(cfg.get("aviso_archivo") or AVISO_ARCHIVO_POR_DEFECTO).strip())
+    av_fecha = str(cfg.get("aviso_fecha") or "").strip()
+    av_txt = con_vigencia(av_txt, av_fecha)
     if not av_ver:
         faltantes.append("aviso_version")
     if not av_url and not av_txt:
         faltantes.append("el texto del aviso (aviso_url, aviso_texto o el archivo aviso_privacidad.md)")
-    ter_ver = str(cfg.get("terminos_version") or "").strip()
-    ter_url, ter_txt = str(cfg.get("terminos_url") or "").strip(), str(cfg.get("terminos_texto") or "").strip()
-    if not ter_ver:
-        faltantes.append("terminos_version")
-    if not ter_url and not ter_txt:
-        faltantes.append("terminos_url o terminos_texto")
     datos = {"url": url, "clave": clave,
-             "aviso_version": av_ver, "aviso_fecha": str(cfg.get("aviso_fecha") or "").strip(), "aviso_url": av_url, "aviso_texto": av_txt,
-             "terminos_version": ter_ver, "terminos_fecha": str(cfg.get("terminos_fecha") or "").strip(), "terminos_url": ter_url, "terminos_texto": ter_txt}
+             "aviso_version": av_ver, "aviso_fecha": av_fecha, "aviso_url": av_url, "aviso_texto": av_txt}
     return datos, faltantes
 
 
@@ -143,17 +143,15 @@ def _llamar_rpc(url, clave, funcion, parametros):
 
 
 def ya_acepto(datos, correo):
-    """True si ese correo ya aceptó las versiones VIGENTES del aviso y de los términos. Lanza excepción si no se puede consultar."""
-    r = _llamar_rpc(datos["url"], datos["clave"], "consentimiento_ya_acepto",
-                    {"p_correo": correo, "p_aviso_version": datos["aviso_version"], "p_terminos_version": datos["terminos_version"]})
+    """True si ese correo ya aceptó la versión VIGENTE del aviso. Lanza excepción si no se puede consultar."""
+    r = _llamar_rpc(datos["url"], datos["clave"], "consentimiento_ya_acepto", {"p_correo": correo, "p_aviso_version": datos["aviso_version"]})
     return r is True
 
 
 def registrar(datos, nombre, correo, empresa, version_app=""):
     """Guarda la evidencia de la aceptación. Devuelve True solo si Supabase confirmó el registro. Lanza excepción si falla."""
     r = _llamar_rpc(datos["url"], datos["clave"], "registrar_aceptacion",
-                    {"p_nombre": nombre, "p_correo": correo, "p_empresa": empresa, "p_aviso_version": datos["aviso_version"], "p_terminos_version": datos["terminos_version"],
-                     "p_acepta_aviso": True, "p_acepta_terminos": True, "p_app_version": version_app or ""})
+                    {"p_nombre": nombre, "p_correo": correo, "p_empresa": empresa, "p_aviso_version": datos["aviso_version"], "p_acepta_aviso": True, "p_app_version": version_app or ""})
     return r in ("registrado", "ya_aceptado")
 
 
@@ -188,11 +186,11 @@ def autorizado(datos=None):
         if faltantes:
             return False
     ok = st.session_state.get("_consent_ok")
-    return bool(ok) and ok.get("aviso") == datos["aviso_version"] and ok.get("terminos") == datos["terminos_version"]
+    return bool(ok) and ok.get("aviso") == datos["aviso_version"]
 
 
 def _dar_acceso(datos, correo):
-    st.session_state["_consent_ok"] = {"correo": correo, "aviso": datos["aviso_version"], "terminos": datos["terminos_version"]}
+    st.session_state["_consent_ok"] = {"correo": correo, "aviso": datos["aviso_version"]}
     for k in ("_consent_error", "_consent_paso", "_consent_msgs"):
         st.session_state.pop(k, None)
     st.rerun()
@@ -239,13 +237,6 @@ def _documentos(datos):
     if datos["aviso_texto"]:
         with st.expander("Leer el Aviso de Privacidad"):
             st.markdown(datos["aviso_texto"])
-    fecha = f' · {html.escape(datos["terminos_fecha"])}' if datos["terminos_fecha"] else ""
-    enlace = (f'<a href="{html.escape(datos["terminos_url"])}" target="_blank" rel="noopener noreferrer">Consultar términos ↗</a>' if datos["terminos_url"] else "")
-    st.markdown(f'<div class="cs-doc"><div class="n">📋 Términos y condiciones de uso</div>'
-                f'<div class="d">Condiciones de uso de la plataforma · Versión {html.escape(datos["terminos_version"])}{fecha}</div>{enlace}</div>', unsafe_allow_html=True)
-    if datos["terminos_texto"]:
-        with st.expander("Leer los términos y condiciones"):
-            st.markdown(datos["terminos_texto"])
 
 
 def _aviso(texto):
@@ -254,7 +245,7 @@ def _aviso(texto):
 
 def _paso_correo(datos):
     _cabecera()
-    st.markdown('<div class="cs-h">Antes de comenzar</div><div class="cs-p">Escribe tu correo electrónico. Si ya aceptaste el aviso y los términos vigentes, ingresas directo.</div>', unsafe_allow_html=True)
+    st.markdown('<div class="cs-h">Antes de comenzar</div><div class="cs-p">Escribe tu correo electrónico. Si ya aceptaste el aviso vigente, ingresas directo.</div>', unsafe_allow_html=True)
     correo = st.text_input("Correo electrónico", key="_consent_correo_in", placeholder="usuario@empresa.com")
     for m in st.session_state.get("_consent_msgs") or []:
         _aviso(m)
@@ -280,17 +271,16 @@ def _paso_correo(datos):
 def _paso_completo(datos, version_app):
     correo = st.session_state.get("_consent_correo", "")
     _cabecera()
-    st.markdown('<div class="cs-h">Antes de comenzar</div><div class="cs-p">Por favor, consulta los siguientes documentos y confirma tu aceptación para ingresar a la plataforma.</div>', unsafe_allow_html=True)
+    st.markdown('<div class="cs-h">Antes de comenzar</div><div class="cs-p">Por favor, consulta el siguiente documento y confirma tu aceptación para ingresar a la plataforma.</div>', unsafe_allow_html=True)
     _documentos(datos)
     st.text_input("Correo electrónico", value=correo, disabled=True, key="_consent_correo_fijo")
     nombre = st.text_input("Nombre completo", key="_consent_nombre")
     empresa = st.text_input("Empresa o NIT", key="_consent_empresa")
     acepta_aviso = st.checkbox(TEXTO_AVISO, key="_consent_chk_aviso", value=False)
-    acepta_ter = st.checkbox(TEXTO_TERMINOS, key="_consent_chk_terminos", value=False)
     for m in st.session_state.get("_consent_msgs") or []:
         _aviso(m)
     hubo_fallo = bool(st.session_state.get("_consent_error"))
-    if st.button("REINTENTAR" if hubo_fallo else "ACEPTAR Y CONTINUAR", key="_consent_btn_aceptar", type="primary", use_container_width=True, disabled=not (acepta_aviso and acepta_ter)):
+    if st.button("REINTENTAR" if hubo_fallo else "ACEPTAR Y CONTINUAR", key="_consent_btn_aceptar", type="primary", use_container_width=True, disabled=not acepta_aviso):
         st.session_state.pop("_consent_msgs", None)
         st.session_state.pop("_consent_error", None)
         problemas = []
@@ -313,7 +303,7 @@ def _paso_completo(datos, version_app):
         for k in ("_consent_paso", "_consent_error", "_consent_msgs"):
             st.session_state.pop(k, None)
         st.rerun()
-    st.caption("El acceso estará disponible después de aceptar ambas condiciones.")
+    st.caption("El acceso estará disponible después de aceptar el aviso.")
     _pie()
 
 
