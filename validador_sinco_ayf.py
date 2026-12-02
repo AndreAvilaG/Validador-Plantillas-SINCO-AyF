@@ -2478,16 +2478,16 @@ FRASES_AMIGABLES = {
         'accion': 'Se recomienda separar las palabras con espacios para que el nombre se lea completo y claro en el sistema.',
         'rutas': [],
     },
-    'Dirección sin número.': {
-        'titulo': 'Dirección genérica o que no corresponde a una dirección',
-        'ocurre': 'Recomendación: estas direcciones son un texto genérico o no permiten identificar una ubicación. No impide la migración.',
+    'Dirección sin estructura adecuada.': {
+        'titulo': 'Dirección sin estructura adecuada',
+        'ocurre': 'Recomendación: estas direcciones no tienen la estructura de una dirección (por ejemplo «No aplica», «sin información», un texto genérico, o calle o carrera sin número de placa). No impide la migración.',
         'accion': 'Se recomienda escribir la dirección con nomenclatura oficial (calle o carrera y número); para ubicaciones rurales, vereda, finca, parcela, kilómetro o una referencia geográfica.',
         'rutas': [],
     },
-    'Dirección urbana incompleta.': {
-        'titulo': 'Dirección urbana incompleta',
-        'ocurre': 'Recomendación: estas direcciones tienen calle o carrera pero les falta el número de placa. No impide la migración.',
-        'accion': 'Se recomienda completar la dirección con la nomenclatura oficial: calle o carrera y número de identificación.',
+    'Email de Tesorería sin diligenciar.': {
+        'titulo': 'Email de Tesorería sin diligenciar',
+        'ocurre': 'Recomendación: sin el Email de Tesorería no se puede enviar la notificación de pagos al tercero. No impide la migración.',
+        'accion': 'Se recomienda diligenciar el Email de Tesorería de estos terceros.',
         'rutas': [],
     },
     'Descripción de cuenta extensa.': {
@@ -2582,8 +2582,8 @@ FRASES_AMIGABLES = {
     },
     'Información bancaria incompleta.': {
         'titulo': 'Información bancaria incompleta',
-        'ocurre': 'Información bancaria: Si se diligencia cualquiera de los siguientes campos: Banco, Tipo de cuenta, Número de cuenta o Email de Tesorería, será obligatorio completar todos los demás campos de información bancaria. No se permite diligenciar solo algunos de ellos.',
-        'accion': 'Completa las cuatro columnas del tercero, o deja las cuatro vacías si no tiene información bancaria.',
+        'ocurre': 'Información bancaria: Banco, Tipo de cuenta y Número de cuenta son obligatorios y deben diligenciarse los tres. Si se diligencia cualquiera de ellos, o el Email de Tesorería, es obligatorio completar los tres. No se permite diligenciar solo algunos de ellos.',
+        'accion': 'Completa Banco, Tipo de cuenta y Número de cuenta del tercero, o deja vacías las cuatro columnas si no tiene información bancaria.',
         'rutas': []},
     'Campo obligatorio en cero.': {
         'titulo': 'Campo obligatorio en cero',
@@ -4635,14 +4635,18 @@ _GRUPOS_RECOMENDACION = {
         'Terceros con los mismos nombres',
         'Se identificaron terceros con razones sociales coincidentes.',
         'Verifica si son el mismo tercero (por ejemplo, un error al digitar el número) o si es correcto.'),
-    'Dirección sin número.': (
-        'Dirección genérica o que no corresponde a una dirección',
-        'Recomendación: estas direcciones son un texto genérico o no permiten identificar una ubicación. No impide la migración.',
+    'Dirección sin estructura adecuada.': (
+        'Dirección sin estructura adecuada',
+        'Recomendación: estas direcciones no tienen la estructura de una dirección (por ejemplo «No aplica», «sin información», un texto genérico, o calle o carrera sin número de placa). No impide la migración.',
         'Se recomienda escribir la dirección con nomenclatura oficial (calle o carrera y número); para ubicaciones rurales, vereda, finca, parcela, kilómetro o una referencia geográfica.'),
-    'Dirección urbana incompleta.': (
-        'Dirección urbana incompleta',
-        'Recomendación: estas direcciones tienen calle o carrera pero les falta el número de placa. No impide la migración.',
-        'Se recomienda completar la dirección con la nomenclatura oficial: calle o carrera y número de identificación.'),
+    'Razón social con palabras pegadas.': (
+        'Razón social con palabras pegadas',
+        'Algunas razones sociales parecen tener palabras pegadas (sin espacios entre ellas).',
+        'Se recomienda separar las palabras con espacios para que el nombre se lea completo y claro en el sistema. No es un error.'),
+    'Email de Tesorería sin diligenciar.': (
+        'Email de Tesorería sin diligenciar',
+        'Recomendación: sin el Email de Tesorería no se puede enviar la notificación de pagos al tercero. No impide la migración.',
+        'Se recomienda diligenciar el Email de Tesorería de estos terceros.'),
     'Cuenta bancaria sin banco/número de cuenta en la descripción': (
         'Cuentas bancarias sin información suficiente para su identificación',
         'Algunas cuentas bancarias no incluyen en su descripción el nombre de la entidad financiera y/o el número de cuenta.',
@@ -5548,9 +5552,9 @@ def validar_terceros(df, tipos_id, bancos, ciudades_depto, ciiu, tributarios=('0
     # Información bancaria: Banco, Tipo Cuenta, Número cuenta y Email Tesorería van JUNTAS. La plantilla tiene dos versiones de nombres
     # (Banco / Tipo Cuenta / Número cuenta / Email Tesorería y TerBanco / TerTipoCuentaB / TerCuentaB / TerEmailTes): se aceptan las dos.
     # Solo entran al grupo las columnas que existan en el archivo.
-    _grupo_bancario = [col for col in (
+    _grupo_bancario = [col for col in (       # el trío OBLIGATORIO: Banco, Tipo Cuenta y Número cuenta (el Email de Tesorería ya no lo es: ver c_email_tes)
         c_banco or _col('TerBanco'), _col('Tipo Cuenta') or _col('TerTipoCuentaB'),
-        _col('Número cuenta') or _col('Numero cuenta') or _col('TerCuentaB'), _col('Email Tesorería') or _col('Email Tesoreria') or _col('TerEmailTes')
+        _col('Número cuenta') or _col('Numero cuenta') or _col('TerCuentaB')
     ) if col is not None]
     c_depto   = _col('TerDepartamento') or _col('Departamento')
     c_ciudad  = _col('TerCiudad') or _col('Ciudad')
@@ -5680,12 +5684,13 @@ def validar_terceros(df, tipos_id, bancos, ciudades_depto, ciiu, tributarios=('0
         direc = _v(row, c_direccion)
         if direc:
             clase_dir = _clasificar_direccion(direc)
+            # Un solo aviso, «Dirección sin estructura adecuada» (antes eran dos tarjetas: genérica e incompleta), siempre como recomendación
             if clase_dir == 'generica':
                 errores.append((fila, 'Dirección', 'advertencia',
-                    f'💡 La Dirección "{direc}" es un texto genérico o no corresponde a una dirección. {_MSG_DIRECCION_GENERAL}', 'Dirección sin número.'))
+                    f'💡 La Dirección "{direc}" es un texto genérico o no corresponde a una dirección. {_MSG_DIRECCION_GENERAL}', 'Dirección sin estructura adecuada.'))
             elif clase_dir == 'incompleta':
                 errores.append((fila, 'Dirección', 'advertencia',
-                    f'💡 La Dirección "{direc}" parece una dirección urbana incompleta: falta el número de placa. {_MSG_DIRECCION_GENERAL}', 'Dirección urbana incompleta.'))
+                    f'💡 La Dirección "{direc}" parece una dirección urbana incompleta: falta el número de placa. {_MSG_DIRECCION_GENERAL}', 'Dirección sin estructura adecuada.'))
             # Una dirección «ambigua» (referencias, lugares o números sin calle) NO se avisa: Andrea decidió no mostrar esa recomendación
         # Razón social con palabras pegadas: recomendación POR FILA, con la razón social (desde el 2-dic-2026, por pedido de Andrea: antes solo se contaba y no decía cuáles eran)
         razon = _v(row, c_rs)
@@ -5749,21 +5754,28 @@ def validar_terceros(df, tipos_id, bancos, ciudades_depto, ciiu, tributarios=('0
             errores.append((fila, 'Banco', 'logica',
                 f'🔵 El código de banco "{ban}" no existe en el catálogo de bancos del sistema.{_pista_banco}',
                 'Banco no válido.'))
-        # Si se diligencia CUALQUIERA de las columnas de información bancaria, deben estar diligenciadas TODAS (o ninguna). Es UN solo error por
-        # fila (así el reporte junta en un solo punto las filas que tienen el mismo faltante); su columna nombra las que faltan unidas con « / »
-        # y el Excel marcado pinta cada una de esas celdas.
+        # Banco, Tipo de cuenta y Número de cuenta van JUNTOS y son obligatorios los tres: si se diligencia cualquiera de ellos, o el Email de
+        # Tesorería, deben venir los tres (DATO INVÁLIDO por fila; su columna nombra las que faltan unidas con « / » y el Excel marcado pinta
+        # cada una de esas celdas). El Email de Tesorería, en cambio, es una RECOMENDACIÓN cuando falta y el trío está completo (sin él no se
+        # puede enviar la notificación de pagos, pero no impide la migración). Cambio del 2-dic-2026, pedido de Andrea.
+        _email_tes = _v(row, c_email_tes) if c_email_tes else ''
         if len(_grupo_bancario) >= 2:
             _llenas_banco = [str(c) for c in _grupo_bancario if _v(row, c)]
-            if _llenas_banco and len(_llenas_banco) < len(_grupo_bancario):
-                _faltan_banco = [str(c) for c in _grupo_bancario if not _v(row, c)]
+            _faltan_banco = [str(c) for c in _grupo_bancario if not _v(row, c)]
 
-                def _unir(xs):
-                    return xs[0] if len(xs) == 1 else ', '.join(xs[:-1]) + ' y ' + xs[-1]
+            def _unir(xs):
+                return xs[0] if len(xs) == 1 else ', '.join(xs[:-1]) + ' y ' + xs[-1]
+            if _faltan_banco and (_llenas_banco or _email_tes):
+                _tiene = _unir(_llenas_banco + ([str(c_email_tes)] if _email_tes else []))
                 errores.append((fila, ' / '.join(_faltan_banco), 'formato',
-                    f'❌ El tercero tiene diligenciado {_unir(_llenas_banco)} pero {"falta" if len(_faltan_banco) == 1 else "faltan"} {_unir(_faltan_banco)}. '
-                    f'Información bancaria: Si se diligencia cualquiera de los siguientes campos: Banco, Tipo de cuenta, Número de cuenta o Email de Tesorería, será obligatorio completar '
-                    f'todos los demás campos de información bancaria. No se permite diligenciar solo algunos de ellos.',
+                    f'❌ El tercero tiene diligenciado {_tiene} pero {"falta" if len(_faltan_banco) == 1 else "faltan"} {_unir(_faltan_banco)}. '
+                    f'Información bancaria: Banco, Tipo de cuenta y Número de cuenta son obligatorios y deben diligenciarse los tres. Si se diligencia cualquiera de ellos, '
+                    f'o el Email de Tesorería, es obligatorio completar los tres. No se permite diligenciar solo algunos de ellos.',
                     'Información bancaria incompleta.'))
+            elif _llenas_banco and not _faltan_banco and c_email_tes and not _email_tes:
+                errores.append((fila, str(c_email_tes), 'advertencia',
+                    f'💡 Email de Tesorería sin diligenciar en el tercero "{_v(row, c_num)}".',
+                    'Email de Tesorería sin diligenciar.'))
         dep, ciu = _v(row, c_depto), _v(row, c_ciudad)
         if dep and ciu:
             _d = str(dep).split('.')[0].strip().zfill(2)
