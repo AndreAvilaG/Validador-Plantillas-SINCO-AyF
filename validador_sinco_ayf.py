@@ -2490,6 +2490,12 @@ FRASES_AMIGABLES = {
         'accion': 'Se recomienda diligenciar el Email de Tesorería de estos terceros.',
         'rutas': [],
     },
+    'Calidades tributarias sin diligenciar.': {
+        'titulo': 'Calidades tributarias sin diligenciar',
+        'ocurre': 'Recomendación: Declarante de renta y Agente retenedor de ICA son obligatorias; las demás calidades tributarias no lo son. Si no se diligencian, el sistema asumirá por defecto la opción «No». Las calidades tributarias registradas son utilizadas por el sistema como criterio para determinar y calcular los impuestos correspondientes. No impide la migración.',
+        'accion': 'Revisa con el cliente si alguno de estos terceros tiene alguna de esas calidades tributarias y diligéncialas; si no aplica, puedes dejarlas vacías (se asumirá «No»).',
+        'rutas': [],
+    },
     'Descripción de cuenta extensa.': {
         'titulo': 'Descripciones de cuentas extensas',
         'ocurre': 'La descripción de la cuenta contable es demasiado extensa y puede dificultar su visualización completa en algunos campos del sistema.',
@@ -4643,6 +4649,10 @@ _GRUPOS_RECOMENDACION = {
         'Razón social con palabras pegadas',
         'Algunas razones sociales parecen tener palabras pegadas (sin espacios entre ellas).',
         'Se recomienda separar las palabras con espacios para que el nombre se lea completo y claro en el sistema. No es un error.'),
+    'Calidades tributarias sin diligenciar.': (
+        'Calidades tributarias sin diligenciar',
+        'Recomendación: si no se diligencian las calidades tributarias que no son obligatorias, el sistema asumirá por defecto la opción «No». Estas calidades son utilizadas por el sistema como criterio para determinar y calcular los impuestos correspondientes.',
+        'Revisa si alguno de estos terceros tiene alguna de esas calidades; si no aplica, puedes dejarlas vacías. No impide la migración.'),
     'Email de Tesorería sin diligenciar.': (
         'Email de Tesorería sin diligenciar',
         'Recomendación: sin el Email de Tesorería no se puede enviar la notificación de pagos al tercero. No impide la migración.',
@@ -4814,7 +4824,22 @@ def _render_tarjeta_recomendacion(t, key_base):
             )
 
 
-def _render_recomendaciones(advertencias, titulo="Recomendaciones"):
+_E1_INTRO_ERRORES = ('Se identificaron inconsistencias en la información que deben corregirse para garantizar una migración exitosa de la plantilla. '
+                     'Estos ajustes son necesarios para continuar con el proceso.')
+
+
+def _e1_titulo_recomendaciones(nombre):
+    """Etapa 1: título de la sección de recomendaciones. Terceros usa el texto pedido; PUC y Centros de Costos, el mismo con su nombre."""
+    return 'Recomendaciones para mejorar la información de terceros' if str(nombre).strip().lower() == 'terceros' else f'Recomendaciones para mejorar la información — {nombre}'
+
+
+def _e1_intro_recomendaciones(nombre):
+    de_que = 'de los terceros' if str(nombre).strip().lower() == 'terceros' else 'de la plantilla'
+    return (f'Se identificaron datos que sería conveniente completar o actualizar para mejorar la calidad de la información {de_que}. '
+            'Estas recomendaciones no impiden la migración y pueden ser atendidas antes o después del proceso.')
+
+
+def _render_recomendaciones(advertencias, titulo="Recomendaciones", intro=None):
     """Muestra las recomendaciones (advertencias) como una lista plana de
     tarjetas — una por tipo de observación, sin anidar por columna, con la
     misma estructura visual que los resultados de validación — para que el
@@ -4865,6 +4890,8 @@ def _render_recomendaciones(advertencias, titulo="Recomendaciones"):
         '</div></div>',
         unsafe_allow_html=True
     )
+    if intro:
+        st.markdown(f'<div style="font-size:13px;color:#475569;margin:-6px 2px 12px 2px">{intro}</div>', unsafe_allow_html=True)
     _slug_titulo = re.sub(r'\W+', '_', titulo).strip('_').lower()
     for _i, t in enumerate(tarjetas):
         _slug_card = re.sub(r'\W+', '_', t['titulo']).strip('_').lower()[:40]
@@ -5345,6 +5372,9 @@ def _es_ciudad_exterior(dep, ciu, ciudades_depto):
       · los dos son códigos pero el del departamento no existe en Colombia (un código inventado para una ciudad extranjera).
     Una ciudad colombiana mal escrita, o un código de ciudad equivocado dentro de un departamento colombiano, NO cuenta: sigue siendo un error normal."""
     es_codigo = lambda x: re.fullmatch(r'\d+(\.0+)?', str(x).strip()) is not None
+    # Un código en ceros («0», «00», «000») no es un país distinto: es un dato mal diligenciado y debe salir como error, no como tercero del exterior.
+    if any(es_codigo(v) and int(str(v).split('.')[0]) == 0 for v in (dep, ciu)):
+        return False
     for valor in (dep, ciu):
         if not es_codigo(valor) and not _es_lugar_colombiano(valor):
             return True
@@ -5729,6 +5759,11 @@ def validar_terceros(df, tipos_id, bancos, ciudades_depto, ciiu, tributarios=('0
             errores.append((fila, ' / '.join(pendientes_trib), 'formato',
                 f'❌ Información tributaria no diligenciada: {"falta" if len(pendientes_trib) == 1 else "faltan"} {", ".join(pendientes_trib)}. Este dato es obligatorio y debe diligenciarse {_como}.',
                 'Información tributaria no diligenciada.'))
+        _opc_vacias = [nombre_sn for col_sn, nombre_sn in _cols_sn if col_sn is not None and nombre_sn not in _TRIBUTARIAS_OBLIGATORIAS and _v(row, col_sn) == '']
+        if _opc_vacias:
+            errores.append((fila, ' / '.join(_opc_vacias), 'advertencia',
+                f'💡 Calidades tributarias sin diligenciar en el tercero "{_v(row, c_num)}": {", ".join(_opc_vacias)}. Si no se diligencian, el sistema asumirá «No».',
+                'Calidades tributarias sin diligenciar.'))
         for col_sn, nombre_sn in _cols_sn:
             val_sn = _v(row, col_sn)
             if val_sn and val_sn not in tributarios:
@@ -7065,7 +7100,7 @@ def render_resultado_etapa1(errores, nombre, archivo_orig=None, df_orig=None):
         return
 
     if total_errores > 0:
-        st.markdown(f'<div style="background:#FEF2F2;border:1px solid #FECACA;border-left:4px solid {C_RED};border-radius:8px;padding:12px 16px;font-size:13px;color:#7F1D1D">⚠️ Hemos identificado algunas inconsistencias en tus plantillas. A continuación encontrarás el detalle de cada una junto con la información necesaria para corregirlas.</div>', unsafe_allow_html=True)
+        st.markdown(f'<div style="background:#FEF2F2;border:1px solid #FECACA;border-left:4px solid {C_RED};border-radius:8px;padding:12px 16px;font-size:13px;color:#7F1D1D">⚠️ {_E1_INTRO_ERRORES}</div>', unsafe_allow_html=True)
         st.markdown(
             f'<div style="background:#FFF7ED;border:1px solid #FED7AA;border-left:4px solid {C_ORANGE};border-radius:8px;'
             f'padding:10px 14px;font-size:12px;color:#92400E;margin-top:6px">'
@@ -7146,7 +7181,7 @@ def render_resultado_etapa1(errores, nombre, archivo_orig=None, df_orig=None):
                     _render_tarjetas_inconsistencia(errs_col)
 
     if len(advertencias) > 0:
-        _render_recomendaciones(advertencias, titulo=f"Recomendaciones — {nombre}")
+        _render_recomendaciones(advertencias, titulo=_e1_titulo_recomendaciones(nombre), intro=_e1_intro_recomendaciones(nombre))
 
 
 
