@@ -466,73 +466,8 @@ def es_fecha_valida(v):
     return False
 
 def limpiar_nit(v):
-    s = str(v).strip().lstrip("'")
-    if len(re.findall(r'-', s)) >= 2 and re.fullmatch(r'[\d.\- ]+', s):         # RNC dominicano con guiones (1-30-12345-6, 001-1234567-8): solo los dígitos. El NIT colombiano (un guion) no cambia
-        s = re.sub(r'\D', '', s)
-    try: return str(int(float(str(s).replace(',','').strip().lstrip("'"))))
-    except: return str(s).strip().lstrip("'")
-
-
-# ── República Dominicana: el número de identificación se llama RNC en vez de NIT ──
-_ENCABEZADOS_RNC = {'rnc', 'rnc/cedula', 'rnc / cedula', 'rnc o cedula', 'rnc/cedula de identidad', 'no. rnc', 'no rnc', 'numero rnc', 'nro rnc', 'nro. rnc', 'rnc/ced'}
-
-
-def _alias_rnc(df):
-    """Si la plantilla trae la columna RNC (República Dominicana) en vez de NIT, la reconoce como el número de identificación: la renombra a NIT por dentro y deja anotado en df.attrs el
-    rótulo ('RNC') y el encabezado original, para que los avisos hablen de RNC y el Excel marcado pinte la columna correcta. Si ya existe la columna NIT no toca nada (Colombia)."""
-    if df is None or not hasattr(df, 'columns') or 'NIT' in df.columns:
-        return df
-    for c in df.columns:
-        if _sin_tildes(str(c)).strip().lower() in _ENCABEZADOS_RNC:
-            salida = df.rename(columns={c: 'NIT'})
-            salida.attrs = dict(df.attrs)
-            salida.attrs['id_label'] = 'RNC'
-            salida.attrs['id_columna'] = str(c).strip()
-            return salida
-    return df
-
-
-def _a_rnc(texto):
-    return re.sub(r'\bNIT\b', 'RNC', str(texto))
-
-
-def _rotular_errores(errores, df):
-    """Para una plantilla con RNC: los avisos dicen RNC (no NIT) y la columna se llama como el encabezado del archivo. Para las demás devuelve la misma lista."""
-    atributos = getattr(df, 'attrs', None) or {}
-    if atributos.get('id_label') != 'RNC':
-        return errores
-    columna = atributos.get('id_columna') or 'RNC'
-    salida = []
-    for e in errores:
-        e = list(e)
-        if 'NIT' in str(e[1]):
-            e[1] = ' / '.join(columna if p.strip() == 'NIT' else p.strip() for p in str(e[1]).split(' / '))
-        e[3] = _a_rnc(e[3])
-        salida.append(tuple(e))
-    return salida
-
-
-def _marcar_id_label(df):
-    """Recuerda en la sesión que el cliente trabaja con RNC, para que las tarjetas, el PDF y la insignia del cliente digan RNC."""
-    try:
-        if df is not None and (getattr(df, 'attrs', None) or {}).get('id_label') == 'RNC':
-            st.session_state['_id_label'] = 'RNC'
-    except Exception:
-        pass
-
-
-def _id_label_actual():
-    try:
-        return st.session_state.get('_id_label') or 'NIT'
-    except Exception:
-        return 'NIT'
-
-
-def _ficha_id(info):
-    """La ficha (texto de la tarjeta) con RNC en lugar de NIT cuando el cliente trabaja con RNC."""
-    if not info or _id_label_actual() != 'RNC':
-        return info
-    return {k: (_a_rnc(v) if isinstance(v, str) else v) for k, v in info.items()}
+    try: return str(int(float(str(v).replace(',','').strip().lstrip("'"))))
+    except: return str(v).strip().lstrip("'")
 
 def limpiar_codigo(v):
     """Normaliza códigos (cuenta, CC) leídos por pandas como float: '13059512.0' → '13059512'.
@@ -1050,9 +985,6 @@ def parsear_empresa_de_informe(contenido):
                 dv = m.group(3).strip()
                 if dv: nit = f"{nit}-{dv}"
                 return nombre, nit
-            m = re.search(r'^(.*?)\s*-\s*RNC\s+(\d[\d\-\.\s]*)$', celda, re.IGNORECASE)        # República Dominicana
-            if m:
-                return m.group(1).strip(), re.sub(r'\D', '', m.group(2))
     except Exception:
         pass
     return '', ''
@@ -1383,7 +1315,7 @@ def _solo_hoja_migracion_cacheado(contenido):
 
 
 @st.cache_data(show_spinner="Revisando tu plantilla…")
-def _validar_si_cacheado(contenido, libro, huella_refs, _ctx, permitir_nominales=False):
+def _validar_si_cacheado(contenido, libro, huella_refs, _ctx):
     """Lee y valida Saldos Iniciales una sola vez por archivo: si ni la plantilla
     ni los informes de referencia cambian, el resultado se reutiliza al instante."""
     df, error_lectura = leer_plantilla(BytesIO(contenido), 'si')
@@ -1391,7 +1323,7 @@ def _validar_si_cacheado(contenido, libro, huella_refs, _ctx, permitir_nominales
         return None, error_lectura, None, None, None
     puc_info, equiv_ok, config_dif, puc_info_otro = _ctx['refs'](libro)
     errores, total_deb, total_cre = validar_saldos_iniciales(
-        df, _ctx['nits'], puc_info, _ctx['cc'], equiv_ok, config_dif, puc_info_otro, permitir_nominales)
+        df, _ctx['nits'], puc_info, _ctx['cc'], equiv_ok, config_dif, puc_info_otro)
     errores = list(errores) + errores_numero_como_texto(contenido, 'si') + errores_filas_tras_hueco(df)
     return df, None, errores, total_deb, total_cre
 
@@ -1585,9 +1517,8 @@ def _errores_debito_credito(fila, debito, credito):
     return sal
 
 
-def validar_saldos_iniciales(df, nits_validos=None, puc_info=None, cc_aux=None, cuentas_equiv_ok=None, config_difiere=None, puc_info_contraparte=None, permitir_cuentas_nominales=False):
+def validar_saldos_iniciales(df, nits_validos=None, puc_info=None, cc_aux=None, cuentas_equiv_ok=None, config_difiere=None, puc_info_contraparte=None):
     """Retorna lista de errores con (fila, columna, tipo, mensaje_simple, mensaje_tecnico)"""
-    df = _alias_rnc(df)                       # RNC (República Dominicana) = NIT
     errores = []
     total_deb = 0.0
     total_cre = 0.0
@@ -1623,7 +1554,7 @@ def validar_saldos_iniciales(df, nits_validos=None, puc_info=None, cc_aux=None, 
             errores.append((fila, 'Cuenta Contable', 'formato',
                 f'El valor "{cuenta}" en la Cuenta Contable no es un número válido. Ingresa solo dígitos numéricos.',
                 'No numérico.'))
-        elif cuenta[0] not in ('1', '2', '3', '8', '9') and not (permitir_cuentas_nominales and cuenta[0] in ('4', '5', '6', '7')):   # RD con saldos que no son a 31 de diciembre: las cuentas de resultado sí llevan saldo
+        elif cuenta[0] not in ('1', '2', '3', '8', '9'):
             _clase_nombre = {'4': 'Ingresos', '5': 'Gastos', '6': 'Costos de Ventas', '7': 'Costos de Producción'}.get(cuenta[0], 'de resultado')
             errores.append((fila, 'Cuenta Contable', 'logica',
                 f'La cuenta "{cuenta}" es una cuenta de {_clase_nombre} (clase {cuenta[0]}). '
@@ -1705,7 +1636,7 @@ def validar_saldos_iniciales(df, nits_validos=None, puc_info=None, cc_aux=None, 
         errores.append((None, 'Balance', 'general', _msg,
             f'Plantilla desbalanceada. Diferencia: {abs(diferencia):,.2f}'))
 
-    return _rotular_errores(errores, df), total_deb, total_cre
+    return errores, total_deb, total_cre
 
 
 def _texto_clave(v):
@@ -1735,7 +1666,6 @@ def _fecha_clave(v):
     return t if pd.isna(f) else f.strftime('%Y-%m-%d')
 
 def validar_movimientos(df, nits_validos=None, tipos_doc_validos=None, rangos_consecutivos=None, puc_info=None, cc_aux=None, cuentas_equiv_ok=None, config_difiere=None, puc_info_contraparte=None):
-    df = _alias_rnc(df)                       # RNC (República Dominicana) = NIT
     errores = []
     consecutivos_vistos = {}
     docs_balance = {}
@@ -1823,14 +1753,6 @@ def validar_movimientos(df, nits_validos=None, tipos_doc_validos=None, rangos_co
                 errores.append((fila, 'Factura del proveedor', 'formato',
                     'En los documentos de tipo CP (cuenta por pagar) la Factura del proveedor es obligatoria. Por favor diligencia este campo con el número de la factura del proveedor.',
                     'Factura del proveedor obligatoria en CP.'))
-
-        # ── Factura del proveedor: longitud máxima de 50 caracteres (en cualquier tipo de documento) ──
-        if col_factura_prov is not None:
-            _fp = str(row.get(col_factura_prov, '')).replace('\u00a0', ' ').strip()
-            if _fp.lower() not in ('', 'nan', 'none', '<na>') and len(_fp) > 50:
-                errores.append((fila, 'Factura del proveedor', 'formato',
-                    f'La Factura del proveedor tiene {len(_fp)} caracteres y la longitud máxima aceptada es de 50. Por favor acórtala: deja solo el número de la factura (si son varias facturas, registra cada una en su propio documento).',
-                    'Factura del proveedor supera 50 caracteres.'))
 
         # ── Consecutivo ──
         if consec in ('', 'nan', 'NAN', 'None', 'NONE', 'NaN', '<NA>'):
@@ -2000,7 +1922,7 @@ def validar_movimientos(df, nits_validos=None, tipos_doc_validos=None, rangos_co
         '⚠️ El sistema verificará al importar: que los movimientos de un mismo documento tengan la misma tasa de cambio.',
     ]
 
-    return _rotular_errores(errores, df), advertencias
+    return errores, advertencias
 
 
 # Valores de ERROR de Excel tal como se guardan por dentro del .xlsx (en español Excel muestra #N/A como #N/D, #VALUE! como #¡VALOR!, etc.)
@@ -2070,7 +1992,6 @@ def leer_plantilla(archivo, tipo):
     try:
         df = pd.read_excel(archivo, sheet_name='MIGRACION', header=0, engine='openpyxl',
                            keep_default_na=False, na_values=[''])
-        df = _alias_rnc(df)                                   # RNC (República Dominicana) = NIT
         if tipo == 'si':
             cols_req = ['Cuenta Contable', 'NIT', 'Centro Costos', 'Débito', 'Crédito']
         else:
@@ -2328,12 +2249,6 @@ FRASES_AMIGABLES = {
         'accion': 'Diligencia este campo con el número de la factura del proveedor.',
         'rutas': [],
     },
-    'Factura del proveedor supera 50 caracteres.': {
-        'titulo': 'Factura del proveedor demasiado larga',
-        'ocurre': 'La Factura del proveedor admite máximo 50 caracteres y estas filas la superan (por ejemplo, varias facturas escritas en una sola celda o un texto descriptivo).',
-        'accion': 'Deja solo el número de la factura. Si son varias facturas, registra cada una en su propio documento; las observaciones van en el concepto.',
-        'rutas': [],
-    },
     'Factura del Proveedor duplicada.': {
         'titulo': 'Factura duplicada',
         'ocurre': 'El mismo número de Factura del Proveedor aparece más de una vez para el mismo NIT.',
@@ -2480,14 +2395,14 @@ FRASES_AMIGABLES = {
     },
     'Dirección sin número.': {
         'titulo': 'Dirección genérica o que no corresponde a una dirección',
-        'ocurre': 'Recomendación: estas direcciones son un texto genérico o no permiten identificar una ubicación. No impide la migración.',
-        'accion': 'Se recomienda escribir la dirección con nomenclatura oficial (calle o carrera y número); para ubicaciones rurales, vereda, finca, parcela, kilómetro o una referencia geográfica.',
+        'ocurre': 'Estas direcciones son un texto genérico, el nombre de una ciudad o no permiten identificar una ubicación.',
+        'accion': 'Escribe la dirección con nomenclatura oficial (calle o carrera y número); para ubicaciones rurales, vereda, finca, parcela, kilómetro o una referencia geográfica.',
         'rutas': [],
     },
     'Dirección urbana incompleta.': {
         'titulo': 'Dirección urbana incompleta',
-        'ocurre': 'Recomendación: estas direcciones tienen calle o carrera pero les falta el número de placa. No impide la migración.',
-        'accion': 'Se recomienda completar la dirección con la nomenclatura oficial: calle o carrera y número de identificación.',
+        'ocurre': 'Estas direcciones tienen calle o carrera pero les falta el número de placa.',
+        'accion': 'Completa la dirección con la nomenclatura oficial: calle o carrera y número de identificación.',
         'rutas': [],
     },
     'Descripción de cuenta extensa.': {
@@ -2498,8 +2413,8 @@ FRASES_AMIGABLES = {
     },
     'Cuenta maestra con atributos.': {
         'titulo': 'Cuentas maestras con atributos',
-        'ocurre': 'Las cuentas maestras solo agrupan: no deben requerir tercero ni centro de costo.',
-        'accion': 'En las cuentas maestras, pon N en Requiere Centro Costo y en Requiere Tercero.',
+        'ocurre': 'Las cuentas maestras solo agrupan: no deben requerir tercero ni centro de costo, y su plazo debe ser 0.',
+        'accion': 'En las cuentas maestras, pon N en Requiere Centro Costo y en Requiere Tercero, y 0 en Plazo.',
         'rutas': [],
     },
     'Columnas de la plantilla no reconocidas.': {
@@ -2556,12 +2471,6 @@ FRASES_AMIGABLES = {
         'accion': 'Verifique y corrija la información: cada número de cuenta debe aparecer una sola vez.',
         'rutas': [],
     },
-    'Teléfono obligatorio.': {
-        'titulo': 'Teléfono obligatorio',
-        'ocurre': 'El número de teléfono es un campo obligatorio.',
-        'accion': 'Por favor, ingresa un número de teléfono válido para continuar.',
-        'rutas': [],
-    },
     'Nombre contacto principal obligatorio.': {
         'titulo': 'Nombre contacto principal obligatorio',
         'ocurre': 'El campo Nombre contacto principal es obligatorio. Si no cuenta con un contacto principal diferente, diligencie el mismo nombre del tercero.',
@@ -2602,18 +2511,6 @@ FRASES_AMIGABLES = {
         'ocurre': 'El código de banco no existe en el catálogo de bancos del sistema.',
         'accion': 'Verifica el código o consulta el catálogo de bancos de la plantilla.',
         'rutas': []},
-    'Dígito de verificación solo para NIT.': {
-        'titulo': 'Dígito de verificación en un tercero que no es NIT',
-        'ocurre': 'El dígito de verificación solo aplica al tipo de identificación NIT; estos terceros tienen otro tipo (por ejemplo cédula) y traen el campo diligenciado.',
-        'accion': 'Deja vacío el dígito de verificación de los terceros que no son NIT.',
-        'rutas': [],
-    },
-    'Dígito de verificación inválido.': {
-        'titulo': 'Dígito de verificación inválido',
-        'ocurre': 'El dígito de verificación debe ser un solo dígito, de 0 a 9.',
-        'accion': 'Corrige el valor: escribe un solo dígito (por ejemplo 7). Si no lo conoces, consulta la hoja Dígito Verificación de la plantilla.',
-        'rutas': [],
-    },
     'CIIU no numérico.': {
         'titulo': 'CIIU no numérico',
         'ocurre': 'El código CIIU contiene letras o símbolos.',
@@ -2934,7 +2831,7 @@ def generar_pdf_inconsistencias(titulo_reporte, plantillas, nombre_cliente='', n
                     for v in _valores_de_mensaje(clave, e[3]):
                         if v not in vals:
                             vals.append(v)
-                info   = _ficha_id(FRASES_AMIGABLES.get(clave, None))
+                info   = FRASES_AMIGABLES.get(clave, None)
                 base = {'col': col, 'clave': clave, 'tipo': lst[0][2],
                         'titulo': (info or {}).get('titulo') or str(clave).rstrip('.'),
                         'ocurre': (info or {}).get('ocurre') or '',
@@ -2988,7 +2885,7 @@ def generar_pdf_inconsistencias(titulo_reporte, plantillas, nombre_cliente='', n
             for e in otros_generales:
                 gen_grupos.setdefault((e[1], e[4]), []).append(e)
             for (col, clave), lst in gen_grupos.items():
-                info = _ficha_id(FRASES_AMIGABLES.get(clave, None))
+                info = FRASES_AMIGABLES.get(clave, None)
                 bloques.append({'col': col, 'tipo': lst[0][2],
                                 'titulo': (info or {}).get('titulo') or str(clave).rstrip('.'),
                                 'ocurre': (info or {}).get('ocurre') or '',
@@ -3305,7 +3202,7 @@ def generar_pdf_inconsistencias(titulo_reporte, plantillas, nombre_cliente='', n
             return elems
 
         # ── Encabezado y pie de cada página ──
-        _linea_cli = f'{_cli}' + (f'  |  {_id_label_actual()}: {_nit}' if _nit else '') + f'  |  Generado: {_generado}'
+        _linea_cli = f'{_cli}' + (f'  |  NIT: {_nit}' if _nit else '') + f'  |  Generado: {_generado}'
         def _header_footer(canvas, docu):
             canvas.saveState()
             W, H = letter
@@ -3358,7 +3255,7 @@ def generar_pdf_inconsistencias(titulo_reporte, plantillas, nombre_cliente='', n
                                 ('LEFTPADDING', (0,0), (-1,-1), 20), ('RIGHTPADDING', (0,0), (-1,-1), 20),
                                 ('ROUNDEDCORNERS', [8, 8, 0, 0])]))
         story.append(tp)
-        _det = (f'{_id_label_actual()}: {_nit}&nbsp;&nbsp;|&nbsp;&nbsp;' if _nit else '') + f'Generado: {_generado}'
+        _det = (f'NIT: {_nit}&nbsp;&nbsp;|&nbsp;&nbsp;' if _nit else '') + f'Generado: {_generado}'
         tc = Table([[Paragraph(f'<b>{_limpiar(_cli)}</b>', _S['cli_nom'])],
                     [Paragraph(_det, _S['cli_det'])]], colWidths=[_ANCHO])
         tc.setStyle(TableStyle([('BACKGROUND', (0,0), (-1,-1), _AZ_BG),
@@ -3966,7 +3863,6 @@ def validar_cxc(df, nits_validos=None, puc_validos=None, ccs_validos=None,
               Consecutivo | Cuenta contable de cruce | Centro Costos |
               NIT | Saldo CxC | Sucursal | Tasa de cambio
     """
-    df = _alias_rnc(df)                       # RNC (República Dominicana) = NIT
     errores = []
     consecutivos_vistos = {}
 
@@ -4164,7 +4060,7 @@ def validar_cxc(df, nits_validos=None, puc_validos=None, ccs_validos=None,
                     f'❌ La Tasa de cambio "{tasa}" excede el rango permitido (máximo 13 enteros y 8 decimales).',
                     'Decimal fuera de rango.'))
 
-    return _rotular_errores(errores, df)
+    return errores
 
 
 def validar_cxp(df, nits_validos=None, puc_validos=None, ccs_validos=None,
@@ -4175,7 +4071,6 @@ def validar_cxp(df, nits_validos=None, puc_validos=None, ccs_validos=None,
               Cuenta contable de cruce | Centro Costos | NIT |
               Factura del Proveedor | Saldo CxP | Sucursal | Tasa de cambio
     """
-    df = _alias_rnc(df)                       # RNC (República Dominicana) = NIT
     errores = []
     facturas_vistas = {}
 
@@ -4360,7 +4255,7 @@ def validar_cxp(df, nits_validos=None, puc_validos=None, ccs_validos=None,
                     f'❌ La Tasa de cambio "{tasa}" excede el rango permitido (máximo 13 enteros y 8 decimales).',
                     'Decimal fuera de rango.'))
 
-    return _rotular_errores(errores, df)
+    return errores
 
 
 # Errores cuyo valor es un PAR (departamento, ciudad): se muestran juntos («63 / 401»). Mostrar solo la ciudad, o los dos códigos
@@ -4403,7 +4298,7 @@ def _render_tarjetas_inconsistencia(errs_col):
             'general': '<span class="error-tag-general">BALANCE</span>',
         }.get(tag_tipo, '')
         if detalle in FRASES_AMIGABLES:
-            info_f = _ficha_id(FRASES_AMIGABLES[detalle])
+            info_f = FRASES_AMIGABLES[detalle]
         else:
             # Sin frase predefinida (p. ej. errores de PUC / Centros de Costos):
             # se arma la tarjeta a partir del mensaje amigable del propio error,
@@ -4637,12 +4532,12 @@ _GRUPOS_RECOMENDACION = {
         'Verifica si son el mismo tercero (por ejemplo, un error al digitar el número) o si es correcto.'),
     'Dirección sin número.': (
         'Dirección genérica o que no corresponde a una dirección',
-        'Recomendación: estas direcciones son un texto genérico o no permiten identificar una ubicación. No impide la migración.',
-        'Se recomienda escribir la dirección con nomenclatura oficial (calle o carrera y número); para ubicaciones rurales, vereda, finca, parcela, kilómetro o una referencia geográfica.'),
+        'Estas direcciones son un texto genérico, el nombre de una ciudad o no permiten identificar una ubicación.',
+        'Escribe la dirección con nomenclatura oficial (calle o carrera y número); para ubicaciones rurales, vereda, finca, parcela, kilómetro o una referencia geográfica.'),
     'Dirección urbana incompleta.': (
         'Dirección urbana incompleta',
-        'Recomendación: estas direcciones tienen calle o carrera pero les falta el número de placa. No impide la migración.',
-        'Se recomienda completar la dirección con la nomenclatura oficial: calle o carrera y número de identificación.'),
+        'Estas direcciones tienen calle o carrera pero les falta el número de placa.',
+        'Completa la dirección con la nomenclatura oficial: calle o carrera y número de identificación.'),
     'Cuenta bancaria sin banco/número de cuenta en la descripción': (
         'Cuentas bancarias sin información suficiente para su identificación',
         'Algunas cuentas bancarias no incluyen en su descripción el nombre de la entidad financiera y/o el número de cuenta.',
@@ -5360,7 +5255,7 @@ _ALIAS_TERCEROS_TECNICOS = {
     'NoObligadosFacturar': 'Obligado a facturar', 'TerAutoretenedor': 'Auto retenedor', 'TerAutoretenedorICA': 'Auto retenedor ICA', 'TerExRet': 'Exento Retención', 'TerDeclarante': 'Declarante de renta',
     'TerProfesionalInd': 'Profesional independiente', 'TerAgenteRetenedor': 'Agente retenedor IVA', 'TerGranContribICABgt': 'Gran contribuyente de ICA Bogotá', 'Email_certificado': 'Email certificados',
     'TerAgenteRetenedorICA': 'Agente retenedor de ICA', 'TerRegimenSimpleTributacion': 'Regimen simple de tributacion'}
-_COLUMNAS_CLAVE_TERCEROS = ('Tipo identificación', 'Número de identificación', 'Naturaleza Jurídica', 'Tipo tercero', 'Dirección', 'Telefono', 'Nombre contacto principal', 'Declarante de renta', 'Agente retenedor de ICA')
+_COLUMNAS_CLAVE_TERCEROS = ('Tipo identificación', 'Número de identificación', 'Naturaleza Jurídica', 'Tipo tercero', 'Dirección', 'Telefono', 'Nombre contacto principal', 'Declarante de renta')
 _COLUMNAS_DATOS_TERCEROS = ('Tipo identificación', 'Número de identificación', 'Razon social - personas juridicas', 'Nombre 1', 'Apellido 1', 'Dirección', 'Telefono', 'Nombre contacto principal',
                             'Email contacto principal', 'Banco', 'Número cuenta', 'Email Tesorería', 'TerCiudad', 'TerDepartamento', 'Actividad Económica Principal')
 
@@ -5406,40 +5301,33 @@ def _error_columnas_no_reconocidas(df, faltan):
         parecido = next((c for k, c in candidatas.items() if k and (nf in k or k in nf)), None) or next(iter(difflib.get_close_matches(nf, list(candidatas), n=1, cutoff=0.6)), None)
         parecido = candidatas.get(parecido, parecido)
         partes.append(f'«{f}»' + (f' (¿será «{parecido}»?)' if parecido else ''))
-    _trib = [f for f in faltan if f in ('Declarante de renta', 'Agente retenedor de ICA')]
-    _aviso_trib = (f' Información tributaria no diligenciada: {" y ".join(f"«{f}»" for f in _trib)} {"es obligatoria" if len(_trib) == 1 else "son obligatorias"} y la plantilla no {"la trae" if len(_trib) == 1 else "las trae"} (o no se reconoce).' if _trib else '')
     return (None, 'Plantilla', 'formato',
-            f'❌ No se reconocieron estas columnas de la plantilla de Terceros: {", ".join(partes)}.{_aviso_trib} Las reglas de esas columnas no se pudieron revisar. '
+            f'❌ No se reconocieron estas columnas de la plantilla de Terceros: {", ".join(partes)}. Las reglas de esas columnas no se pudieron revisar. '
             f'Usa la plantilla oficial («Video, plantilla y ejemplo») y no cambies los encabezados de la primera fila.',
             'Columnas de la plantilla no reconocidas.')
 
 
 _MSG_DIRECCION_GENERAL = ('Se recomienda utilizar la nomenclatura oficial para las direcciones urbanas, incluyendo calle o carrera y número de identificación. '
                          'Para ubicaciones rurales se acepta la identificación mediante vereda, finca, parcela, kilómetro o referencia geográfica.')
-_RE_DIR_GENERICA = re.compile(r'^(?:NO APLICA|N ?/ ?A|S ?/ ?N|SN|SIN NUMERO|NA|NINGUN[AO]?|SIN DIRECCION|NO TIENE|NO REGISTRA|NO HAY|SIN INFORMACION|SIN DATO|X+|\.+|-+|0+)$')
+_RE_DIR_GENERICA = re.compile(r'^(?:NO APLICA|N ?/ ?A|S ?/ ?N|SN|SIN NUMERO|NA|NINGUNA?|SIN DIRECCION|NO TIENE|NO REGISTRA|NO HAY|SIN INFORMACION|SIN DATO|X+|\.+|-+|0+)$')
 _RE_DIR_RURAL = re.compile(r'\b(?:VEREDA|VEREDAS|VRD|VDA|FINCA|PARCELA|PARCELACION|CORREGIMIENTO|KM|KILOMETRO|KILOMETROS|SECTOR RURAL|ZONA RURAL|HACIENDA|PREDIO|CASERIO|INSPECCION|RESGUARDO)\b')
 _RE_DIR_CALLE = re.compile(r'\b(?:CALLE|CL|CLL|CARRERA|CRA|CR|CRR|KR|AVENIDA|AV|AVDA|AK|AC|DIAGONAL|DG|DIAG|TRANSVERSAL|TV|TRANSV|CIRCULAR|CIRC|CIR|AUTOPISTA|AUT|CARRETERA|CARR|CRT)\b')
 
 
 def _clasificar_direccion(direccion):
-    """Solo se avisa (como RECOMENDACIÓN) cuando el texto NO tiene la estructura de una dirección. Desde el 13-nov-2026, por pedido de Andrea (varios clientes dijeron que algunas de sus direcciones son así):
-    'generica'   = un texto que no es una dirección («No aplica», «N/A», «Sin dirección», «Ninguna», «S/N», símbolos, una sola letra); se ignoran los puntos («N.A.», «No aplica.»).
-    'incompleta' = calle o carrera con el número PEGADO o sin separar (el caso «CR 163131»: un solo número de 5 dígitos o más, sin los separadores de una dirección).
-    'ok'         = rural identificable o urbana completa.
-    'ambigua'    = todo lo demás: NO se avisa. Ya no se avisan los nombres de ciudad solos («Chipaque», «Bogotá»), las calles sin número («AV América», «Carretera Central vía Oiba») ni los números
-                   cortos («CL 15», «CR 19», «CL 22 B»).
-    Un indicador rural (vereda, finca, parcela, corregimiento, km, sector rural, hacienda…) pesa más que una palabra urbana («Autopista Norte km 17 vereda Ancón» es válida)."""
+    """'ok' (rural identificable o urbana completa), 'generica' (texto genérico, una letra, solo el nombre de una ciudad), 'incompleta' (calle o carrera sin número de placa) o 'ambigua'
+    (no se puede decir: referencias, lugares, números sin calle). Se evalúa el CONTENIDO, no solo si hay números: una dirección rural no necesita número ni la palabra «vereda»; un
+    indicador rural (vereda, finca, parcela, corregimiento, km, sector rural, hacienda…) pesa más que una palabra urbana («Autopista Norte km 17 vereda Ancón» es válida)."""
     d = re.sub(r'\s+', ' ', _quitar_tildes(direccion).upper()).strip()
-    sin_puntuacion = re.sub(r'\s+', ' ', re.sub(r'[.,;:]', '', d)).strip()           # «N.A.» → «NA», «NO APLICA.» → «NO APLICA»
-    if _RE_DIR_GENERICA.match(d) or _RE_DIR_GENERICA.match(sin_puntuacion) or len(re.sub(r'[^A-Z0-9]', '', d)) <= 1:
+    if _RE_DIR_GENERICA.match(d) or len(re.sub(r'[^A-Z0-9]', '', d)) <= 1:
         return 'generica'
     if _RE_DIR_RURAL.search(d):
         return 'ok'
     numeros = re.findall(r'\d+', d)
     if _RE_DIR_CALLE.search(d):
-        if len(numeros) >= 2:
-            return 'ok'
-        return 'incompleta' if any(len(n) >= 5 for n in numeros) else 'ambigua'
+        return 'ok' if len(numeros) >= 2 else 'incompleta'
+    if not numeros and len(d.split()) <= 3 and (_es_lugar_colombiano(d) or re.sub(r'[^A-Z ]', ' ', d).split() in (['BOGOTA'], ['BOGOTA', 'DC'], ['BOGOTA', 'D', 'C'])):
+        return 'generica'
     return 'ambigua'
 
 
@@ -5499,7 +5387,6 @@ def _quitar_leyenda_terceros(df):
 
 
 _MSG_CONTACTO_OBLIGATORIO = ('El campo Nombre contacto principal es obligatorio. Si no cuenta con un contacto principal diferente, diligencie el mismo nombre del tercero.')
-_MSG_TELEFONO_OBLIGATORIO = 'El número de teléfono es un campo obligatorio. Por favor, ingresa un número de teléfono válido para continuar.'     # texto de Andrea para el teléfono VACÍO
 
 
 def validar_terceros(df, tipos_id, bancos, ciudades_depto, ciiu, tributarios=('0', '1')):
@@ -5554,8 +5441,7 @@ def validar_terceros(df, tipos_id, bancos, ciudades_depto, ciiu, tributarios=('0
     ) if col is not None]
     c_depto   = _col('TerDepartamento') or _col('Departamento')
     c_ciudad  = _col('TerCiudad') or _col('Ciudad')
-    c_ciiu    = _col('Actividad Económica Principal') or _col('TerCIIU') or _col('CIIU') or _col('Actividad económica CIIU') or _col('Código CIIU')   # la plantilla la llama «Actividad Económica Principal»: antes solo se buscaba «CIIU» y la regla nunca se ejecutaba
-    c_dv      = _col('Dígito de verificación') or _col('Digito de verificacion') or _col('Dv')
+    c_ciiu    = _col('CIIU') or _col('Actividad económica CIIU') or _col('Código CIIU')
     c_direccion = _col('Dirección') or _col('Direccion')
     obligatorias = [
         (c_tipo_id, 'Tipo identificación'), (c_num, 'Número de identificación'),
@@ -5576,15 +5462,13 @@ def validar_terceros(df, tipos_id, bancos, ciudades_depto, ciiu, tributarios=('0
     c_email_rl = _col('Email representante legal') or _col('TerEmailRL')
     c_email_tes = _col('Email Tesorería') or _col('Email Tesoreria') or _col('TerEmailTes')
     c_num_cuenta = _col('Número cuenta') or _col('Numero cuenta') or _col('TerCuentaB')
-    nombres_vistos = {}
+    nombres_vistos, n_pegadas = {}, 0
     for idx, row in df.iterrows():
         fila = idx + 2
         for col_real, etiqueta in obligatorias:
             if col_real is not None and _v(row, col_real) == '':
                 if etiqueta == 'Nombre contacto principal':
                     errores.append((fila, etiqueta, 'formato', f'❌ {_MSG_CONTACTO_OBLIGATORIO}', 'Nombre contacto principal obligatorio.'))
-                elif etiqueta == 'Teléfono':
-                    errores.append((fila, etiqueta, 'formato', f'❌ {_MSG_TELEFONO_OBLIGATORIO}', 'Teléfono obligatorio.'))
                 else:
                     errores.append((fila, etiqueta, 'formato',
                         f'❌ El campo {etiqueta} está vacío y es obligatorio.',
@@ -5655,18 +5539,6 @@ def validar_terceros(df, tipos_id, bancos, ciudades_depto, ciiu, tributarios=('0
                     'Tercero duplicado.'))
             elif clave_dup:
                 vistos[clave_dup] = fila
-        # Dígito de verificación: solo aplica al tipo NIT y es UN dígito (0 a 9; el 0 es un resultado válido del cálculo). Un solo aviso por celda.
-        if c_dv is not None:
-            _dv = re.sub(r'\.0+$', '', _v(row, c_dv))
-            if _dv:
-                if tid and tid != 'NIT':
-                    errores.append((fila, 'Dígito de verificación', 'formato',
-                        f'❌ El dígito de verificación "{_dv}" no corresponde: solo aplica cuando el tipo de identificación es NIT, y este tercero es {tid}. Deja el campo vacío.',
-                        'Dígito de verificación solo para NIT.'))
-                elif not re.fullmatch(r'\d', _dv):
-                    errores.append((fila, 'Dígito de verificación', 'formato',
-                        f'❌ El dígito de verificación "{_dv}" no es válido: debe ser un solo dígito, de 0 a 9.',
-                        'Dígito de verificación inválido.'))
         nat = _v(row, c_natur).upper()
         if nat and nat not in ('J', 'N'):
             errores.append((fila, 'Naturaleza Jurídica', 'formato',
@@ -5687,12 +5559,10 @@ def validar_terceros(df, tipos_id, bancos, ciudades_depto, ciiu, tributarios=('0
                 errores.append((fila, 'Dirección', 'advertencia',
                     f'💡 La Dirección "{direc}" parece una dirección urbana incompleta: falta el número de placa. {_MSG_DIRECCION_GENERAL}', 'Dirección urbana incompleta.'))
             # Una dirección «ambigua» (referencias, lugares o números sin calle) NO se avisa: Andrea decidió no mostrar esa recomendación
-        # Razón social con palabras pegadas: recomendación POR FILA, con la razón social (desde el 2-dic-2026, por pedido de Andrea: antes solo se contaba y no decía cuáles eran)
+        # Razón social con palabras pegadas (solo se cuenta: la recomendación es una sola, sin detalle por fila)
         razon = _v(row, c_rs)
         if razon and _tiene_palabras_pegadas(razon):
-            errores.append((fila, 'Razon social - personas juridicas', 'advertencia',
-                f'💡 La razón social "{razon}" parece tener palabras pegadas (sin espacios entre ellas). Se recomienda separar las palabras con espacios para que el nombre se lea completo y claro en el sistema. No es un error.',
-                'Razón social con palabras pegadas.'))
+            n_pegadas += 1
         # Mismo nombre y apellidos (o misma razón social) con distinto número de identificación: recomendación, desde la segunda aparición
         partes_nombre = (_v(row, c_n1), _v(row, c_n2), _v(row, c_a1), _v(row, c_a2))
         if nat == 'N' or (not razon and any(partes_nombre)):
@@ -5785,13 +5655,18 @@ def validar_terceros(df, tipos_id, bancos, ciudades_depto, ciiu, tributarios=('0
         if cii:
             try:
                 if int(str(cii).split('.')[0]) not in ciiu:
-                    errores.append((fila, str(c_ciiu), 'logica',
-                        f'🔵 El código de actividad económica (CIIU) "{cii}" no existe en la hoja CIIU de la plantilla. Usa un código de esa hoja o deja el campo vacío (es opcional).',
+                    errores.append((fila, 'CIIU', 'logica',
+                        f'🔵 El código CIIU "{cii}" no existe en el catálogo de actividades económicas.',
                         'CIIU no válido.'))
             except ValueError:
-                errores.append((fila, str(c_ciiu), 'formato',
+                errores.append((fila, 'CIIU', 'formato',
                     f'❌ El código CIIU "{cii}" debe ser numérico.',
                     'CIIU no numérico.'))
+    miles = lambda n: f'{n:,}'.replace(',', '.')
+    if n_pegadas:
+        errores.append((None, 'Razon social - personas juridicas', 'advertencia',
+            f'💡 {miles(n_pegadas)} razones sociales parecen tener palabras pegadas (sin espacios entre ellas). Se recomienda separar las palabras con espacios para que el nombre se lea '
+            f'completo y claro en el sistema. No es un error.', 'Razón social con palabras pegadas.'))
     return errores
 
 
@@ -6228,17 +6103,19 @@ def validar_puc(df, es_fiscal=False, df_principal=None):
                 f'Cuenta {cod} — {desc} ({len(desc)} caracteres). Se sugiere usar descripciones más cortas, claras y precisas. '
                 f'Es solo una recomendación: no es un error ni una inconsistencia contable.', 'Descripción de cuenta extensa.'))
 
-        # ── Una cuenta MAESTRA es solo un título que agrupa: no lleva tercero ni centro de costo (N). El plazo ya NO se exige en 0 (Andrea, 13-nov-2026) ──
+        # ── Una cuenta MAESTRA es solo un título que agrupa: no lleva tercero ni centro de costo (N) y su plazo es 0 ──
         if tipo == 'M':
             _atributos_maestra = []
             if req_cc and req_cc != 'N':
                 _atributos_maestra.append('Requiere Centro Costo')
             if req_ter and req_ter != 'N':
                 _atributos_maestra.append('Requiere Tercero')
+            if str(row.get('Plazo', '')).strip() not in ('', '0', '0.0'):
+                _atributos_maestra.append('Plazo')
             if _atributos_maestra:
                 errores.append((fila, ' / '.join(_atributos_maestra), 'logica',
                     f'❌ La cuenta maestra "{cod}" ({desc}) no debe tener atributos: {", ".join(_atributos_maestra)}. En las cuentas maestras, Requiere Centro Costo y Requiere Tercero '
-                    f'deben ser N.', 'Cuenta maestra con atributos.'))
+                    f'deben ser N y el Plazo debe ser 0.', 'Cuenta maestra con atributos.'))
 
         # ── Nombre de persona en la descripción (RECOMENDACIÓN, nunca error: no impide cargar ni se modifica nada) ──
         if desc and _tiene_nombre_de_persona(desc):
@@ -6950,23 +6827,6 @@ def _validar_puc_fiscal_cacheado(contenido, contenido_principal):
     return df, None, errores
 
 
-def _ciiu_de_la_hoja(contenido):
-    """Conjunto de códigos (enteros) de la hoja «CIIU» del libro, o None si el libro no la trae o no se puede leer (entonces se usa el catálogo interno)."""
-    try:
-        xl = pd.ExcelFile(BytesIO(contenido))
-        hoja = next((h for h in xl.sheet_names if _sin_tildes(str(h)).strip().casefold() == 'ciiu'), None)
-        if hoja is None:
-            return None
-        codigos = set()
-        for v in pd.read_excel(xl, hoja, header=None, dtype=str).iloc[:, 0].dropna():
-            t = re.sub(r'\.0+$', '', str(v).strip())
-            if t.isdigit():
-                codigos.add(int(t))
-        return codigos or None
-    except Exception:
-        return None
-
-
 @st.cache_data(show_spinner="Validando tu plantilla…")
 def _validar_terceros_cacheado(contenido, _tipos_id, _bancos, _ciudades_depto, _ciiu):
     """Ver _validar_puc_principal_cacheado. Los catálogos de referencia llevan
@@ -6977,7 +6837,6 @@ def _validar_terceros_cacheado(contenido, _tipos_id, _bancos, _ciudades_depto, _
         return None, err, None
     df, _estructura, _faltan = normalizar_encabezados_terceros(df)
     df = _quitar_filas_sin_datos_terceros(df)
-    _ciiu = _ciiu_de_la_hoja(contenido) or _ciiu           # el código debe existir en la hoja CIIU del propio archivo; si no se puede leer, se usa el catálogo interno
     errores = list(validar_terceros(df, _tipos_id, _bancos, _ciudades_depto, _ciiu, tributarios=('0', '1') if _estructura == 'SINCO' else ('S', 'N'))) + errores_filas_tras_hueco(df)
     if _faltan:
         errores.insert(0, _error_columnas_no_reconocidas(df, _faltan))
@@ -10540,9 +10399,6 @@ if etapa_sel == "Etapa 2 — Saldos CxC / CxP":
             unsafe_allow_html=True
         )
         df_cxc, err_cxc = leer_migracion(archivo_cxc, ignorar_notas=True)
-        if not err_cxc:
-            df_cxc = _alias_rnc(df_cxc)
-            _marcar_id_label(df_cxc)
         if err_cxc:
             _alerta_plantilla_incorrecta('Saldos CxC')
         else:
@@ -10561,9 +10417,6 @@ if etapa_sel == "Etapa 2 — Saldos CxC / CxP":
             unsafe_allow_html=True
         )
         df_cxp, err_cxp = leer_migracion(archivo_cxp, ignorar_notas=True)
-        if not err_cxp:
-            df_cxp = _alias_rnc(df_cxp)
-            _marcar_id_label(df_cxp)
         if err_cxp:
             _alerta_plantilla_incorrecta('Saldos CxP')
         else:
@@ -10844,7 +10697,7 @@ if not nombre_cliente or not nit_cliente:
             break
 
 if nombre_cliente or nit_cliente:
-    _badge_nit = f'<span style="background:{C_MID};color:white;padding:3px 12px;border-radius:20px;font-size:11px;font-weight:600">{_id_label_actual()} {nit_cliente}</span>' if nit_cliente else ""
+    _badge_nit = f'<span style="background:{C_MID};color:white;padding:3px 12px;border-radius:20px;font-size:11px;font-weight:600">NIT {nit_cliente}</span>' if nit_cliente else ""
     st.markdown(f'<div style="background:white;border-radius:12px;padding:14px 22px;margin-bottom:18px;border-left:5px solid {C_MID};box-shadow:0 2px 10px rgba(0,0,0,0.06);display:flex;align-items:center;gap:12px"><span style="font-size:18px;font-weight:700;color:{C_DARK}">{nombre_cliente or "Cliente"}</span>{_badge_nit}</div>', unsafe_allow_html=True)
 
 # Leyenda de categorías — debajo del nombre de la empresa (solo Etapa 3)
@@ -10863,7 +10716,6 @@ total_plantillas = 0
 # ── SALDOS INICIALES ──
 if archivos_si_cargados:
     st.markdown('<div class="seccion">📋 Saldos Iniciales</div>', unsafe_allow_html=True)
-    _si_al_31_dic = None            # solo para clientes de República Dominicana (plantilla con RNC); se pregunta una vez
     for libro, archivo in archivos_si_cargados.items():
         badge_color = {'Principal':'', 'Fiscal':' fiscal', 'NIF':' nif'}.get(libro, '')
         st.markdown(f'<div style="margin-bottom:8px"><span class="libro-badge{badge_color}">{libro}</span><b style="color:{C_DARK}">{archivo.name}</b></div>', unsafe_allow_html=True)
@@ -10878,13 +10730,6 @@ if archivos_si_cargados:
         _ctx = {'refs': _refs_libro, 'nits': nits_validos, 'cc': cc_aux_set,
                 'tipos': tipos_doc_validos, 'rangos': rangos_consecutivos}
         df, error_lectura, errores, total_deb, total_cre = _validar_si_cacheado(archivo.getvalue(), libro, _huella_refs, _ctx)
-        _marcar_id_label(df)
-        if not error_lectura and df.attrs.get('id_label') == 'RNC':
-            if _si_al_31_dic is None:
-                _si_al_31_dic = st.radio("¿Los saldos iniciales son a 31 de diciembre?", ["Sí", "No"], horizontal=True, key=_kup('e3_si_31dic')) == "Sí"
-            if not _si_al_31_dic:       # no son de cierre de año: las cuentas de resultado (4, 5, 6, 7) también llevan saldo, así que no se exige «solo cuentas de balance»
-                df, error_lectura, errores, total_deb, total_cre = _validar_si_cacheado(archivo.getvalue(), libro, _huella_refs, _ctx, True)
-                _marcar_id_label(df)
         if error_lectura:
             _alerta_plantilla_incorrecta('Saldos Iniciales')
             continue
@@ -10912,7 +10757,6 @@ if archivos_mov_cargados:
         _ctx = {'refs': _refs_libro, 'nits': nits_validos, 'cc': cc_aux_set,
                 'tipos': tipos_doc_validos, 'rangos': rangos_consecutivos}
         df, error_lectura, errores, advertencias = _validar_mov_cacheado(archivo.getvalue(), libro, _huella_refs, _ctx)
-        _marcar_id_label(df)
         if error_lectura:
             _alerta_plantilla_incorrecta('Movimientos')
             continue
