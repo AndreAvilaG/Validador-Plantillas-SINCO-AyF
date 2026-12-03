@@ -2627,8 +2627,8 @@ FRASES_AMIGABLES = {
         'rutas': []},
     'CIIU no válido.': {
         'titulo': 'CIIU no encontrado',
-        'ocurre': 'El código CIIU no existe en el catálogo de actividades económicas.',
-        'accion': 'Verifica el código o consulta el catálogo de actividades económicas.',
+        'ocurre': 'La actividad económica debe registrarse de acuerdo con el código correspondiente a la clasificación CIIU Rev. 4 A.C.',
+        'accion': '¿Qué debes hacer? Identifica la actividad económica que desarrolla el tercero y diligencia el código CIIU que le corresponde según esta clasificación.',
         'rutas': []},
     'Declarante de renta inválido.': {
         'titulo': 'Declarante de renta inválido',
@@ -5277,15 +5277,15 @@ def marcar_errores_excel(archivo_orig, errores, df_orig):
         wb = load_workbook(BytesIO(_bytes_orig))
         ws = wb['MIGRACION']
         headers = {str(cell.value).strip(): cell.column for cell in ws[1] if cell.value}
-        # Descripciones extensas: en el Excel se resalta UNA sola celda (la primera) y no se listan en «Inconsistencias»; el detalle completo está en la pantalla y en el PDF.
+        # Descripciones extensas: en el Excel se resaltan en amarillo TODAS las celdas, cada una con su comentario (pedido de Andrea, 3-dic-2026; antes solo la primera). No se listan en «Inconsistencias»
+        # (son una recomendación); en pantalla y PDF sigue el mensaje general con el total.
         _extensas = [e for e in errores if e[4] == 'Descripción de cuenta extensa.' and e[0]]
         errores = [e for e in errores if e[4] != 'Descripción de cuenta extensa.']
-        if _extensas:
-            _primera = min(_extensas, key=lambda e: e[0])
-            _n_car = re.search(r'\((\d+) caracteres\)', _primera[3])
-            errores = errores + [(_primera[0], _primera[1], 'advertencia',
-                f'RECOMENDACIÓN: esta descripción tiene {_n_car.group(1) if _n_car else "muchos"} caracteres y puede quedar cortada en los desplegables del sistema. '
-                f'Hay {len(_extensas) - 1} cuentas más con descripciones extensas. No es un error.', 'Descripción de cuenta extensa (Excel).')]
+        for _e in _extensas:
+            _n_car = re.search(r'\((\d+) caracteres\)', _e[3])
+            errores = errores + [(_e[0], _e[1], 'advertencia',
+                f'RECOMENDACIÓN: esta descripción tiene {_n_car.group(1) if _n_car else "más de 50"} caracteres y puede quedar cortada en los desplegables del sistema. No es un error.',
+                'Descripción de cuenta extensa (Excel).')]
         # Primero las recomendaciones y después los errores: si una celda tiene las dos cosas, el rojo del error es el que queda.
         # Con volúmenes enormes (decenas de miles de celdas) un comentario por celda hace el Excel pesado y lentísimo: TODAS las celdas se pintan, pero el comentario va solo en las primeras
         # _TOPE_FILAS_COMENTADAS filas de cada regla; el detalle completo está en la pantalla, en el PDF y en la hoja «Inconsistencias».
@@ -6362,7 +6362,10 @@ def validar_puc(df, es_fiscal=False, df_principal=None):
 
         for kw, nombre_kw in _NO_REQUIERE_NAT_CON:
             if kw in desc_up:
-                if tipo == 'A' and nat_es_contraria and not _es_devolucion(desc):
+                # Una cuenta de DEVOLUCIÓN sí lleva Naturaleza Contraria = S aunque su descripción no lo diga (caso real: «417530001 Contratos de obra ingresos gravados»,
+                # «417530008 Venta de recebo 16%»): se reconoce por la descripción propia, por el código 4175 (Devoluciones en ventas del PUC) o porque alguna de sus maestras es de devoluciones.
+                _es_dev_cuenta = _es_devolucion(desc) or cod.startswith('4175') or any(_es_devolucion(desc_de_maestro.get(cod[:_n], '')) for _n in range(1, len(cod)))
+                if tipo == 'A' and nat_es_contraria and not _es_dev_cuenta:
                     errores.append((fila, 'Naturaleza Contraria', 'advertencia',
                         f'💡 La cuenta "{cod}" ({desc}) corresponde a {nombre_kw} y normalmente no requiere Naturaleza Contraria = S. '
                         f'Verifica si esto es intencional.',
@@ -6441,7 +6444,10 @@ def validar_puc(df, es_fiscal=False, df_principal=None):
                         'Tarifa 0 no permitida en impuestos.'))
             # Retención de ICA (incluye devoluciones): la tarifa se expresa POR MIL (11,04 por mil) pero en la columna «%» va como PORCENTAJE (1,104). Un % mayor a 1,4 (el ICA no pasa de 14 por mil)
             # es el valor por mil sin convertir, y uno menor a 0,1 es el valor ya dividido entre 1.000 (0,01104): en los dos casos se muestra la sugerencia de conversión.
-            if _tipo_imp_row == 'retención de ICA (industria y comercio)' and not vacia(pct):
+            # Avisos y tableros NO se escribe por mil: es un impuesto complementario del ICA que se liquida como un % del propio ICA (15%), así que no se le aplica esta conversión
+            # aunque su cuenta cuelgue del grupo de retención de ICA (caso real: 226808013 / 226808014 salían como «Tarifa de ICA escrita por mil»).
+            _es_avisos_tableros = re.search(r'AVISOS?\s*(?:Y|E|&|/|-)?\s*TABLEROS?|AVISOS?\s+(?:Y\s+)?TABL|AV(?:ISOS?)?\.?\s*(?:Y|&)\s*TAB', desc.upper()) is not None
+            if _tipo_imp_row == 'retención de ICA (industria y comercio)' and not vacia(pct) and not _es_avisos_tableros:
                 try:
                     _pct_ica = float(str(pct).replace(',', '.'))
                 except ValueError:
@@ -7106,6 +7112,18 @@ def render_resultado_etapa1(errores, nombre, archivo_orig=None, df_orig=None):
         st.markdown(f'<div style="background:#F0FDF4;border:1px solid #BBF7D0;border-left:4px solid {C_GREEN};border-radius:8px;padding:14px 18px;font-size:13px;color:#14532D">✅ <b>¡{nombre} lista!</b> No se encontraron errores. Puedes continuar con la importación.</div>', unsafe_allow_html=True)
         return
 
+    if total_errores > 0 and nombre == "Terceros":
+        # En Terceros el título «Resultados de la validación» y la leyenda de colores van justo debajo de «✅ Validación completada — Terceros».
+        st.markdown("**📋 Resultados de la validación:**")
+        st.markdown(
+            '<div style="display:flex;gap:18px;font-size:12px;color:#475569;padding:6px 2px;margin-bottom:4px">'
+            '<span>🔴 <b>Obligatorio</b></span>'
+            '<span>🟢 <b>Condicional</b> (depende de otra columna)</span>'
+            '<span>⚫ <b>No obligatorio</b></span>'
+            '</div>',
+            unsafe_allow_html=True
+        )
+
     if total_errores > 0:
         st.markdown(f'<div style="background:#FEF2F2;border:1px solid #FECACA;border-left:4px solid {C_RED};border-radius:8px;padding:12px 16px;font-size:13px;color:#7F1D1D">⚠️ {_E1_INTRO_ERRORES}</div>', unsafe_allow_html=True)
         st.markdown(
@@ -7121,7 +7139,8 @@ def render_resultado_etapa1(errores, nombre, archivo_orig=None, df_orig=None):
         st.markdown(f'<div style="background:#F0FDF4;border:1px solid #BBF7D0;border-left:4px solid {C_GREEN};border-radius:8px;padding:14px 18px;font-size:13px;color:#14532D;margin-top:6px">✅ No hay errores bloqueantes. Revisa las advertencias antes de continuar.</div>', unsafe_allow_html=True)
 
     if total_errores > 0:
-        st.markdown("**📋 Resultados de la validación:**")
+        if nombre != "Terceros":
+            st.markdown("**📋 Resultados de la validación:**")
 
         # Mapa de grupos para Terceros
         _GRUPOS_TERCEROS = {
@@ -7155,15 +7174,6 @@ def render_resultado_etapa1(errores, nombre, archivo_orig=None, df_orig=None):
             return '📌 Otros'
 
         if nombre == "Terceros":
-            # Leyenda de colores
-            st.markdown(
-                '<div style="display:flex;gap:18px;font-size:12px;color:#475569;padding:6px 2px;margin-bottom:4px">'
-                '<span>🔴 <b>Obligatorio</b></span>'
-                '<span>🟢 <b>Condicional</b> (depende de otra columna)</span>'
-                '<span>⚫ <b>No obligatorio</b></span>'
-                '</div>',
-                unsafe_allow_html=True
-            )
             # Agrupar por sección temática
             grupos_vistos = {}
             for e in errs_fila:
