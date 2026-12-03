@@ -5762,7 +5762,7 @@ def validar_terceros(df, tipos_id, bancos, ciudades_depto, ciiu, tributarios=('0
         _opc_vacias = [nombre_sn for col_sn, nombre_sn in _cols_sn if col_sn is not None and nombre_sn not in _TRIBUTARIAS_OBLIGATORIAS and _v(row, col_sn) == '']
         if _opc_vacias:
             errores.append((fila, ' / '.join(_opc_vacias), 'advertencia',
-                f'💡 Calidades tributarias sin diligenciar en el tercero "{_v(row, c_num)}": {", ".join(_opc_vacias)}. Si no se diligencian, el sistema asumirá «No».',
+                f'💡 Calidades tributarias sin diligenciar en el tercero "{_v(row, c_num)}": {", ".join(_opc_vacias)}. Si no se diligencian, el sistema asumirá «No». Fila: {fila}.',
                 'Calidades tributarias sin diligenciar.'))
         for col_sn, nombre_sn in _cols_sn:
             val_sn = _v(row, col_sn)
@@ -5809,7 +5809,7 @@ def validar_terceros(df, tipos_id, bancos, ciudades_depto, ciiu, tributarios=('0
                     'Información bancaria incompleta.'))
             elif _llenas_banco and not _faltan_banco and c_email_tes and not _email_tes:
                 errores.append((fila, str(c_email_tes), 'advertencia',
-                    f'💡 Email de Tesorería sin diligenciar en el tercero "{_v(row, c_num)}".',
+                    f'💡 Email de Tesorería sin diligenciar en el tercero "{_v(row, c_num)}". Fila: {fila}.',
                     'Email de Tesorería sin diligenciar.'))
         dep, ciu = _v(row, c_depto), _v(row, c_ciudad)
         if dep and ciu:
