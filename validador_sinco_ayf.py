@@ -2486,14 +2486,14 @@ FRASES_AMIGABLES = {
     },
     'Email de Tesorería sin diligenciar.': {
         'titulo': 'Email de Tesorería sin diligenciar',
-        'ocurre': 'Recomendación: sin el Email de Tesorería no se puede enviar la notificación de pagos al tercero. No impide la migración.',
-        'accion': 'Se recomienda diligenciar el Email de Tesorería de estos terceros.',
+        'ocurre': 'Recomendación: Si el tercero no tiene registrado un Email de Tesorería, el sistema no podrá enviarle las notificaciones relacionadas con los pagos.',
+        'accion': '¿Qué debes hacer? Se recomienda diligenciar el Email de Tesorería de estos terceros para garantizar el envío de las notificaciones de pago. No impide la migración.',
         'rutas': [],
     },
     'Calidades tributarias sin diligenciar.': {
         'titulo': 'Calidades tributarias sin diligenciar',
-        'ocurre': 'Recomendación: Declarante de renta y Agente retenedor de ICA son obligatorias; las demás calidades tributarias no lo son. Si no se diligencian, el sistema asumirá por defecto la opción «No». Las calidades tributarias registradas son utilizadas por el sistema como criterio para determinar y calcular los impuestos correspondientes. No impide la migración.',
-        'accion': 'Revisa con el cliente si alguno de estos terceros tiene alguna de esas calidades tributarias y diligéncialas; si no aplica, puedes dejarlas vacías (se asumirá «No»).',
+        'ocurre': 'Recomendación: Si no se diligencian las calidades tributarias que no son obligatorias, el sistema las interpretará como «No». Esta información se utiliza para determinar y calcular correctamente los impuestos correspondientes.',
+        'accion': '¿Qué debes hacer? Revisa si alguno de estos terceros cumple con alguna de las calidades tributarias disponibles. Si no aplica ninguna, puedes dejar los campos vacíos. No impide la migración.',
         'rutas': [],
     },
     'Descripción de cuenta extensa.': {
@@ -3038,7 +3038,7 @@ def generar_pdf_inconsistencias(titulo_reporte, plantillas, nombre_cliente='', n
                         titulo, texto, accion = _GRUPOS_RECOMENDACION[clave]
                         msgs_unicos = list(dict.fromkeys(vistos[(campo, clave)]))
                         _prefijo = f'{_i}. ' if _numerar else ''
-                        filas = [_fila_resumen(m) for m in msgs_unicos]
+                        filas = [] if clave in _RECOS_SIN_DETALLE else [_fila_resumen(m) for m in msgs_unicos]
                         # Marcador estructurado (no un string): se renderiza como título +
                         # qué significa + acción + mosaico de 3 columnas, en vez de una
                         # lista larga hacia abajo (ver _tarjeta_recomendacion_grupo).
@@ -3108,7 +3108,7 @@ def generar_pdf_inconsistencias(titulo_reporte, plantillas, nombre_cliente='', n
 
             p_tit = Paragraph(_limpiar(titulo), ParagraphStyle('rgt', fontName='Helvetica-Bold', fontSize=9.5, textColor=_rc.HexColor('#78350F')))
             p_txt = Paragraph(_limpiar(texto), ParagraphStyle('rgx', fontName='Helvetica', fontSize=8.5, leading=12, textColor=_rc.HexColor('#78350F')))
-            p_acc = Paragraph(f'<b>Acción recomendada:</b> {_limpiar(accion)}', ParagraphStyle('rga', fontName='Helvetica', fontSize=8.5, leading=12, textColor=_rc.HexColor('#78350F')))
+            p_acc = Paragraph((_limpiar(accion) if str(accion).startswith('¿Qué debes hacer?') else f'<b>Acción recomendada:</b> {_limpiar(accion)}'), ParagraphStyle('rga', fontName='Helvetica', fontSize=8.5, leading=12, textColor=_rc.HexColor('#78350F')))
             inner_head = Table([[p_tit], [p_txt], [p_acc]], colWidths=[_ANCHO - 0.34*inch])
             inner_head.setStyle(TableStyle([('LEFTPADDING',(0,0),(-1,-1),0), ('RIGHTPADDING',(0,0),(-1,-1),0),
                                             ('TOPPADDING',(0,0),(-1,-1),1), ('BOTTOMPADDING',(0,0),(0,0),2),
@@ -3122,6 +3122,8 @@ def generar_pdf_inconsistencias(titulo_reporte, plantillas, nombre_cliente='', n
                                           ('LEFTPADDING', (1,0), (1,0), 10), ('RIGHTPADDING', (1,0), (1,0), 8),
                                           ('ROUNDEDCORNERS', [6,6,0,0])]))
             elems.append(head_box)
+            if not filas:                                   # recomendación sin detalle: solo el mensaje
+                return elems
 
             ncols = 3
             val_style = ParagraphStyle('rgv', fontName='Helvetica', fontSize=7.8, leading=10, textColor=_rc.HexColor('#78350F'))
@@ -4632,6 +4634,9 @@ def _fila_resumen(mensaje):
 
 # Observaciones cuyo texto explicativo es igual para todas las cuentas afectadas.
 # clave interna -> (título, qué significa, acción recomendada)
+# Recomendaciones que en pantalla y PDF muestran solo el mensaje, sin la lista de terceros (el detalle por fila queda marcado en el Excel).
+_RECOS_SIN_DETALLE = {'Calidades tributarias sin diligenciar.', 'Email de Tesorería sin diligenciar.'}
+
 _GRUPOS_RECOMENDACION = {
     'Terceros con los mismos nombres.': (
         'Terceros con los mismos nombres',
@@ -4651,12 +4656,12 @@ _GRUPOS_RECOMENDACION = {
         'Se recomienda separar las palabras con espacios para que el nombre se lea completo y claro en el sistema. No es un error.'),
     'Calidades tributarias sin diligenciar.': (
         'Calidades tributarias sin diligenciar',
-        'Recomendación: si no se diligencian las calidades tributarias que no son obligatorias, el sistema asumirá por defecto la opción «No». Estas calidades son utilizadas por el sistema como criterio para determinar y calcular los impuestos correspondientes.',
-        'Revisa si alguno de estos terceros tiene alguna de esas calidades; si no aplica, puedes dejarlas vacías. No impide la migración.'),
+        'Recomendación: Si no se diligencian las calidades tributarias que no son obligatorias, el sistema las interpretará como «No». Esta información se utiliza para determinar y calcular correctamente los impuestos correspondientes.',
+        '¿Qué debes hacer? Revisa si alguno de estos terceros cumple con alguna de las calidades tributarias disponibles. Si no aplica ninguna, puedes dejar los campos vacíos. No impide la migración.'),
     'Email de Tesorería sin diligenciar.': (
         'Email de Tesorería sin diligenciar',
-        'Recomendación: sin el Email de Tesorería no se puede enviar la notificación de pagos al tercero. No impide la migración.',
-        'Se recomienda diligenciar el Email de Tesorería de estos terceros.'),
+        'Recomendación: Si el tercero no tiene registrado un Email de Tesorería, el sistema no podrá enviarle las notificaciones relacionadas con los pagos.',
+        '¿Qué debes hacer? Se recomienda diligenciar el Email de Tesorería de estos terceros para garantizar el envío de las notificaciones de pago. No impide la migración.'),
     'Cuenta bancaria sin banco/número de cuenta en la descripción': (
         'Cuentas bancarias sin información suficiente para su identificación',
         'Algunas cuentas bancarias no incluyen en su descripción el nombre de la entidad financiera y/o el número de cuenta.',
@@ -4788,6 +4793,8 @@ def _render_tarjeta_recomendacion(t, key_base):
             f'<div style="flex:1">{cuerpo}</div></div>',
             unsafe_allow_html=True
         )
+        if t.get('sin_detalle'):                              # solo el mensaje; el detalle por fila va en el Excel
+            return
         if n <= _UMBRAL:
             st.markdown(
                 f'<div style="margin-top:8px;padding-left:44px">{_html_cuentas_afectadas(items, es_mensaje)}</div>',
@@ -4865,7 +4872,7 @@ def _render_recomendaciones(advertencias, titulo="Recomendaciones", intro=None):
             titulo_r, que_significa, accion = _GRUPOS_RECOMENDACION[clave]
             filas = [_fila_resumen(m) for m in mensajes_unicos]
             tarjetas.append({'titulo': titulo_r, 'texto': que_significa, 'accion': accion,
-                             'filas': filas, 'mensajes': None, 'n': len(filas)})
+                             'filas': filas, 'mensajes': None, 'n': len(filas), 'sin_detalle': clave in _RECOS_SIN_DETALLE})
         else:
             titulo_r = _TITULOS_RECOMENDACION_INDIVIDUAL.get(clave, str(clave).rstrip('.'))
             tarjetas.append({'titulo': titulo_r, 'texto': None, 'accion': None,
@@ -5762,7 +5769,7 @@ def validar_terceros(df, tipos_id, bancos, ciudades_depto, ciiu, tributarios=('0
         _opc_vacias = [nombre_sn for col_sn, nombre_sn in _cols_sn if col_sn is not None and nombre_sn not in _TRIBUTARIAS_OBLIGATORIAS and _v(row, col_sn) == '']
         if _opc_vacias:
             errores.append((fila, ' / '.join(_opc_vacias), 'advertencia',
-                f'💡 Calidades tributarias sin diligenciar en el tercero "{_v(row, c_num)}": {", ".join(_opc_vacias)}. Si no se diligencian, el sistema asumirá «No». Fila: {fila}.',
+                f'💡 Calidades tributarias sin diligenciar en el tercero "{_v(row, c_num)}": {", ".join(_opc_vacias)}. Si no se diligencian, el sistema las interpretará como «No».',
                 'Calidades tributarias sin diligenciar.'))
         for col_sn, nombre_sn in _cols_sn:
             val_sn = _v(row, col_sn)
@@ -5809,7 +5816,7 @@ def validar_terceros(df, tipos_id, bancos, ciudades_depto, ciiu, tributarios=('0
                     'Información bancaria incompleta.'))
             elif _llenas_banco and not _faltan_banco and c_email_tes and not _email_tes:
                 errores.append((fila, str(c_email_tes), 'advertencia',
-                    f'💡 Email de Tesorería sin diligenciar en el tercero "{_v(row, c_num)}". Fila: {fila}.',
+                    f'💡 Email de Tesorería sin diligenciar en el tercero "{_v(row, c_num)}".',
                     'Email de Tesorería sin diligenciar.'))
         dep, ciu = _v(row, c_depto), _v(row, c_ciudad)
         if dep and ciu:
