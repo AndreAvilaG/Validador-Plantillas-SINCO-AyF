@@ -1397,14 +1397,14 @@ def _validar_si_cacheado(contenido, libro, huella_refs, _ctx, permitir_nominales
 
 
 @st.cache_data(show_spinner="Revisando tu plantilla…")
-def _validar_mov_cacheado(contenido, libro, huella_refs, _ctx):
+def _validar_mov_cacheado(contenido, libro, huella_refs, _ctx, moneda_extranjera=None):
     """Lee y valida Movimientos una sola vez por archivo (ver _validar_si_cacheado)."""
     df, error_lectura = leer_plantilla(BytesIO(contenido), 'mov')
     if error_lectura:
         return None, error_lectura, None, None
     puc_info, equiv_ok, config_dif, puc_info_otro = _ctx['refs'](libro)
     errores, advertencias = validar_movimientos(
-        df, _ctx['nits'], _ctx['tipos'], _ctx['rangos'], puc_info, _ctx['cc'], equiv_ok, config_dif, puc_info_otro)
+        df, _ctx['nits'], _ctx['tipos'], _ctx['rangos'], puc_info, _ctx['cc'], equiv_ok, config_dif, puc_info_otro, moneda_extranjera)
     errores = list(errores) + errores_numero_como_texto(contenido, 'mov') + errores_filas_tras_hueco(df)
     return df, None, errores, advertencias
 
@@ -1734,11 +1734,17 @@ def _fecha_clave(v):
     f = pd.to_datetime(t, dayfirst=True, errors='coerce')
     return t if pd.isna(f) else f.strftime('%Y-%m-%d')
 
-def validar_movimientos(df, nits_validos=None, tipos_doc_validos=None, rangos_consecutivos=None, puc_info=None, cc_aux=None, cuentas_equiv_ok=None, config_difiere=None, puc_info_contraparte=None):
+# Mensajes de la regla de Tasa de cambio por moneda (borradores propuestos; Andrea puede ajustarlos)
+_MSG_TASA_ME_OBLIGATORIA = ('❌ La Tasa de cambio (TRM) es obligatoria en la plantilla de moneda extranjera y debe ser mayor a 0. Ingresa la tasa de cambio correspondiente.')
+_MSG_TASA_FUNCIONAL = ('❌ La plantilla de moneda funcional no debe tener Tasa de cambio: déjala vacía (no escribas 0). Si el valor es en moneda extranjera, regístralo en la plantilla de moneda extranjera.')
+
+
+def validar_movimientos(df, nits_validos=None, tipos_doc_validos=None, rangos_consecutivos=None, puc_info=None, cc_aux=None, cuentas_equiv_ok=None, config_difiere=None, puc_info_contraparte=None, moneda_extranjera=None):
     df = _alias_rnc(df)                       # RNC (República Dominicana) = NIT
     errores = []
     consecutivos_vistos = {}
     docs_balance = {}
+    tasas_doc = {}                  # llave del documento -> (fila, tasa) de referencia
 
     # Columna «Factura del proveedor» (si el archivo no la trae no se avisa nada: así no se llena de errores un archivo sin esa columna)
     col_factura_prov = next((c for c in df.columns if _sin_tildes(str(c)).strip() == 'factura del proveedor'), None)
@@ -1916,6 +1922,18 @@ def validar_movimientos(df, nits_validos=None, tipos_doc_validos=None, rangos_co
         if not pd.isna(deb_val): acum[0] += deb_val
         if not pd.isna(cre_val): acum[1] += cre_val
 
+        # ── Misma Tasa de cambio dentro de un documento (4-dic-2026) ──
+        # Todas las filas de un mismo documento (misma llave del cuadre) deben traer la misma tasa; la primera con tasa fija la referencia y las demás se comparan con ella.
+        if not sin_documento:
+            _t_doc_txt = str(tasa).strip()
+            _t_doc = pd.to_numeric(_t_doc_txt.replace(',', ''), errors='coerce') if _t_doc_txt not in ('', 'nan', 'NaN', 'None', '<NA>') else float('nan')
+            if not pd.isna(_t_doc):
+                _ref_t = tasas_doc.setdefault(clave_doc, (fila, round(float(_t_doc), 8)))
+                if _ref_t[1] != round(float(_t_doc), 8):
+                    errores.append((fila, 'Tasa de cambio', 'formato',
+                        f'❌ El documento {tipo_doc.upper()} {consec} tiene movimientos con Tasa de cambio diferente: en la fila {_ref_t[0]} es "{_ref_t[1]:g}" y en esta es "{tasa}". Todos los movimientos de un mismo documento deben tener la misma tasa.',
+                        'Tasas diferentes en un mismo documento.'))
+
         # ── Base ──
         base = row.get('Base', '')
         if not vacia(base):
@@ -1948,6 +1966,14 @@ def validar_movimientos(df, nits_validos=None, tipos_doc_validos=None, rangos_co
                 'No numérico.'))
 
         # ── Tasa de cambio ──
+        # Moneda (4-dic-2026): en la plantilla de MONEDA EXTRANJERA la tasa es obligatoria y mayor a 0; en la de MONEDA FUNCIONAL va VACÍA (un 0 también es error). None = sin esta regla (otros usos).
+        if moneda_extranjera is not None:
+            _t_txt = str(tasa).strip()
+            _t_num = pd.to_numeric(_t_txt.replace(',', ''), errors='coerce') if _t_txt not in ('', 'nan', 'NaN', 'None', '<NA>') else float('nan')
+            if moneda_extranjera and (_t_txt in ('', 'nan', 'NaN', 'None', '<NA>') or (not pd.isna(_t_num) and _t_num == 0)):
+                errores.append((fila, 'Tasa de cambio', 'formato', _MSG_TASA_ME_OBLIGATORIA, 'Tasa de cambio obligatoria en moneda extranjera.'))
+            elif not moneda_extranjera and _t_txt not in ('', 'nan', 'NaN', 'None', '<NA>') and not pd.isna(_t_num):
+                errores.append((fila, 'Tasa de cambio', 'formato', f'{_MSG_TASA_FUNCIONAL} Valor encontrado: "{tasa}".', 'Tasa de cambio en moneda funcional.'))
         if str(tasa).strip() not in ('', 'nan', 'None', '0'):
             tasa_val = pd.to_numeric(str(tasa).replace(',',''), errors='coerce')
             if pd.isna(tasa_val):
@@ -1996,7 +2022,7 @@ def validar_movimientos(df, nits_validos=None, tipos_doc_validos=None, rangos_co
     advertencias = [
         '⚠️ El sistema verificará al importar: que los Consecutivos no estén ya registrados (si no cargaste el informe de verificación, esta validación se hace al importar).',
         '⚠️ El sistema verificará al importar: que la Sucursal sea administrativa de la empresa.',
-        '⚠️ El sistema verificará al importar: la Tasa de cambio según la moneda funcional configurada (vacía o 0 en moneda funcional; mayor a 0 en moneda extranjera).',
+        '⚠️ El sistema verificará al importar: la Tasa de cambio según la moneda funcional configurada (vacía en moneda funcional; mayor a 0 en moneda extranjera).',
         '⚠️ El sistema verificará al importar: que los movimientos de un mismo documento tengan la misma tasa de cambio.',
     ]
 
@@ -2674,6 +2700,24 @@ FRASES_AMIGABLES = {
         'titulo': 'Persona natural sin nombre o apellido',
         'ocurre': 'Seleccionaste una persona natural, pero falta el primer nombre o el primer apellido (Nombre 1 y Apellido 1).',
         'accion': 'Ingresa el primer nombre y el primer apellido para continuar.',
+        'rutas': [],
+    },
+    'Tasa de cambio obligatoria en moneda extranjera.': {
+        'titulo': 'Tasa de cambio obligatoria en moneda extranjera',
+        'ocurre': 'La Tasa de cambio (TRM) es obligatoria en la plantilla de moneda extranjera y debe ser mayor a 0.',
+        'accion': 'Ingresa la tasa de cambio correspondiente.',
+        'rutas': [],
+    },
+    'Tasas diferentes en un mismo documento.': {
+        'titulo': 'Tasa de cambio diferente dentro del mismo documento',
+        'ocurre': 'Hay movimientos del mismo documento (mismo tipo, consecutivo, sucursal y fecha) con Tasa de cambio distinta.',
+        'accion': 'Deja la misma Tasa de cambio en todos los movimientos del documento.',
+        'rutas': [],
+    },
+    'Tasa de cambio en moneda funcional.': {
+        'titulo': 'Tasa de cambio en moneda funcional',
+        'ocurre': 'La plantilla de moneda funcional no debe tener Tasa de cambio.',
+        'accion': 'Déjala vacía (no escribas 0). Si el valor es en moneda extranjera, regístralo en la plantilla de moneda extranjera.',
         'rutas': [],
     },
     'Número de cuenta duplicado.': {
@@ -4087,7 +4131,7 @@ def _es_decimal_valido(v, max_enteros=13, max_decimales=8):
 
 
 def validar_cxc(df, nits_validos=None, puc_validos=None, ccs_validos=None,
-                cruce_validas=None, cruce_opuestas=None, fecha_corte=None):
+                cruce_validas=None, cruce_opuestas=None, fecha_corte=None, moneda_extranjera=None):
     """
     Valida plantilla Saldos CxC (FxV).
     Columnas: Fecha del documento | Fecha de vencimiento | Número Factura |
@@ -4168,7 +4212,7 @@ def validar_cxc(df, nits_validos=None, puc_validos=None, ccs_validos=None,
                     errores.append((fila, 'Consecutivo', 'formato',
                         f'❌ El Consecutivo "{consecutivo}" está fuera del rango permitido '                        f'(-2.147.000.000 a 2.147.000.000).',
                         'Consecutivo fuera de rango.'))
-                elif str(abs(c_val)).startswith('0') and str(abs(c_val)) != '0':
+                elif consecutivo.strip().lstrip('+-').startswith('0'):   # se revisa el texto original: al convertir a entero el 0 inicial desaparece
                     errores.append((fila, 'Consecutivo', 'formato',
                         f'❌ El Consecutivo "{consecutivo}" no puede iniciar por el dígito 0.',
                         'Consecutivo inicia en 0.'))
@@ -4281,6 +4325,14 @@ def validar_cxc(df, nits_validos=None, puc_validos=None, ccs_validos=None,
                 'No numérico.'))
 
         # ── Tasa de cambio ──
+        # Moneda (4-dic-2026): en la plantilla de MONEDA EXTRANJERA la tasa es obligatoria y mayor a 0; en la de MONEDA FUNCIONAL va VACÍA (un 0 también es error). None = sin esta regla.
+        if moneda_extranjera is not None:
+            _t_txt = str(tasa).strip()
+            _t_num = pd.to_numeric(_t_txt.replace(',', ''), errors='coerce') if _t_txt not in ('', 'nan', 'NaN', 'None', '<NA>') else float('nan')
+            if moneda_extranjera and (_t_txt in ('', 'nan', 'NaN', 'None', '<NA>') or (not pd.isna(_t_num) and _t_num == 0)):
+                errores.append((fila, 'Tasa de cambio', 'formato', _MSG_TASA_ME_OBLIGATORIA, 'Tasa de cambio obligatoria en moneda extranjera.'))
+            elif not moneda_extranjera and _t_txt not in ('', 'nan', 'NaN', 'None', '<NA>') and not pd.isna(_t_num):
+                errores.append((fila, 'Tasa de cambio', 'formato', f'{_MSG_TASA_FUNCIONAL} Valor encontrado: "{tasa}".', 'Tasa de cambio en moneda funcional.'))
         if not vacia(tasa):
             tasa_val = pd.to_numeric(str(tasa).replace(',', ''), errors='coerce')
             if pd.isna(tasa_val):
@@ -4296,7 +4348,7 @@ def validar_cxc(df, nits_validos=None, puc_validos=None, ccs_validos=None,
 
 
 def validar_cxp(df, nits_validos=None, puc_validos=None, ccs_validos=None,
-                cruce_validas=None, cruce_opuestas=None, fecha_corte=None):
+                cruce_validas=None, cruce_opuestas=None, fecha_corte=None, moneda_extranjera=None):
     """
     Valida plantilla Saldos CxP.
     Columnas: Fecha del documento | Fecha de vencimiento | Fecha transacción |
@@ -4477,6 +4529,14 @@ def validar_cxp(df, nits_validos=None, puc_validos=None, ccs_validos=None,
                 'No numérico.'))
 
         # ── Tasa de cambio ──
+        # Moneda (4-dic-2026): en la plantilla de MONEDA EXTRANJERA la tasa es obligatoria y mayor a 0; en la de MONEDA FUNCIONAL va VACÍA (un 0 también es error). None = sin esta regla.
+        if moneda_extranjera is not None:
+            _t_txt = str(tasa).strip()
+            _t_num = pd.to_numeric(_t_txt.replace(',', ''), errors='coerce') if _t_txt not in ('', 'nan', 'NaN', 'None', '<NA>') else float('nan')
+            if moneda_extranjera and (_t_txt in ('', 'nan', 'NaN', 'None', '<NA>') or (not pd.isna(_t_num) and _t_num == 0)):
+                errores.append((fila, 'Tasa de cambio', 'formato', _MSG_TASA_ME_OBLIGATORIA, 'Tasa de cambio obligatoria en moneda extranjera.'))
+            elif not moneda_extranjera and _t_txt not in ('', 'nan', 'NaN', 'None', '<NA>') and not pd.isna(_t_num):
+                errores.append((fila, 'Tasa de cambio', 'formato', f'{_MSG_TASA_FUNCIONAL} Valor encontrado: "{tasa}".', 'Tasa de cambio en moneda funcional.'))
         if not vacia(tasa):
             tasa_val = pd.to_numeric(str(tasa).replace(',', ''), errors='coerce')
             if pd.isna(tasa_val):
@@ -6931,7 +6991,7 @@ def validar_puc(df, es_fiscal=False, df_principal=None):
         fila_c = fila_por_codigo[c]
         ancestros = [a for a in todos_codigos if len(a) < len(c) and c.startswith(a)]
         if not ancestros:
-            errores.append((fila_c, 'Código', 'logica',
+            errores.append((fila_c, 'Código', 'formato',
                 f'La cuenta "{c}" no tiene ninguna cuenta maestra (padre) que la agrupe. '
                 f'Falta algún nivel superior en la estructura del PUC. '
                 f'Verifica que la cadena de cuentas maestras que va por encima de ella esté completa.',
@@ -7095,7 +7155,7 @@ def validar_centros_costos(df, CIUDADES_DEPTO, exigir_ubicacion_auxiliares=True)
                 padre_inmediato = cod[:-2]
                 tiene_padre = any(cod.startswith(m) and cod != m for m in codigos_maestros)
                 if not tiene_padre:
-                    errores.append((fila,'Código','logica',
+                    errores.append((fila,'Código','formato',
                         f'El centro de costos auxiliar "{cod}" no tiene un centro maestro (padre) asociado en la plantilla. Todo centro de costos auxiliar debe colgar de un maestro; verifica que el código del maestro "{padre_inmediato}" esté incluido en el archivo.',
                         'Auxiliar sin maestro padre'))
 
@@ -7819,6 +7879,7 @@ with st.sidebar:
         # Variables E2/E3 no aplican en Etapa 1
         archivo_cxc           = None
         archivo_cxp           = None
+        archivo_cxc_me = archivo_cxp_me = None
         archivo_terceros_e2   = None
         archivo_cuentas_cruce_e2 = None
         archivo_consecutivos  = None
@@ -7827,6 +7888,7 @@ with st.sidebar:
         archivo_puc_principal_e3 = archivo_puc_fiscal_e3 = archivo_cc_e3 = None
         archivos_si           = {}
         archivos_mov          = {}
+        archivos_si_me, archivos_mov_me = {}, {}
         tiene_principal = tiene_fiscal = tiene_nif = False
 
     # ── ETAPA 2 ──
@@ -7847,6 +7909,16 @@ with st.sidebar:
         _boton_video_lateral('saldos_cxp', 'side_video_saldos_cxp', etapa=2)
         archivo_cxp = st.file_uploader("Saldos CxP", type=['xlsx'], key=_kup('saldos_cxp'), disabled=_carga_bloqueada(2), label_visibility="collapsed")
         _validar_archivo_correcto(archivo_cxp, 'plantilla_cxp', 'una plantilla de Saldos CxP')
+
+        # Moneda extranjera (4-dic-2026): las mismas dos plantillas con los saldos en moneda extranjera, validadas al tiempo (como en la Etapa 3).
+        st.markdown('<div style="font-size:14px;color:white;font-weight:700;margin:14px 0 4px">💱 Moneda extranjera</div>', unsafe_allow_html=True)
+        archivo_cxc_me = archivo_cxp_me = None
+        if st.checkbox("¿Aplica moneda extranjera?", value=False, key=_kup('e2_me')):
+            st.markdown('<div style="font-size:11px;color:#93C5FD;margin-bottom:6px">Carga las mismas plantillas con los saldos en moneda extranjera. La columna Tasa de cambio (TRM) debe venir diligenciada; en las plantillas de moneda funcional debe ir vacía.</div>', unsafe_allow_html=True)
+            archivo_cxc_me = st.file_uploader("Saldos CxC (moneda extranjera)", type=['xlsx'], key=_kup('e2_cxc_me'), disabled=_carga_bloqueada(2))
+            _validar_archivo_correcto(archivo_cxc_me, 'plantilla_cxc', 'una plantilla de Saldos CxC')
+            archivo_cxp_me = st.file_uploader("Saldos CxP (moneda extranjera)", type=['xlsx'], key=_kup('e2_cxp_me'), disabled=_carga_bloqueada(2))
+            _validar_archivo_correcto(archivo_cxp_me, 'plantilla_cxp', 'una plantilla de Saldos CxP')
 
         st.markdown('<div style="font-size:12px;color:white;font-weight:600;margin:10px 0 4px 0">📅 Fecha de corte</div>', unsafe_allow_html=True)
         st.markdown('<div style="font-size:11px;color:#93C5FD;margin-bottom:4px">Fecha hasta la cual se migran los saldos. Ningún documento puede quedar con fecha posterior a esta.</div>', unsafe_allow_html=True)
@@ -7886,6 +7958,7 @@ with st.sidebar:
         archivo_puc_principal_e3 = archivo_puc_fiscal_e3 = archivo_cc_e3 = None
         archivos_si           = {}
         archivos_mov          = {}
+        archivos_si_me, archivos_mov_me = {}, {}
         tiene_principal = tiene_fiscal = tiene_nif = False
         # (archivo_puc_principal_e2, archivo_cc_e2, archivo_terceros_e2 ya definidos arriba)
 
@@ -7928,7 +8001,11 @@ with st.sidebar:
                        if {'Principal':tiene_principal,'Fiscal':tiene_fiscal,'NIF':tiene_nif}[b]]
         _n_plant = sum(1 for b, _ in _libros_sel for p in ('si','mov') if st.session_state.get(_kup(f"e3_{p}_{b.lower()}")) is not None)
         _n_plant_total = len(_libros_sel) * 2
+        if st.session_state.get(_kup('e3_me')):          # con moneda extranjera cada libro suma otras dos plantillas
+            _n_plant += sum(1 for b, _ in _libros_sel for p in ('si','mov') if st.session_state.get(_kup(f"e3_{p}_me_{b.lower()}")) is not None)
+            _n_plant_total *= 2
         archivos_si, archivos_mov = {}, {}
+        archivos_si_me, archivos_mov_me = {}, {}
         with st.expander(f"Tus plantillas  ({_n_plant}/{_n_plant_total})", expanded=True):
             st.markdown('<div style="font-size:14px;color:white;font-weight:700;margin-bottom:4px">📂 Saldos Iniciales</div>', unsafe_allow_html=True)
             _boton_video_lateral('saldos_iniciales', 'side_video_saldos_iniciales', etapa=3)
@@ -7953,11 +8030,25 @@ with st.sidebar:
                 archivos_mov['NIF'] = st.file_uploader("Movimientos — NIF", type=['xlsx'], key=_kup('e3_mov_nif'), disabled=_carga_bloqueada(3))
                 _validar_archivo_correcto(archivos_mov['NIF'], 'plantilla_movimientos', 'una plantilla de Movimientos')
 
+            # Moneda extranjera (4-dic-2026): las mismas dos plantillas, una por libro, para validar al tiempo los saldos y movimientos en moneda extranjera (como en la Etapa 4).
+            st.markdown('<div style="font-size:14px;color:white;font-weight:700;margin:14px 0 4px">💱 Moneda extranjera</div>', unsafe_allow_html=True)
+            _aplica_me_e3 = st.checkbox("¿Aplica moneda extranjera?", value=False, key=_kup('e3_me'))
+            if _aplica_me_e3:
+                st.markdown('<div style="font-size:11px;color:#93C5FD;margin-bottom:6px">Carga las mismas plantillas con los valores en moneda extranjera. En Movimientos la columna Tasa de cambio (TRM) debe venir diligenciada.</div>', unsafe_allow_html=True)
+                for _lib_me, _activo_me in (('Principal', tiene_principal), ('Fiscal', tiene_fiscal), ('NIF', tiene_nif)):
+                    if _activo_me:
+                        archivos_si_me[_lib_me] = st.file_uploader(f"Saldos Iniciales — {_lib_me} (moneda extranjera)", type=['xlsx'], key=_kup(f'e3_si_me_{_lib_me.lower()}'), disabled=_carga_bloqueada(3))
+                        _validar_archivo_correcto(archivos_si_me[_lib_me], 'plantilla_saldos_iniciales', 'una plantilla de Saldos Iniciales')
+                for _lib_me, _activo_me in (('Principal', tiene_principal), ('Fiscal', tiene_fiscal), ('NIF', tiene_nif)):
+                    if _activo_me:
+                        archivos_mov_me[_lib_me] = st.file_uploader(f"Movimientos — {_lib_me} (moneda extranjera)", type=['xlsx'], key=_kup(f'e3_mov_me_{_lib_me.lower()}'), disabled=_carga_bloqueada(3))
+                        _validar_archivo_correcto(archivos_mov_me[_lib_me], 'plantilla_movimientos', 'una plantilla de Movimientos')
+
             # Requisitos adicionales de Movimientos: Consecutivos y Tipos de
             # Documentos solo aplican (y son obligatorios) si el cliente está
             # migrando Movimientos en al menos un libro — no se piden si solo
             # va a migrar Saldos Iniciales.
-            _mov_aplica = any(v is not None for v in archivos_mov.values())
+            _mov_aplica = any(v is not None for v in list(archivos_mov.values()) + list(archivos_mov_me.values()))
             _tag_mov_req = ('<span style="color:#B45309">(obligatorio)</span>' if _mov_aplica
                             else '<span style="color:#94A3B8">(solo si migras Movimientos)</span>')
             st.markdown('<div style="font-size:14px;color:white;font-weight:700;margin:14px 0 4px">📄 Requisitos adicionales de Movimientos</div>', unsafe_allow_html=True)
@@ -7969,27 +8060,29 @@ with st.sidebar:
             st.markdown('<div style="font-size:11px;color:#93C5FD;margin-bottom:6px">Descárgalo desde:<br>📍 A&F / Contabilidad / Configuración / Informes / Tipos de documentos contables</div>', unsafe_allow_html=True)
             archivo_tipos_doc = st.file_uploader("Informe tipos doc.", type=['xlsx'], key=_kup('e3_tipos_doc'), label_visibility="collapsed")
             _validar_archivo_correcto(archivo_tipos_doc, 'tipos_doc', 'el informe de Tipos de Documentos')
-        archivo_cxc = archivo_cxp = archivo_terceros_e2 = None
+        archivo_cxc = archivo_cxp = archivo_terceros_e2 = archivo_cxc_me = archivo_cxp_me = None
         archivo_puc_principal_e2 = archivo_cc_e2 = archivo_cuentas_cruce_e2 = None
         archivo_puc_principal = archivo_puc_fiscal = archivo_terceros_e1 = archivo_cc_e1 = None
 
     elif etapa_sel == "Etapa 4 — Conciliación":
         # Variables no aplican en Etapa 4
-        archivo_cxc = archivo_cxp = archivo_terceros_e2 = None
+        archivo_cxc = archivo_cxp = archivo_terceros_e2 = archivo_cxc_me = archivo_cxp_me = None
         archivo_puc_principal_e2 = archivo_cc_e2 = archivo_cuentas_cruce_e2 = None
         archivo_puc_principal = archivo_puc_fiscal = archivo_terceros_e1 = archivo_cc_e1 = None
         archivo_consecutivos = archivo_tipos_doc = archivo_terceros = None
         archivo_puc_principal_e3 = archivo_puc_fiscal_e3 = archivo_cc_e3 = None
         archivos_si = {}; archivos_mov = {}
+        archivos_si_me, archivos_mov_me = {}, {}
         tiene_principal = tiene_fiscal = tiene_nif = False
 
 if etapa_sel is None:
-    archivo_cxc = archivo_cxp = archivo_terceros_e2 = None
+    archivo_cxc = archivo_cxp = archivo_terceros_e2 = archivo_cxc_me = archivo_cxp_me = None
     archivo_puc_principal_e2 = archivo_cc_e2 = archivo_cuentas_cruce_e2 = None
     archivo_puc_principal = archivo_puc_fiscal = archivo_terceros_e1 = archivo_cc_e1 = None
     archivo_consecutivos = archivo_tipos_doc = archivo_terceros = None
     archivo_puc_principal_e3 = archivo_puc_fiscal_e3 = archivo_cc_e3 = None
     archivos_si = {}; archivos_mov = {}
+    archivos_si_me, archivos_mov_me = {}, {}
     tiene_principal = tiene_fiscal = tiene_nif = False
 
 def _boton_cerrar_etapa(key, on_click, args=()):
@@ -10683,7 +10776,7 @@ if etapa_sel == "Etapa 2 — Saldos CxC / CxP":
             unsafe_allow_html=True
         )
 
-    if not archivo_cxc and not archivo_cxp:
+    if not archivo_cxc and not archivo_cxp and not archivo_cxc_me and not archivo_cxp_me:
         with st.expander("Como utilizar esta etapa", expanded=False):
           st.markdown(
             '<div style="background:linear-gradient(135deg,#EFF6FF,#DBEAFE);border-radius:14px;'            'padding:28px 32px;margin-bottom:24px;border-left:6px solid #1B3A6B;'            'box-shadow:0 4px 16px rgba(27,58,107,0.10);font-family:Inter,Segoe UI,sans-serif;">'            '<div style="font-size:24px;font-weight:600;color:#1B3A6B;margin-bottom:8px;">'            '🏦 Etapa 2 — Saldos Cuentas por Cobrar / Cuentas por Pagar</div>'            '<div style="font-size:15px;color:#374151;margin-bottom:18px;line-height:1.6">'            'En esta etapa validamos los saldos de tus cuentas por cobrar y por pagar '            '<b>antes de importarlos al sistema</b>. Carga una o ambas plantillas desde el menú izquierdo.'            '</div>'            '<div style="font-size:16px;font-weight:600;color:#1B3A6B;margin-bottom:10px;">📋 ¿Cómo usarlo?</div>'            '<div style="display:flex;flex-direction:column;gap:8px;font-size:15px;color:#1E293B;line-height:1.5">'            '<div>🏢 <b>Paso 1:</b> Registra el nombre de tu empresa y su NIT en el menú izquierdo.</div>'            '<div>📥 <b>Paso 2:</b> Carga los <b>informes del sistema</b> en el menú izquierdo — el de <b>Cuentas Cruce (Excel)</b> es obligatorio.</div>'            '<div>📂 <b>Paso 3:</b> Carga la plantilla de <b>Saldos CxC</b> y/o <b>Saldos CxP</b> desde el menú izquierdo.</div>'            '<div>🔍 <b>Paso 4:</b> El validador te indicará exactamente qué corregir y en qué fila.</div>'            '<div>✏️ <b>Paso 5:</b> Corrige los errores en tu Excel y vuelve a cargarlo hasta que no haya problemas.</div>'            '<div>✅ <b>Paso 6:</b> Una vez que todo esté listo, comunícaselo a tu director de proyecto para continuar con la importación en el sistema.</div>'            '</div></div>',
@@ -10756,6 +10849,7 @@ if etapa_sel == "Etapa 2 — Saldos CxC / CxP":
         _items_chk = [
             (archivo_cxc is not None,               'Plantilla Saldos CxC'),
             (archivo_cxp is not None,               'Plantilla Saldos CxP'),
+            *(([(archivo_cxc_me is not None, 'Plantilla Saldos CxC (moneda extranjera)')] if archivo_cxc_me is not None else []) + ([(archivo_cxp_me is not None, 'Plantilla Saldos CxP (moneda extranjera)')] if archivo_cxp_me is not None else [])),
             (archivo_puc_principal_e2 is not None,  'PUC Principal <span style="color:#94A3B8">(opcional)</span>'),
             (archivo_cc_e2 is not None,             'Centros de Costos <span style="color:#94A3B8">(opcional)</span>'),
             (archivo_terceros_e2 is not None,       'Informe de Terceros <span style="color:#94A3B8">(opcional)</span>'),
@@ -10788,6 +10882,7 @@ if etapa_sel == "Etapa 2 — Saldos CxC / CxP":
         _items_listo = [
             (archivo_cxc is not None,               'Plantilla Saldos CxC'),
             (archivo_cxp is not None,               'Plantilla Saldos CxP'),
+            *(([(archivo_cxc_me is not None, 'Plantilla Saldos CxC (moneda extranjera)')] if archivo_cxc_me is not None else []) + ([(archivo_cxp_me is not None, 'Plantilla Saldos CxP (moneda extranjera)')] if archivo_cxp_me is not None else [])),
             (archivo_puc_principal_e2 is not None,  'PUC Principal <span style="color:#94A3B8">(opcional)</span>'),
             (archivo_cc_e2 is not None,             'Centros de Costos <span style="color:#94A3B8">(opcional)</span>'),
             (archivo_terceros_e2 is not None,       'Informe de Terceros <span style="color:#94A3B8">(opcional)</span>'),
@@ -10824,47 +10919,42 @@ if etapa_sel == "Etapa 2 — Saldos CxC / CxP":
         st.session_state['e2_validar_click'] = False
         st.rerun()
 
-    if archivo_cxc:
+    # CxC y CxP en moneda funcional y, si aplica, en moneda extranjera (bloque aparte, con su sufijo).
+    _bloques_e2 = [
+        (archivo_cxc,    'cxc', 'Saldos de Cuentas por Cobrar', 'Saldos CxC', None),
+        (archivo_cxp,    'cxp', 'Saldos de Cuentas por Pagar',  'Saldos CxP', None),
+    ]
+    if archivo_cxc_me is not None or archivo_cxp_me is not None:
+        _bloques_e2 = [(a, t, n, c, False) if m is None else (a, t, n, c, m) for a, t, n, c, m in _bloques_e2]   # con moneda extranjera activa, las de siempre son la moneda funcional
+        _bloques_e2 += [
+            (archivo_cxc_me, 'cxc', 'Saldos de Cuentas por Cobrar (Moneda extranjera)', 'Saldos CxC', True),
+            (archivo_cxp_me, 'cxp', 'Saldos de Cuentas por Pagar (Moneda extranjera)',  'Saldos CxP', True),
+        ]
+    for _arch_e2, _tipo_e2, _nombre_e2, _plantilla_e2, _es_me_e2 in _bloques_e2:
+        if not _arch_e2:
+            continue
         st.markdown(
-            '<div style="font-size:17px;font-weight:700;color:#1B3A6B;border-left:6px solid #4A7FB5;'            'padding:12px 18px;background:#EFF6FF;border-radius:0 10px 10px 0;margin:16px 0">'            '📄 Saldos de Cuentas por Cobrar</div>',
+            f'<div style="font-size:17px;font-weight:700;color:#1B3A6B;border-left:6px solid #4A7FB5;padding:12px 18px;background:#EFF6FF;border-radius:0 10px 10px 0;margin:16px 0">{"💱" if _es_me_e2 else "📄"} {_nombre_e2}</div>',
             unsafe_allow_html=True
         )
-        df_cxc, err_cxc = leer_migracion(archivo_cxc, ignorar_notas=True)
-        if not err_cxc:
-            df_cxc = _alias_rnc(df_cxc)
-            _marcar_id_label(df_cxc)
-        if err_cxc:
-            _alerta_plantilla_incorrecta('Saldos CxC')
+        _df_e2, _err_e2 = leer_migracion(_arch_e2, ignorar_notas=True)
+        if not _err_e2:
+            _df_e2 = _alias_rnc(_df_e2)
+            _marcar_id_label(_df_e2)
+        if _err_e2:
+            _alerta_plantilla_incorrecta(_plantilla_e2)
         else:
-            errores_cxc = validar_cxc(df_cxc, nits_validos=nits_validos_e2, puc_validos=puc_principal_e2, ccs_validos=ccs_validos_e2,
-                                      cruce_validas=cruce_cobrar_e2, cruce_opuestas=cruce_pagar_e2, fecha_corte=fecha_corte_e2)
-            errores_cxc = list(errores_cxc) + _errores_numero_texto_cacheado(archivo_cxc.getvalue(), 'cxc') + errores_filas_tras_hueco(df_cxc)
-            render_resultado_etapa2(errores_cxc, "Saldos de Cuentas por Cobrar", archivo_cxc, df_cxc)
-            total_errores_e2   += len([e for e in errores_cxc if e[2] != 'advertencia'])
+            _validar_e2 = validar_cxc if _tipo_e2 == 'cxc' else validar_cxp
+            _errores_e2 = _validar_e2(_df_e2, nits_validos=nits_validos_e2, puc_validos=puc_principal_e2, ccs_validos=ccs_validos_e2,
+                                      cruce_validas=cruce_cobrar_e2 if _tipo_e2 == 'cxc' else cruce_pagar_e2,
+                                      cruce_opuestas=cruce_pagar_e2 if _tipo_e2 == 'cxc' else cruce_cobrar_e2,
+                                      fecha_corte=fecha_corte_e2, moneda_extranjera=_es_me_e2)
+            _errores_e2 = list(_errores_e2) + _errores_numero_texto_cacheado(_arch_e2.getvalue(), _tipo_e2) + errores_filas_tras_hueco(_df_e2)
+            render_resultado_etapa2(_errores_e2, _nombre_e2, _arch_e2, _df_e2)
+            total_errores_e2   += len([e for e in _errores_e2 if e[2] != 'advertencia'])
             total_plantillas_e2 += 1
-            _plantillas_e2_export.append(("Saldos de Cuentas por Cobrar", errores_cxc, archivo_cxc.getvalue()))
-            _filas_e2["Saldos de Cuentas por Cobrar"] = len(df_cxc)
-
-    if archivo_cxp:
-        st.markdown(
-            '<div style="font-size:17px;font-weight:700;color:#1B3A6B;border-left:6px solid #4A7FB5;'            'padding:12px 18px;background:#EFF6FF;border-radius:0 10px 10px 0;margin:16px 0">'            '📄 Saldos de Cuentas por Pagar</div>',
-            unsafe_allow_html=True
-        )
-        df_cxp, err_cxp = leer_migracion(archivo_cxp, ignorar_notas=True)
-        if not err_cxp:
-            df_cxp = _alias_rnc(df_cxp)
-            _marcar_id_label(df_cxp)
-        if err_cxp:
-            _alerta_plantilla_incorrecta('Saldos CxP')
-        else:
-            errores_cxp = validar_cxp(df_cxp, nits_validos=nits_validos_e2, puc_validos=puc_principal_e2, ccs_validos=ccs_validos_e2,
-                                      cruce_validas=cruce_pagar_e2, cruce_opuestas=cruce_cobrar_e2, fecha_corte=fecha_corte_e2)
-            errores_cxp = list(errores_cxp) + _errores_numero_texto_cacheado(archivo_cxp.getvalue(), 'cxp') + errores_filas_tras_hueco(df_cxp)
-            render_resultado_etapa2(errores_cxp, "Saldos de Cuentas por Pagar", archivo_cxp, df_cxp)
-            total_errores_e2   += len([e for e in errores_cxp if e[2] != 'advertencia'])
-            total_plantillas_e2 += 1
-            _plantillas_e2_export.append(("Saldos de Cuentas por Pagar", errores_cxp, archivo_cxp.getvalue()))
-            _filas_e2["Saldos de Cuentas por Pagar"] = len(df_cxp)
+            _plantillas_e2_export.append((_nombre_e2, _errores_e2, _arch_e2.getvalue()))
+            _filas_e2[_nombre_e2] = len(_df_e2)
 
     if total_plantillas_e2 > 0:
         st.markdown(
@@ -10949,7 +11039,9 @@ if etapa_sel == "Etapa 2 — Saldos CxC / CxP":
 # ─────────────────────────────────────────────────────────────────────────────
 archivos_si_cargados  = {k: v for k, v in archivos_si.items()  if v is not None}
 archivos_mov_cargados = {k: v for k, v in archivos_mov.items() if v is not None}
-_mov_aplica = bool(archivos_mov_cargados)
+archivos_si_me_cargados  = {k: v for k, v in archivos_si_me.items()  if v is not None}
+archivos_mov_me_cargados = {k: v for k, v in archivos_mov_me.items() if v is not None}
+_mov_aplica = bool(archivos_mov_cargados or archivos_mov_me_cargados)
 
 # ── Informes obligatorios: sin ellos no se validan las plantillas de Etapa 3 ──
 # Consecutivos y Tipos de Documentos solo son obligatorios si el cliente está
@@ -10965,7 +11057,7 @@ if _mov_aplica:
     if not archivo_tipos_doc:    _faltantes_ref.append('Tipos de Documentos')
 
 _algo_cargado_e3 = bool(
-    archivos_si_cargados or archivos_mov_cargados or
+    archivos_si_cargados or archivos_mov_cargados or archivos_si_me_cargados or archivos_mov_me_cargados or
     archivo_puc_principal_e3 or archivo_puc_fiscal_e3 or archivo_cc_e3 or
     archivo_terceros or archivo_consecutivos or archivo_tipos_doc
 )
@@ -10978,6 +11070,10 @@ if _algo_cargado_e3 and _faltantes_ref:
         _items_chk_e3.append((True, f'Plantilla Saldos Iniciales — {_lib}'))
     for _lib in archivos_mov_cargados:
         _items_chk_e3.append((True, f'Plantilla Movimientos — {_lib}'))
+    for _lib in archivos_si_me_cargados:
+        _items_chk_e3.append((True, f'Plantilla Saldos Iniciales — {_lib} (moneda extranjera)'))
+    for _lib in archivos_mov_me_cargados:
+        _items_chk_e3.append((True, f'Plantilla Movimientos — {_lib} (moneda extranjera)'))
     _items_chk_e3 += [
         (archivo_puc_principal_e3 is not None, 'PUC Principal'),
         (archivo_puc_fiscal_e3 is not None,    'PUC Fiscal'),
@@ -11008,7 +11104,8 @@ if _algo_cargado_e3 and _faltantes_ref:
         unsafe_allow_html=True
     )
     archivos_si_cargados, archivos_mov_cargados = {}, {}
-hay_archivos = len(archivos_si_cargados) > 0 or len(archivos_mov_cargados) > 0
+    archivos_si_me_cargados, archivos_mov_me_cargados = {}, {}
+hay_archivos = len(archivos_si_cargados) > 0 or len(archivos_mov_cargados) > 0 or len(archivos_si_me_cargados) > 0 or len(archivos_mov_me_cargados) > 0
 
 # Guía de uso siempre visible (barra desplegable, como en la Etapa 2)
 libros_sel = []
@@ -11151,14 +11248,20 @@ total_errores_global = 0
 total_plantillas = 0
 
 # ── SALDOS INICIALES ──
-if archivos_si_cargados:
+_si_items_e3 = [(l, a, False) for l, a in archivos_si_cargados.items()] + [(l, a, True) for l, a in archivos_si_me_cargados.items()]
+if _si_items_e3:
     st.markdown('<div class="seccion">📋 Saldos Iniciales</div>', unsafe_allow_html=True)
     _si_al_31_dic = None            # solo para clientes de República Dominicana (plantilla con RNC); se pregunta una vez
-    for libro, archivo in archivos_si_cargados.items():
+    _titulo_me_si = False
+    for libro, archivo, _es_me in _si_items_e3:
+        if _es_me and not _titulo_me_si:       # bloque aparte para la moneda extranjera (como en la Etapa 4)
+            _titulo_me_si = True
+            st.markdown('<div class="seccion">💱 Saldos Iniciales — Moneda extranjera</div>', unsafe_allow_html=True)
+        _sufijo_me = ' (Moneda extranjera)' if _es_me else ''
         badge_color = {'Principal':'', 'Fiscal':' fiscal', 'NIF':' nif'}.get(libro, '')
         st.markdown(f'<div style="margin-bottom:8px"><span class="libro-badge{badge_color}">{libro}</span><b style="color:{C_DARK}">{archivo.name}</b></div>', unsafe_allow_html=True)
         
-        st.session_state[f"archivo_SI_{libro}"] = archivo
+        st.session_state[f"archivo_SI_{libro}{'_ME' if _es_me else ''}"] = archivo
         puc_info_libro, equiv_ok_libro, config_difiere_libro, _puc_otro_libro = _refs_libro(libro)
         if puc_info_libro is None:
             nombre_puc = 'PUC Principal' if libro in ('Principal', 'NIF') else 'PUC Fiscal'
@@ -11178,21 +11281,27 @@ if archivos_si_cargados:
         if error_lectura:
             _alerta_plantilla_incorrecta('Saldos Iniciales')
             continue
-        _seguir_e3(f"SI {libro}", errores, len(df))          # el avance se envía ya, antes de dibujar el resultado
-        render_resultado(errores, f"Saldos Iniciales {libro}", 'si', total_deb, total_cre)
-        plantillas_resultados_export.append((f"SI {libro}", errores, None, archivo.getvalue()))  # df no se usa tras validar: liberar memoria
-        _filas_e3[f"SI {libro}"] = len(df)
+        _seguir_e3(f"SI {libro}{_sufijo_me}", errores, len(df))          # el avance se envía ya, antes de dibujar el resultado
+        render_resultado(errores, f"Saldos Iniciales {libro}{_sufijo_me}", 'si', total_deb, total_cre)
+        plantillas_resultados_export.append((f"SI {libro}{_sufijo_me}", errores, None, archivo.getvalue()))  # df no se usa tras validar: liberar memoria
+        _filas_e3[f"SI {libro}{_sufijo_me}"] = len(df)
         total_errores_global += len(errores)
         total_plantillas += 1
 
 # ── MOVIMIENTOS ──
-if archivos_mov_cargados:
+_mov_items_e3 = [(l, a, False) for l, a in archivos_mov_cargados.items()] + [(l, a, True) for l, a in archivos_mov_me_cargados.items()]
+if _mov_items_e3:
     st.markdown('<div class="seccion">📊 Movimientos</div>', unsafe_allow_html=True)
-    for libro, archivo in archivos_mov_cargados.items():
+    _titulo_me_mov = False
+    for libro, archivo, _es_me in _mov_items_e3:
+        if _es_me and not _titulo_me_mov:      # bloque aparte para la moneda extranjera (como en la Etapa 4)
+            _titulo_me_mov = True
+            st.markdown('<div class="seccion">💱 Movimientos — Moneda extranjera</div>', unsafe_allow_html=True)
+        _sufijo_me = ' (Moneda extranjera)' if _es_me else ''
         badge_color = {'Principal':'', 'Fiscal':' fiscal', 'NIF':' nif'}.get(libro, '')
         st.markdown(f'<div style="margin-bottom:8px"><span class="libro-badge{badge_color}">{libro}</span><b style="color:{C_DARK}">{archivo.name}</b></div>', unsafe_allow_html=True)
 
-        st.session_state[f"archivo_MOV_{libro}"] = archivo
+        st.session_state[f"archivo_MOV_{libro}{'_ME' if _es_me else ''}"] = archivo
         puc_info_libro, equiv_ok_libro, config_difiere_libro, _puc_otro_libro = _refs_libro(libro)
         if puc_info_libro is None:
             nombre_puc = 'PUC Principal' if libro in ('Principal', 'NIF') else 'PUC Fiscal'
@@ -11201,16 +11310,16 @@ if archivos_mov_cargados:
 
         _ctx = {'refs': _refs_libro, 'nits': nits_validos, 'cc': cc_aux_set,
                 'tipos': tipos_doc_validos, 'rangos': rangos_consecutivos}
-        df, error_lectura, errores, advertencias = _validar_mov_cacheado(archivo.getvalue(), libro, _huella_refs, _ctx)
+        df, error_lectura, errores, advertencias = _validar_mov_cacheado(archivo.getvalue(), libro, _huella_refs, _ctx, _es_me)
         _marcar_id_label(df)
         if error_lectura:
             _alerta_plantilla_incorrecta('Movimientos')
             continue
-        _seguir_e3(f"MOV {libro}", errores, len(df), len(advertencias or []))          # el avance se envía ya, antes de dibujar el resultado
-        render_resultado(errores, f"Movimientos {libro}", 'mov', advertencias=advertencias)
-        plantillas_resultados_export.append((f"MOV {libro}", errores, None, archivo.getvalue()))  # df no se usa tras validar: liberar memoria
-        _filas_e3[f"MOV {libro}"] = len(df)
-        _adv_e3[f"MOV {libro}"] = len(advertencias or [])
+        _seguir_e3(f"MOV {libro}{_sufijo_me}", errores, len(df), len(advertencias or []))          # el avance se envía ya, antes de dibujar el resultado
+        render_resultado(errores, f"Movimientos {libro}{_sufijo_me}", 'mov', advertencias=advertencias)
+        plantillas_resultados_export.append((f"MOV {libro}{_sufijo_me}", errores, None, archivo.getvalue()))  # df no se usa tras validar: liberar memoria
+        _filas_e3[f"MOV {libro}{_sufijo_me}"] = len(df)
+        _adv_e3[f"MOV {libro}{_sufijo_me}"] = len(advertencias or [])
         total_errores_global += len(errores)
         total_plantillas += 1
 
