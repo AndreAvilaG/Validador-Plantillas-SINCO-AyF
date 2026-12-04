@@ -1554,6 +1554,14 @@ def validar_mov(df, df_mod=None, tipo=''):
             errores.append("Se detectaron múltiples tasas de cambio. Cree una plantilla independiente por moneda.")
     return errores
 
+def sin_documento_am_rd(df_mov, nit_label='NIT'):
+    """República Dominicana (el informe del ERP trae RNC, no NIT): los movimientos del documento AM NO se tienen en cuenta en la conciliación, así que sus registros no generan diferencias.
+    Solo se aplica a la plantilla de Movimientos y solo a la conciliación; la validación de la plantilla no cambia. En Colombia y en cualquier otro caso devuelve el mismo DataFrame."""
+    if df_mov is None or str(nit_label).strip().upper() != 'RNC' or 'Tipo documento' not in df_mov.columns:
+        return df_mov
+    return df_mov[df_mov['Tipo documento'].astype(str).str.strip().str.upper() != 'AM'].copy().reset_index(drop=True)
+
+
 def conciliar(df_mod, df_cont, tipo, trm=1.0, nit_tercero_map=None, cc_nombre_ext=None, cuenta_nombre_ext=None, nit_label='NIT', cuentas_cruce_extra=None):
     """
     Cruce individual por Cuenta + NIT + CC + Valor.
@@ -3120,7 +3128,7 @@ html,body,[class*="css"]{{font-family:'Inter','Segoe UI',sans-serif;font-size:15
         err_mov = validar_mov(df_mov_data, df_mod=df_mod_ref, tipo=tipo_ref) if df_mov_data is not None else []
         resultados = {}
         # Construir base contable con lo que esté disponible
-        _bases = [df for df in [df_si_data, df_mov_data] if df is not None]
+        _bases = [df for df in [df_si_data, sin_documento_am_rd(df_mov_data, (info_cliente or {}).get('nit_label', 'NIT'))] if df is not None]
         _hay_plantilla_me = archivo_si_me is not None or archivo_mov_me is not None
         # Valores por defecto: el Bloque 2 (moneda extranjera) los necesita
         # siempre, aunque el Bloque 1 (moneda local) no tenga ningún archivo
@@ -3475,7 +3483,7 @@ html,body,[class*="css"]{{font-family:'Inter','Segoe UI',sans-serif;font-size:15
                     except Exception as e:
                         _alerta_plantilla_incorrecta('Movimientos (Moneda Extranjera)')
 
-                _bases_me = [df for df in [df_si_me_data, df_mov_me_data] if df is not None]
+                _bases_me = [df for df in [df_si_me_data, sin_documento_am_rd(df_mov_me_data, (info_cliente or {}).get('nit_label', 'NIT'))] if df is not None]
                 df_cont_me = pd.concat(_bases_me, ignore_index=True) if len(_bases_me) > 1 else (_bases_me[0] if _bases_me else None)
 
                 # ── Cuentas cruce (moneda extranjera) ──────────────────────
