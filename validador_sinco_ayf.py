@@ -2520,6 +2520,12 @@ FRASES_AMIGABLES = {
         'accion': 'Corrige el dato en la plantilla y vuelve a cargarla.',
         'rutas': [],
     },
+    'Número de identificación con caracteres no numéricos.': {
+        'titulo': 'Número de identificación con caracteres no permitidos',
+        'ocurre': 'El número de identificación debe contener únicamente números para el tipo de documento seleccionado.',
+        'accion': 'Verifica el dato y elimina cualquier letra o carácter especial.',
+        'rutas': [],
+    },
     'Celular con caracteres no numéricos.': {
         'titulo': 'Celular con caracteres no permitidos',
         'ocurre': 'El campo Celular solo admite caracteres numéricos. No se permiten letras, caracteres alfanuméricos ni espacios. Por favor, ingrese únicamente números, sin espacios ni caracteres especiales.',
@@ -2556,10 +2562,124 @@ FRASES_AMIGABLES = {
         'accion': 'Escribe el correo con la estructura usuario@dominio.com.',
         'rutas': [],
     },
+    'Número de identificación con espacios.': {
+        'titulo': 'Número de identificación con espacios',
+        'ocurre': 'El número de identificación no debe contener espacios.',
+        'accion': 'Elimina los espacios y verifica que el dato esté registrado correctamente.',
+        'rutas': [],
+    },
+    'Persona jurídica sin razón social.': {
+        'titulo': 'Persona jurídica sin razón social',
+        'ocurre': 'Seleccionaste una naturaleza jurídica que requiere razón social, pero este campo está vacío.',
+        'accion': 'Ingresa la razón social para continuar.',
+        'rutas': [],
+    },
+    'Código de ciudad no numérico.': {
+        'titulo': 'Código de ciudad no numérico',
+        'ocurre': 'El código de ciudad debe contener únicamente números.',
+        'accion': 'Verifica el código registrado y corrígelo según el catálogo de ciudades.',
+        'rutas': [],
+    },
+    'Código de ciudad con más de 6 caracteres.': {
+        'titulo': 'Código de ciudad con más de 6 caracteres',
+        'ocurre': 'El código de ciudad no puede tener más de 6 caracteres.',
+        'accion': 'Verifica que corresponda al código correcto y ajusta su longitud.',
+        'rutas': [],
+    },
+    'Código de departamento no numérico.': {
+        'titulo': 'Código de departamento no numérico',
+        'ocurre': 'El código del departamento debe contener únicamente números.',
+        'accion': 'Verifica y corrige el dato registrado.',
+        'rutas': [],
+    },
+    'Código de departamento con más de 2 caracteres.': {
+        'titulo': 'Código de departamento con más de 2 caracteres',
+        'ocurre': 'El código del departamento debe tener máximo 2 caracteres.',
+        'accion': 'Verifica que corresponda al código correcto y ajusta su longitud.',
+        'rutas': [],
+    },
+    'Subtipo inválido.': {
+        'titulo': 'Subtipo no válido',
+        'ocurre': 'El subtipo registrado no es válido.',
+        'accion': 'Solo se permiten los valores 1, 2, 3, 4 o 5. Verifica y corrige el dato.',
+        'rutas': [],
+    },
+    'Tipo de cuenta inválido.': {
+        'titulo': 'Tipo de cuenta no válido',
+        'ocurre': 'El tipo de cuenta registrado no es válido.',
+        'accion': 'Solo se permiten los valores 1, 2 o 5. Verifica y selecciona uno de los valores permitidos.',
+        'rutas': [],
+    },
+    'Número de cuenta no numérico.': {
+        'titulo': 'Número de cuenta no numérico',
+        'ocurre': 'El número de cuenta debe contener únicamente números y cumplir con el rango permitido.',
+        'accion': 'Verifica y corrige el dato registrado.',
+        'rutas': [],
+    },
+    'Identificación del representante legal no numérica.': {
+        'titulo': 'Identificación del representante legal no numérica',
+        'ocurre': 'El número de identificación del representante legal debe contener únicamente números.',
+        'accion': 'Verifica y corrige el dato registrado.',
+        'rutas': [],
+    },
+    'Nombre contacto principal con más de 100 caracteres.': {
+        'titulo': 'Nombre del contacto principal demasiado largo',
+        'ocurre': 'El nombre del contacto principal supera los 100 caracteres permitidos.',
+        'accion': 'Reduce la longitud del texto para continuar.',
+        'rutas': [],
+    },
+    'Email contacto principal obligatorio.': {
+        'titulo': 'Email del contacto principal obligatorio',
+        'ocurre': 'El correo electrónico del contacto principal es obligatorio y se encuentra vacío.',
+        'accion': 'Ingresa una dirección de correo electrónico para continuar.',
+        'rutas': [],
+    },
+    'Email Tesorería con más de 100 caracteres.': {
+        'titulo': 'Email de Tesorería demasiado largo',
+        'ocurre': 'El correo electrónico de Tesorería supera los 100 caracteres permitidos.',
+        'accion': 'Verifica y ajusta la longitud del dato.',
+        'rutas': [],
+    },
+    'Dirección con más de 100 caracteres.': {
+        'titulo': 'Dirección demasiado larga',
+        'ocurre': 'La dirección supera los 100 caracteres permitidos.',
+        'accion': 'Reduce la longitud del texto para continuar.',
+        'rutas': [],
+    },
+    'Celular con más de 15 caracteres.': {
+        'titulo': 'Celular con más de 15 caracteres',
+        'ocurre': 'El número de celular supera los 15 caracteres permitidos.',
+        'accion': 'Verifica y ajusta la longitud del dato.',
+        'rutas': [],
+    },
+    'Teléfono con más de 15 caracteres.': {
+        'titulo': 'Teléfono con más de 15 caracteres',
+        'ocurre': 'El número de teléfono supera los 15 caracteres permitidos.',
+        'accion': 'Verifica y ajusta la longitud del dato.',
+        'rutas': [],
+    },
+    'Vencimiento de facturas no numérico.': {
+        'titulo': 'Vencimiento de facturas no numérico',
+        'ocurre': 'El vencimiento de facturas debe ser un valor numérico.',
+        'accion': 'Verifica el dato registrado e ingresa un número válido.',
+        'rutas': [],
+    },
+    'Vencimiento de facturas inválido.': {
+        'titulo': 'Vencimiento de facturas no válido',
+        'ocurre': 'El plazo de vencimiento registrado no es válido.',
+        'accion': 'Solo se permiten los valores 0, 1, 3, 5, 8, 10, 15, 30, 45, 60 o 90. Verifica y selecciona uno de estos valores.',
+        'rutas': [],
+    },
+    'Persona natural sin nombre o apellido.': {
+        'titulo': 'Persona natural sin nombre o apellido',
+        'ocurre': 'Seleccionaste una persona natural, pero falta el primer nombre o el primer apellido (Nombre 1 y Apellido 1).',
+        'accion': 'Ingresa el primer nombre y el primer apellido para continuar.',
+        'rutas': [],
+    },
     'Número de cuenta duplicado.': {
         'titulo': 'Número de cuenta duplicado',
-        'ocurre': 'El mismo número de cuenta bancaria aparece más de una vez en la plantilla.',
-        'accion': 'Verifique y corrija la información: cada número de cuenta debe aparecer una sola vez.',
+        'ocurre': 'La combinación de número de cuenta, tipo de cuenta y banco ya se encuentra registrada.',
+        'accion': 'Verifica la información y modifica los datos para evitar registros duplicados.',
         'rutas': [],
     },
     'Teléfono obligatorio.': {
@@ -5539,6 +5659,36 @@ def _quitar_leyenda_terceros(df):
     return df[~es_leyenda]
 
 
+# Mensajes de Andrea (4-dic-2026) para las reglas del archivo de validaciones de MigracionTercero: todos son DATO INVÁLIDO
+_MSG_T_NUM_NO_NUMERICO = 'El número de identificación debe contener únicamente números para el tipo de documento seleccionado. Verifica el dato y elimina cualquier letra o carácter especial.'
+_MSG_T_NUM_ESPACIOS = 'El número de identificación no debe contener espacios. Elimina los espacios y verifica que el dato esté registrado correctamente.'
+_MSG_T_J_SIN_RAZON = 'Seleccionaste una naturaleza jurídica que requiere razón social, pero este campo está vacío. Ingresa la razón social para continuar.'
+_MSG_T_CIUDAD_NO_NUM = 'El código de ciudad debe contener únicamente números. Verifica el código registrado y corrígelo según el catálogo de ciudades.'
+_MSG_T_CIUDAD_LARGA = 'El código de ciudad no puede tener más de 6 caracteres. Verifica que corresponda al código correcto y ajusta su longitud.'
+_MSG_T_DEPTO_NO_NUM = 'El código del departamento debe contener únicamente números. Verifica y corrige el dato registrado.'
+_MSG_T_DEPTO_LARGO = 'El código del departamento debe tener máximo 2 caracteres. Verifica que corresponda al código correcto y ajusta su longitud.'
+_MSG_T_SUBTIPO = 'El subtipo registrado no es válido. Solo se permiten los valores 1, 2, 3, 4 o 5. Verifica y corrige el dato.'
+_MSG_T_TIPO_CUENTA = 'El tipo de cuenta registrado no es válido. Solo se permiten los valores 1, 2 o 5. Verifica y selecciona uno de los valores permitidos.'
+_MSG_T_CUENTA_NO_NUM = 'El número de cuenta debe contener únicamente números y cumplir con el rango permitido. Verifica y corrige el dato registrado.'
+_MSG_T_RL_NO_NUM = 'El número de identificación del representante legal debe contener únicamente números. Verifica y corrige el dato registrado.'
+_MSG_T_CONTACTO_LARGO = 'El nombre del contacto principal supera los 100 caracteres permitidos. Reduce la longitud del texto para continuar.'
+_MSG_T_EMAIL_CP_VACIO = 'El correo electrónico del contacto principal es obligatorio y se encuentra vacío. Ingresa una dirección de correo electrónico para continuar.'
+_MSG_T_EMAIL_TES_LARGO = 'El correo electrónico de Tesorería supera los 100 caracteres permitidos. Verifica y ajusta la longitud del dato.'
+_MSG_T_DIRECCION_LARGA = 'La dirección supera los 100 caracteres permitidos. Reduce la longitud del texto para continuar.'
+_MSG_T_CELULAR_LARGO = 'El número de celular supera los 15 caracteres permitidos. Verifica y ajusta la longitud del dato.'
+_MSG_T_TELEFONO_LARGO = 'El número de teléfono supera los 15 caracteres permitidos. Verifica y ajusta la longitud del dato.'
+_MSG_T_VENCIMIENTO_NO_NUM = 'El vencimiento de facturas debe ser un valor numérico. Verifica el dato registrado e ingresa un número válido.'
+_MSG_T_VENCIMIENTO_INVALIDO = 'El plazo de vencimiento registrado no es válido. Solo se permiten los valores 0, 1, 3, 5, 8, 10, 15, 30, 45, 60 o 90. Verifica y selecciona uno de estos valores.'
+_MSG_T_CUENTA_DUPLICADA = 'La combinación de número de cuenta, tipo de cuenta y banco ya se encuentra registrada. Verifica la información y modifica los datos para evitar registros duplicados.'
+_PLAZOS_VENCIMIENTO = ('0', '1', '3', '5', '8', '10', '15', '30', '45', '60', '90')       # lista del comentario del encabezado «Vencimiento facturas» de la plantilla
+_TIPOS_ID_SOLO_NUMEROS = ('CC', 'TI', 'NIT', 'RC', 'NUIP', 'LM', 'EXT', 'SC', 'VI')      # confirmado por Andrea (4-dic-2026). Con letras y números: CE, PA, PE, PT, SE y TE
+
+
+def _sin_cero_decimal(valor):
+    """«30.0» (cómo deja Excel un número) pasa a «30»; cualquier otro texto queda igual."""
+    return re.sub(r'\.0+$', '', valor) if re.fullmatch(r'\d+\.0+', valor) else valor
+
+
 _MSG_CONTACTO_OBLIGATORIO = ('El campo Nombre contacto principal es obligatorio. Si no cuenta con un contacto principal diferente, diligencie el mismo nombre del tercero.')
 _MSG_TELEFONO_OBLIGATORIO = 'El número de teléfono es un campo obligatorio. Por favor, ingresa un número de teléfono válido para continuar.'     # texto de Andrea para el teléfono VACÍO
 
@@ -5617,6 +5767,11 @@ def validar_terceros(df, tipos_id, bancos, ciudades_depto, ciiu, tributarios=('0
     c_email_rl = _col('Email representante legal') or _col('TerEmailRL')
     c_email_tes = _col('Email Tesorería') or _col('Email Tesoreria') or _col('TerEmailTes')
     c_num_cuenta = _col('Número cuenta') or _col('Numero cuenta') or _col('TerCuentaB')
+    c_subtipo = _col('Subtipo') or _col('TerTipoProveedor')
+    c_tipo_cuenta = _col('Tipo Cuenta') or _col('TerTipoCuentaB')
+    c_id_rl = _col('Número identificación representante legal') or _col('TerIdentNoRL')
+    c_contacto = _col('Nombre contacto principal') or _col('TerContacto')
+    c_vencim = _col('Vencimiento facturas') or _col('TerPlazoPago')
     nombres_vistos = {}
     for idx, row in df.iterrows():
         fila = idx + 2
@@ -5650,11 +5805,15 @@ def validar_terceros(df, tipos_id, bancos, ciudades_depto, ciiu, tributarios=('0
                 errores.append((fila, etiqueta_cero, 'formato',
                     f'❌ {_MSG_TEL_NO_PERMITIDO.format(campo="Teléfono")} Valor encontrado: "{_crudo(row, col_cero)}".',
                     'Teléfono con caracteres no numéricos.'))
+            elif etiqueta_cero == 'Teléfono' and valor_cero and len(_sin_cero_decimal(valor_cero)) > 15:
+                errores.append((fila, etiqueta_cero, 'formato', f'❌ {_MSG_T_TELEFONO_LARGO} Valor encontrado: "{valor_cero}".', 'Teléfono con más de 15 caracteres.'))
         # Celular (opcional): si viene diligenciado, solo números y sin espacios (se mira el texto sin recortar)
         if c_celular is not None:
             _cel = _crudo(row, c_celular)
             if _cel.strip() and not re.fullmatch(r'\d+(?:\.0+)?', _cel):
                 errores.append((fila, 'Celular', 'formato', f'❌ {_MSG_TEL_NO_PERMITIDO.format(campo="Celular")} Valor encontrado: "{_cel}".', 'Celular con caracteres no numéricos.'))
+            elif _cel.strip() and len(_sin_cero_decimal(_cel.strip())) > 15:
+                errores.append((fila, 'Celular', 'formato', f'❌ {_MSG_T_CELULAR_LARGO} Valor encontrado: "{_cel}".', 'Celular con más de 15 caracteres.'))
         # TerEstado: obligatorio, solo 0 (Activo) o 1 (Inactivo)
         if c_estado_t is not None:
             _est = re.sub(r'\.0+$', '', _v(row, c_estado_t))
@@ -5668,13 +5827,43 @@ def validar_terceros(df, tipos_id, bancos, ciudades_depto, ciiu, tributarios=('0
                 _mail = _v(row, _col_correo)
                 if _mail and not _correo_valido(_mail):
                     errores.append((fila, _etq_correo, 'formato', f'❌ {_MSG_CORREO_INVALIDO} Valor encontrado: "{_mail}".', _clave_correo))
+        # Reglas del archivo de validaciones de MigracionTercero (4-dic-2026): todas DATO INVÁLIDO, con los mensajes de Andrea
+        if c_email_cp is not None and _v(row, c_email_cp) == '':
+            errores.append((fila, 'Email contacto principal', 'formato', f'❌ {_MSG_T_EMAIL_CP_VACIO}', 'Email contacto principal obligatorio.'))
+        if c_email_tes is not None and len(_v(row, c_email_tes)) > 100:
+            errores.append((fila, 'Email Tesorería', 'formato', f'❌ {_MSG_T_EMAIL_TES_LARGO} Longitud encontrada: {len(_v(row, c_email_tes))} caracteres.', 'Email Tesorería con más de 100 caracteres.'))
+        if c_contacto is not None and len(_v(row, c_contacto)) > 100:
+            errores.append((fila, 'Nombre contacto principal', 'formato', f'❌ {_MSG_T_CONTACTO_LARGO} Longitud encontrada: {len(_v(row, c_contacto))} caracteres.', 'Nombre contacto principal con más de 100 caracteres.'))
+        if c_direccion is not None and len(_v(row, c_direccion)) > 100:
+            errores.append((fila, 'Dirección', 'formato', f'❌ {_MSG_T_DIRECCION_LARGA} Longitud encontrada: {len(_v(row, c_direccion))} caracteres.', 'Dirección con más de 100 caracteres.'))
+        _st = _sin_cero_decimal(_v(row, c_subtipo)) if c_subtipo is not None else ''
+        if _st and _st not in ('1', '2', '3', '4', '5'):
+            errores.append((fila, 'Subtipo', 'formato', f'❌ {_MSG_T_SUBTIPO} Valor encontrado: "{_st}".', 'Subtipo inválido.'))
+        _tc = _sin_cero_decimal(_v(row, c_tipo_cuenta)) if c_tipo_cuenta is not None else ''
+        if _tc and _tc not in ('1', '2', '5'):
+            errores.append((fila, 'Tipo Cuenta', 'formato', f'❌ {_MSG_T_TIPO_CUENTA} Valor encontrado: "{_tc}".', 'Tipo de cuenta inválido.'))
+        _nc = _v(row, c_num_cuenta) if c_num_cuenta is not None else ''
+        if _nc and not re.fullmatch(r'\d+(?:\.0+)?', _nc):
+            errores.append((fila, 'Número cuenta', 'formato', f'❌ {_MSG_T_CUENTA_NO_NUM} Valor encontrado: "{_nc}".', 'Número de cuenta no numérico.'))
+        _rl = _v(row, c_id_rl) if c_id_rl is not None else ''
+        if _rl and not re.fullmatch(r'\d+(?:\.0+)?', _rl):
+            errores.append((fila, 'Número identificación representante legal', 'formato', f'❌ {_MSG_T_RL_NO_NUM} Valor encontrado: "{_rl}".', 'Identificación del representante legal no numérica.'))
+        _vf = _sin_cero_decimal(_v(row, c_vencim)) if c_vencim is not None else ''
+        if _vf and not re.fullmatch(r'\d+', _vf):
+            errores.append((fila, 'Vencimiento facturas', 'formato', f'❌ {_MSG_T_VENCIMIENTO_NO_NUM} Valor encontrado: "{_vf}".', 'Vencimiento de facturas no numérico.'))
+        elif _vf and _vf not in _PLAZOS_VENCIMIENTO:
+            errores.append((fila, 'Vencimiento facturas', 'formato', f'❌ {_MSG_T_VENCIMIENTO_INVALIDO} Valor encontrado: "{_vf}".', 'Vencimiento de facturas inválido.'))
         # Número de cuenta bancaria repetido (desde la segunda vez que aparece)
         if c_num_cuenta is not None:
             _cta = re.sub(r'[\s\-.]', '', _v(row, c_num_cuenta)).upper()
             if _cta:
+                # Duplicada = la COMBINACIÓN Número + Tipo de cuenta + Banco (4-dic-2026): el mismo número en otro banco o con otro tipo no lo es
+                _tipo_c = _sin_cero_decimal(_v(row, _col('Tipo Cuenta') or _col('TerTipoCuentaB'))).lstrip('0')
+                _banco_c = _sin_cero_decimal(_v(row, c_banco)).lstrip('0')
+                _cta = (_cta, _tipo_c, _banco_c)
                 if _cta in cuentas_vistas:
                     errores.append((fila, 'Número cuenta', 'formato',
-                        f'❌ El número de cuenta "{_v(row, c_num_cuenta)}" está duplicado (ya aparece en la fila {cuentas_vistas[_cta]}). Verifique y corrija la información.',
+                        f'❌ {_MSG_T_CUENTA_DUPLICADA} Valor encontrado: "{_v(row, c_num_cuenta)}" (ya aparece en la fila {cuentas_vistas[_cta]}).',
                         'Número de cuenta duplicado.'))
                 else:
                     cuentas_vistas[_cta] = fila
@@ -5685,7 +5874,17 @@ def validar_terceros(df, tipos_id, bancos, ciudades_depto, ciiu, tributarios=('0
                 'Tipo de identificación no válido.'))
         num = _v(row, c_num)
         if num:
-            if '-' in num:
+            # CC y TI solo admiten dígitos (CE y PA sí llevan letras y números): cualquier otro carácter —letras, puntos, guiones o espacios— es DATO INVÁLIDO (pedido de Andrea, 4-dic-2026).
+            _num_cc_ti = re.sub(r'\.0+$', '', num) if re.fullmatch(r'\d+\.0+', num) else num      # «12345678.0» que deja Excel con un número
+            if tid in _TIPOS_ID_SOLO_NUMEROS and not re.fullmatch(r'\d+', _num_cc_ti) and not (tid == 'NIT' and '-' in num):
+                errores.append((fila, 'Número de identificación', 'formato',
+                    f'❌ {_MSG_T_NUM_NO_NUMERICO} Valor encontrado: "{num}".',
+                    'Número de identificación con caracteres no numéricos.'))
+            elif tid in tipos_id and tid not in _TIPOS_ID_SOLO_NUMEROS and re.search(r'\s', _crudo(row, c_num)) and '-' not in num:
+                errores.append((fila, 'Número de identificación', 'formato',
+                    f'❌ {_MSG_T_NUM_ESPACIOS} Valor encontrado: "{_crudo(row, c_num)}".',
+                    'Número de identificación con espacios.'))
+            elif '-' in num:
                 errores.append((fila, 'Número de identificación', 'formato',
                     f'❌ El número "{num}" parece incluir el dígito de verificación. Regístralo sin guion ni dígito de verificación.',
                     'Número con dígito de verificación.'))
@@ -5713,6 +5912,15 @@ def validar_terceros(df, tipos_id, bancos, ciudades_depto, ciiu, tributarios=('0
             errores.append((fila, 'Naturaleza Jurídica', 'formato',
                 f'❌ La Naturaleza Jurídica "{nat}" no es válida. Usa J (Persona Jurídica) o N (Persona Natural).',
                 'Naturaleza jurídica inválida.'))
+        if nat == 'J' and c_rs is not None and _v(row, c_rs) == '':
+            errores.append((fila, 'Razon social - personas juridicas', 'formato', f'❌ {_MSG_T_J_SIN_RAZON}', 'Persona jurídica sin razón social.'))
+        if nat == 'N':
+            _falta_nom = [n for c_x, n in ((c_n1, 'Nombre 1'), (c_a1, 'Apellido 1')) if c_x is not None and _v(row, c_x) == '']
+            if _falta_nom:
+                _cual = ('el campo Nombre 1 está vacío. Ingresa el primer nombre' if _falta_nom == ['Nombre 1'] else
+                         'el campo Apellido 1 está vacío. Ingresa el primer apellido' if _falta_nom == ['Apellido 1'] else
+                         'los campos Nombre 1 y Apellido 1 están vacíos. Ingresa el primer nombre y el primer apellido')
+                errores.append((fila, ' / '.join(_falta_nom), 'formato', f'❌ Seleccionaste una persona natural, pero {_cual} para continuar.', 'Persona natural sin nombre o apellido.'))
         tt = _v(row, c_tipo_t).upper()
         if tt and tt not in ('A', 'C', 'P', 'E'):
             errores.append((fila, 'Tipo tercero', 'formato',
@@ -5832,9 +6040,23 @@ def validar_terceros(df, tipos_id, bancos, ciudades_depto, ciiu, tributarios=('0
                         'crearlas directamente en el sistema, si la cantidad de registros es reducida.',   # igual para todas las filas: el reporte las agrupa en una sola tarjeta
                         'Tercero del exterior.'))
                 else:
-                    errores.append((fila, c_ciudad or 'Ciudad', 'logica',
-                        f'🔵 La combinación Departamento "{dep}" / Ciudad "{ciu}" no existe en el catálogo. Consulta la hoja CIUDADES-DEPARTAMENTOS de la plantilla.',
-                        'Ciudad o departamento no válidos.'))
+                    # Formato del código (4-dic-2026): solo números, departamento de máx. 2 y ciudad de máx. 6 caracteres. Si falla, sale ese error y no el de «combinación».
+                    _dd, _cc = _sin_cero_decimal(str(dep).strip()), _sin_cero_decimal(str(ciu).strip())
+                    _fmt = []
+                    if not re.fullmatch(r'\d+', _dd):
+                        _fmt.append(('Departamento', _MSG_T_DEPTO_NO_NUM, _dd, 'Código de departamento no numérico.'))
+                    elif len(_dd) > 2:
+                        _fmt.append(('Departamento', _MSG_T_DEPTO_LARGO, _dd, 'Código de departamento con más de 2 caracteres.'))
+                    if not re.fullmatch(r'\d+', _cc):
+                        _fmt.append(('Ciudad', _MSG_T_CIUDAD_NO_NUM, _cc, 'Código de ciudad no numérico.'))
+                    elif len(_cc) > 6:
+                        _fmt.append(('Ciudad', _MSG_T_CIUDAD_LARGA, _cc, 'Código de ciudad con más de 6 caracteres.'))
+                    for _et, _m, _val, _k in _fmt:
+                        errores.append((fila, (c_depto if _et == 'Departamento' else c_ciudad) or _et, 'formato', f'❌ {_m} Valor encontrado: "{_val}".', _k))
+                    if not _fmt:
+                        errores.append((fila, c_ciudad or 'Ciudad', 'logica',
+                            f'🔵 La combinación Departamento "{dep}" / Ciudad "{ciu}" no existe en el catálogo. Consulta la hoja CIUDADES-DEPARTAMENTOS de la plantilla.',
+                            'Ciudad o departamento no válidos.'))
         cii = _v(row, c_ciiu)
         if cii:
             try:
@@ -6057,7 +6279,11 @@ def validar_puc(df, es_fiscal=False, df_principal=None):
 
     def _tiene_nombre_banco(desc):
         d = desc.upper()
-        return any(b in d for b in _NOMBRES_BANCOS)
+        if any(b in d for b in _NOMBRES_BANCOS):
+            return True
+        # «Banco bogota», «Bco Occidente», «Banco Caja Social»: la palabra BANCO (o BCO) seguida de un nombre ya identifica la entidad aunque no esté en la lista (caso real: «Banco bogota cta cte 157322108»).
+        d = _sin_tildes(d).upper()
+        return re.search(r'\b(?:BANCO|BCO)\.?\s+(?:DE\s+|DEL\s+)?(?!(?:CTA|CUENTA|CORRIENTE|AHORRO|AHORROS|CTE|CC|NRO|NUM|NUMERO|NO)\b)[A-Z]{3,}', d) is not None
 
     def _cantidades_de_digitos(desc):
         """Cuántos dígitos tiene cada número escrito en la descripción. Un número son dígitos seguidos o en grupos unidos por UN
