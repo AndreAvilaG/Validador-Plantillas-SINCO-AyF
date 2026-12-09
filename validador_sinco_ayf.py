@@ -2416,6 +2416,21 @@ FRASES_AMIGABLES = {
         'ocurre': 'El código de departamento debe tener 2 dígitos, con cero inicial, escrito como texto. SINCO rechaza, por ejemplo, 8 en lugar de 08.',
         'accion': 'Escribe el código con 2 dígitos (05, 08, 76…). En Excel: formato de celda «Texto» y vuelve a escribirlo.',
         'rutas': []},
+    'Salto de nivel en la codificación': {
+        'titulo': 'Salto de nivel en el código del centro de costos',
+        'ocurre': 'El centro de costos no cuelga del maestro del nivel inmediatamente superior: existe un maestro más arriba, pero falta el del nivel intermedio (por ejemplo, está el maestro 01 y el auxiliar 010101, pero no el maestro 0101).',
+        'accion': 'Crea el maestro del nivel que falta o corrige el código para que cada nivel cuelgue del inmediatamente superior.',
+        'rutas': []},
+    'Maestro sin maestro padre': {
+        'titulo': 'Maestro sin maestro padre',
+        'ocurre': 'El centro de costos maestro tiene más de 2 dígitos, pero no existe en la plantilla el maestro del nivel inmediatamente superior.',
+        'accion': 'Crea el maestro padre (el código sin sus 2 últimos dígitos) o corrige el código.',
+        'rutas': []},
+    'Auxiliares con distinta cantidad de dígitos': {
+        'titulo': 'Auxiliares con distinta cantidad de dígitos',
+        'ocurre': 'Recomendación: los centros de costos auxiliares de la plantilla no están todos en el mismo nivel de codificación (hay auxiliares con distinta cantidad de dígitos). No impide la migración.',
+        'accion': 'Se recomienda unificar los auxiliares en un mismo nivel (la misma cantidad de dígitos). Si la diferencia es intencional, puedes dejarlo así.',
+        'rutas': []},
     'Departamento no registrado.': {
         'titulo': 'Departamento no encontrado',
         'ocurre': 'El código de departamento no existe en el catálogo de SINCO.',
@@ -7132,11 +7147,15 @@ def validar_centros_costos(df, CIUDADES_DEPTO, exigir_ubicacion_auxiliares=True)
     errores = []
     codigos_vistos = {}
     codigos_maestros = set()
+    codigos_todos = set()
+    _auxiliares_validos = []      # (fila, código) de los auxiliares con código válido y no duplicado, para la recomendación de niveles (CC-17)
 
     # Primer paso: recolectar maestros para validar jerarquía
     for idx, row in df.iterrows():
         cod  = _cod_cc(row.get('Código',''))
         tipo = str(row.get('Tipo','')).strip().upper()
+        if cod:
+            codigos_todos.add(cod)
         if cod and tipo == 'M':
             codigos_maestros.add(cod)
 
@@ -7156,7 +7175,7 @@ def validar_centros_costos(df, CIUDADES_DEPTO, exigir_ubicacion_auxiliares=True)
         # CC-01 Código vacío
         if vacia(row.get('Código','')):
             errores.append((fila,'Código','formato','La columna Código está vacía. Por favor ingresa el código del centro de costo.','Campo vacío'))
-        elif not es_entero(str(row.get('Código','')).replace(',','')):
+        elif not re.fullmatch(r'[0-9]+', cod):      # solo dígitos (9-dic-2026): antes es_entero dejaba pasar signos (+/-), comas y decimales como «0101.5»
             errores.append((fila,'Código','formato',
                 f'El código "{row.get("Código","")}" no es válido. Los códigos de centro de costo solo pueden contener números enteros.','No numérico'))
         elif len(cod) > 15:
@@ -7172,14 +7191,35 @@ def validar_centros_costos(df, CIUDADES_DEPTO, exigir_ubicacion_auxiliares=True)
                     f'El código "{cod}" ya fue registrado en la fila {codigos_vistos[cod]}. Cada centro de costo debe tener un código único.','Código duplicado'))
             else:
                 codigos_vistos[cod] = fila
-            # CC-04 Jerarquía: el auxiliar debe colgar de un maestro padre (prefijo)
-            if tipo == 'A' and len(cod) % 2 == 0 and len(cod) > 2:
-                padre_inmediato = cod[:-2]
-                tiene_padre = any(cod.startswith(m) and cod != m for m in codigos_maestros)
-                if not tiene_padre:
-                    errores.append((fila,'Código','formato',
-                        f'El centro de costos auxiliar "{cod}" no tiene un centro maestro (padre) asociado en la plantilla. Todo centro de costos auxiliar debe colgar de un maestro; verifica que el código del maestro "{padre_inmediato}" esté incluido en el archivo.',
-                        'Auxiliar sin maestro padre'))
+                if tipo == 'A':
+                    _auxiliares_validos.append((fila, cod))
+            # CC-04 Jerarquía por niveles (9-dic-2026, pedido de los consultores): cada centro (auxiliar o maestro) debe colgar del maestro del nivel
+            # INMEDIATAMENTE superior (el código sin sus 2 últimos dígitos). Antes bastaba con que existiera CUALQUIER maestro como prefijo, por eso
+            # un auxiliar «010101» pasaba teniendo solo el maestro «01» (salto de nivel: faltaba «0101»). Es la misma regla de «sin maestro padre».
+            if tipo in ('A', 'M') and len(cod) > 2:
+                padre = cod[:-2]
+                if padre not in codigos_maestros:
+                    _quien = 'auxiliar' if tipo == 'A' else 'maestro'
+                    _ancestros = sorted((m for m in codigos_maestros if cod.startswith(m) and m != cod and m != padre), key=len)
+                    if padre in codigos_todos:      # el nivel superior existe, pero como Auxiliar (un auxiliar no puede tener hijos)
+                        errores.append((fila,'Código','formato',
+                            f'El centro de costos {_quien} "{cod}" debe colgar del maestro "{padre}", pero ese código está registrado como Auxiliar. '
+                            f'Cambia "{padre}" a tipo M (Maestro) o corrige el código.',
+                            'Auxiliar sin maestro padre' if tipo == 'A' else 'Maestro sin maestro padre'))
+                    elif _ancestros:                # hay un maestro más arriba, pero falta el nivel intermedio: salto de nivel
+                        errores.append((fila,'Código','formato',
+                            f'El centro de costos {_quien} "{cod}" salta de nivel: existe el maestro "{_ancestros[-1]}" pero falta el maestro "{padre}" (nivel intermedio). '
+                            f'Cada nivel debe colgar del inmediatamente superior: crea el maestro "{padre}" o corrige el código.',
+                            'Salto de nivel en la codificación'))
+                    elif tipo == 'A':
+                        errores.append((fila,'Código','formato',
+                            f'El centro de costos auxiliar "{cod}" no tiene un centro maestro (padre) asociado en la plantilla. Todo centro de costos auxiliar debe colgar de un maestro; verifica que el código del maestro sea el inicio del código del auxiliar.',
+                            'Auxiliar sin maestro padre'))
+                    else:
+                        errores.append((fila,'Código','formato',
+                            f'El centro de costos maestro "{cod}" no tiene un maestro padre en la plantilla: falta el maestro "{padre}". '
+                            f'Cada nivel debe colgar del inmediatamente superior: crea el maestro "{padre}" o corrige el código.',
+                            'Maestro sin maestro padre'))
 
         # CC-05 Maestro con sucursal
         if tipo == 'M' and not vacia(sucursal):
@@ -7275,6 +7315,22 @@ def validar_centros_costos(df, CIUDADES_DEPTO, exigir_ubicacion_auxiliares=True)
             errores.append((fila,'Codigo Ciudad','formato',
                 f'El centro de costos auxiliar "{cod}" no tiene diligenciado el Código Ciudad. Todo centro de costos auxiliar debe tener este valor.',
                 'Auxiliar sin Ciudad'))
+
+    # CC-17 Recomendación (9-dic-2026, pedido de los consultores): los auxiliares de una plantilla deberían estar en un mismo nivel de codificación
+    # (la misma cantidad de dígitos). No bloquea: hay clientes con auxiliares de 4 y de 10 dígitos que SINCO acepta. Se marcan los auxiliares cuya longitud
+    # NO es la que predomina (si hay empate, se toma la menor) y el aviso dice cuántos auxiliares hay de cada longitud.
+    _por_largo = {}
+    for _f, _c in _auxiliares_validos:
+        _por_largo[len(_c)] = _por_largo.get(len(_c), 0) + 1
+    if len(_por_largo) > 1:
+        _predomina = min(_por_largo, key=lambda n: (-_por_largo[n], n))
+        _resumen = ', '.join(f'{_por_largo[n]} de {n} dígitos' for n in sorted(_por_largo))
+        for _f, _c in _auxiliares_validos:
+            if len(_c) != _predomina:
+                errores.append((_f,'Código','advertencia',
+                    f'💡 El centro de costos auxiliar "{_c}" tiene {len(_c)} dígitos, pero en la plantilla predominan los auxiliares de {_predomina} dígitos ({_resumen}). '
+                    f'Se recomienda unificar los auxiliares en un mismo nivel de codificación (misma cantidad de dígitos). Si la diferencia es intencional, puedes dejarlo así.',
+                    'Auxiliares con distinta cantidad de dígitos'))
 
     return errores
 
