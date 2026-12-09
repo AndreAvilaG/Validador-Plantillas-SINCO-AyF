@@ -3,7 +3,7 @@
 Dos controles, los dos APAGADOS por defecto (se encienden en los Secrets de Streamlit; apagarlos es volver atrás)
 -------------------------------------------------------------------------------------------------------------
 1. PANTALLA DE INGRESO  ([consentimiento] activo = true). Sin aceptar no se llega a ninguna etapa (el código corre en el servidor; no se salta desde el navegador).
-   Paso 1: el correo. Si ese correo ya aceptó la versión vigente del Aviso, entra directo. Si no, paso 2: nombre, empresa o NIT, la casilla del Aviso de Privacidad (desmarcada) y el botón ACEPTAR Y CONTINUAR
+   Paso 1: el correo. Si ese correo ya aceptó la versión vigente del Aviso, entra directo. Si no, paso 2: nombre, nombre de la empresa, la casilla del Aviso de Privacidad (desmarcada) y el botón ACEPTAR Y CONTINUAR
    (deshabilitado hasta marcarla). La evidencia (quién, cuándo, la casilla, versión del aviso y versión de la app) se guarda en Supabase con registrar_aceptacion(). Si no se puede guardar o verificar,
    NO se deja entrar: mensaje claro y botón de reintentar. Si cambia la versión del aviso, se vuelve a pedir. (No hay «términos y condiciones» aparte: los dos textos son el aviso y la declaración del cliente.)
 2. DECLARACIÓN DEL CLIENTE  ([consentimiento] declaracion_cliente = true, además de activo = true). UNA vez por etapa y por sesión, antes de la primera carga de información de terceros, hay que marcar la
@@ -32,7 +32,7 @@ import streamlit as st
 
 # ── Documentos ──
 AVISO_TITULO = "Aviso de Privacidad y de Tratamiento de Datos Personales"
-AVISO_PLATAFORMA = "PLATAFORMA DE PARAMETRIZACIÓN, MIGRACIÓN Y VALIDACIÓN DE INFORMACIÓN CONTABLE"
+AVISO_PLATAFORMA = "ASISTENTE Y VALIDADOR DE MIGRACIÓN — SINCO A&F"      # subtítulo del aviso en su versión del 9-dic-2026 (el texto de las casillas lo dio jurídica y no cambia)
 AVISO_ARCHIVO_POR_DEFECTO = "aviso_privacidad.md"          # el aviso de Andrea convertido de Word (va junto a la app)
 POLITICA_URL = "https://www.sinco.co/pol%C3%ADtica-de-tratamiento-y-procedimiento-para-la-protecci%C3%B3n-de-datos-personales"       # solo informativa (el aviso la cita en su apartado 7)
 POLITICA_NOMBRE = "Política de Tratamiento de Datos Personales de SINCOSOFT S.A.S."
@@ -189,10 +189,12 @@ def autorizado(datos=None):
     return bool(ok) and ok.get("aviso") == datos["aviso_version"]
 
 
-def _dar_acceso(datos, correo):
+def _dar_acceso(datos, correo, registrada=False):
     st.session_state["_consent_ok"] = {"correo": correo, "aviso": datos["aviso_version"]}
-    for k in ("_consent_error", "_consent_paso", "_consent_msgs"):
+    for k in ("_consent_error", "_consent_paso", "_consent_msgs", "_consent_campo_err"):
         st.session_state.pop(k, None)
+    if registrada:
+        st.session_state["_consent_recien"] = True
     st.rerun()
 
 
@@ -200,8 +202,8 @@ def _dar_acceso(datos, correo):
 _CSS = """<style>
 [data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"], [data-testid="stSidebarNav"] { display: none !important; }
 [data-testid="stAppSkeleton"] { display: none !important; }
-.block-container { max-width: 720px !important; padding-top: 2.2rem !important; }
-.cs-cab { background: #1B3A6B; color: #fff; border-radius: 12px; padding: 20px 16px; text-align: center; margin-bottom: 18px; }
+.block-container { max-width: 720px !important; padding-top: 4.5rem !important; }
+.cs-cab { background: #2A426E; color: #fff; border-radius: 12px; padding: 20px 16px; text-align: center; margin-bottom: 18px; }
 .cs-cab .t1 { font-size: 1.45rem; font-weight: 800; }
 .cs-cab .t2 { font-size: 1.05rem; font-weight: 700; margin-top: 4px; }
 .cs-cab .t3 { font-size: .85rem; font-weight: 600; margin-top: 4px; opacity: .92; }
@@ -215,13 +217,19 @@ _CSS = """<style>
 .cs-doc .o a { font-size: .78rem; }
 .cs-pie { background: #F1F5F9; border-radius: 10px; padding: 12px; text-align: center; margin-top: 16px; font-size: .88rem; color: #0F172A; }
 .cs-pie a { font-weight: 700; color: #1D6FD6 !important; text-decoration: none; }
+.cs-campo-err { color: #B91C1C; font-size: .85rem; font-weight: 600; margin: -6px 0 10px; }
+.cs-logo { height: 52px; margin-bottom: 8px; }
 .cs-aviso { border: 1px solid #FCA5A5; background: #FEF2F2; color: #7F1D1D; border-radius: 10px; padding: 12px 14px; margin: 10px 0; font-size: .92rem; }
 @media (max-width: 640px) { .block-container { padding-left: 1rem !important; padding-right: 1rem !important; } .cs-cab .t1 { font-size: 1.25rem; } }
 </style>"""
 
 
+_LOGO = {"b64": ""}          # logo de SINCO que la app le pasa a exigir(); sin logo, la pantalla sale igual (solo con texto)
+
+
 def _cabecera():
-    st.markdown(_CSS + '<div class="cs-cab"><div class="t1">SINCO A&amp;F</div><div class="t2">Bienvenido a nuestra plataforma</div><div class="t3">Asistente y Validador de Migración</div></div>', unsafe_allow_html=True)
+    logo = (f'<img class="cs-logo" src="data:image/png;base64,{_LOGO["b64"]}" alt="SINCO ERP">' if _LOGO["b64"] else "")
+    st.markdown(_CSS + '<div class="cs-cab">' + logo + '<div class="t1">SINCO A&amp;F</div><div class="t2">Bienvenido a nuestra plataforma</div><div class="t3">Asistente y Validador de Migración</div></div>', unsafe_allow_html=True)
 
 
 def _pie():
@@ -237,6 +245,11 @@ def _documentos(datos):
     if datos["aviso_texto"]:
         with st.expander("Leer el Aviso de Privacidad"):
             st.markdown(datos["aviso_texto"])
+
+
+def _error_campo(texto):
+    """Mensaje de error justo debajo del campo que lo causó."""
+    st.markdown(f'<div class="cs-campo-err" role="alert">⚠ {html.escape(texto)}</div>', unsafe_allow_html=True)
 
 
 def _aviso(texto):
@@ -274,26 +287,41 @@ def _paso_completo(datos, version_app):
     st.markdown('<div class="cs-h">Antes de comenzar</div><div class="cs-p">Por favor, consulta el siguiente documento y confirma tu aceptación para ingresar a la plataforma.</div>', unsafe_allow_html=True)
     _documentos(datos)
     st.text_input("Correo electrónico", value=correo, disabled=True, key="_consent_correo_fijo")
+    err = st.session_state.get("_consent_campo_err") or {}
     nombre = st.text_input("Nombre completo", key="_consent_nombre")
-    empresa = st.text_input("Empresa o NIT", key="_consent_empresa")
+    if err.get("nombre"):
+        _error_campo(err["nombre"])
+    empresa = st.text_input("Nombre de la empresa", key="_consent_empresa", placeholder="Ej. Constructora ABC S.A.S.")
+    if err.get("empresa"):
+        _error_campo(err["empresa"])
     acepta_aviso = st.checkbox(TEXTO_AVISO, key="_consent_chk_aviso", value=False)
+    con_decl = declaracion_activa()
+    acepta_decl = st.checkbox(TEXTO_DECLARACION, key="_consent_chk_decl", value=False) if con_decl else True
     for m in st.session_state.get("_consent_msgs") or []:
         _aviso(m)
     hubo_fallo = bool(st.session_state.get("_consent_error"))
-    if st.button("REINTENTAR" if hubo_fallo else "ACEPTAR Y CONTINUAR", key="_consent_btn_aceptar", type="primary", use_container_width=True, disabled=not acepta_aviso):
+    if st.button("REINTENTAR" if hubo_fallo else "ACEPTAR Y CONTINUAR", key="_consent_btn_aceptar", type="primary", use_container_width=True, disabled=not (acepta_aviso and acepta_decl)):
         st.session_state.pop("_consent_msgs", None)
         st.session_state.pop("_consent_error", None)
-        problemas = []
+        st.session_state.pop("_consent_campo_err", None)
+        problemas = {}
         if not nombre_valido(nombre):
-            problemas.append("Escribe tu nombre completo.")
+            problemas["nombre"] = "Escribe tu nombre completo."
         if not empresa_valida(empresa):
-            problemas.append("Escribe el nombre de tu empresa o su NIT.")
+            problemas["empresa"] = "Escribe el nombre de tu empresa."
         if problemas:
-            st.session_state["_consent_msgs"] = problemas
+            st.session_state["_consent_campo_err"] = problemas
             st.rerun()
         try:
             if registrar(datos, str(nombre).strip(), correo, str(empresa).strip(), version_app):
-                _dar_acceso(datos, correo)
+                if con_decl:                                   # la declaración marcada en el ingreso se registra para las 4 etapas (evidencia por etapa)
+                    for e in (1, 2, 3, 4):
+                        if not registrar_declaracion(datos, correo, e, version_app):
+                            raise RuntimeError("Supabase no confirmó la declaración")
+                    ok = dict(st.session_state.get("_decl_ok") or {})
+                    ok.update({e: version_declaracion() for e in (1, 2, 3, 4)})
+                    st.session_state["_decl_ok"] = ok
+                _dar_acceso(datos, correo, registrada=True)
             raise RuntimeError("Supabase no confirmó el registro")
         except Exception:
             st.session_state["_consent_error"] = True
@@ -312,15 +340,18 @@ def _pantalla_configuracion_incompleta(faltantes):
     _aviso("El control de aceptación está activado pero su configuración está incompleta, por eso la plataforma no puede abrirse. Falta: " + "; ".join(faltantes) + ". Avisa al administrador de la aplicación.")
 
 
-def exigir(version_app=""):
+def exigir(version_app="", logo_b64=""):
     """Si el control está encendido y esta sesión no ha aceptado, muestra la pantalla y DETIENE la app (st.stop). Si está apagado o ya aceptó, no hace nada."""
     if not activo():
         return
+    _LOGO["b64"] = str(logo_b64 or "")
     datos, faltantes = configuracion()
     if faltantes:
         _pantalla_configuracion_incompleta(faltantes)
         st.stop()
     if autorizado(datos):
+        if st.session_state.pop("_consent_recien", False):
+            st.toast("Tu aceptación quedó registrada. ¡Bienvenido!", icon="✅")      # confirmación, una sola vez, justo después de aceptar
         return
     if st.session_state.get("_consent_paso") == "completo":
         _paso_completo(datos, version_app)
