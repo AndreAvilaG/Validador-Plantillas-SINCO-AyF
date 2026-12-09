@@ -1444,18 +1444,18 @@ def _validar_contra_puc(fila, cuenta, nit, cc, puc_info, cc_aux, cuentas_equiv_o
                     f'La cuenta "{cuenta}" requiere tercero y la columna NIT está vacía. Ingresa el número de identificación del tercero.',
                     'Cuenta requiere Tercero y no lo tiene.'))
             if not info['req_ter'] and not nit_vacio:
-                errores.append((fila, 'NIT', 'advertencia',
-                    f'La cuenta "{cuenta}" no tiene configurado que requiera tercero, pero la columna NIT tiene el valor "{nit}". '
-                    f'No es obligatorio quitarlo — diligenciar el tercero siempre ayuda a la trazabilidad — pero si fue sin querer, puedes dejarlo vacío.',
+                errores.append((fila, 'NIT', 'formato',
+                    f'❌ La cuenta "{cuenta}" no tiene configurado que requiera tercero, pero la columna NIT tiene el valor "{nit}". '
+                    f'Deja la columna NIT vacía o configura la cuenta para que requiera tercero.',
                     'Cuenta NO requiere Tercero y lo tiene.'))
             if info['req_cc'] and cc_vacio:
                 errores.append((fila, 'Centro Costos', 'logica',
                     f'La cuenta "{cuenta}" requiere centro de costos y la columna está vacía. Ingresa el código del centro de costos.',
                     'Cuenta requiere Centro de Costos y no lo tiene.'))
             if not info['req_cc'] and not cc_vacio:
-                errores.append((fila, 'Centro Costos', 'advertencia',
-                    f'La cuenta "{cuenta}" no tiene configurado que requiera centro de costos, pero la columna tiene el valor "{cc}". '
-                    f'No es obligatorio quitarlo — diligenciar el centro de costos siempre ayuda a la trazabilidad — pero si fue sin querer, puedes dejarlo vacío.',
+                errores.append((fila, 'Centro Costos', 'formato',
+                    f'❌ La cuenta "{cuenta}" no tiene configurado que requiera centro de costos, pero la columna Centro Costos tiene el valor "{cc}". '
+                    f'Deja la columna Centro Costos vacía o configura la cuenta para que requiera centro de costos.',
                     'Cuenta NO requiere Centro de Costos y lo tiene.'))
             # Solo tiene sentido pedir "Equivalencia" cuando la cuenta existe en
             # AMBOS libros (ahí sí hay algo que conectar). Si el código ni
@@ -1820,7 +1820,7 @@ def validar_movimientos(df, nits_validos=None, tipos_doc_validos=None, rangos_co
         elif tipos_doc_validos and tipo_doc.upper().strip() not in tipos_doc_validos:
             errores.append((fila, 'Tipo documento', 'logica',
                 f'El tipo de documento "{tipo_doc}" no está registrado en el sistema. '
-                f'Verifique que sea correcto o suba el informe de tipos de documentos si tiene tipos personalizados.',
+                f'Verifica que sea correcto o sube el informe de tipos de documentos si tienes tipos personalizados.',
                 'Tipo de documento no registrado en el sistema.'))
 
         # ── Factura del proveedor: obligatoria en los documentos CP (cuenta por pagar) ──
@@ -2169,9 +2169,9 @@ FRASES_AMIGABLES = {
         'accion': 'Ingresa el número de identificación del tercero en la columna NIT para continuar.',
         'rutas': []},
     'Cuenta NO requiere Tercero y lo tiene.': {
-        'titulo': 'Tercero diligenciado sin ser obligatorio',
+        'titulo': 'Tercero diligenciado en una cuenta que no lo requiere',
         'ocurre': 'Las siguientes cuentas contables no tienen configurado que requieran tercero, pero se encontró un valor en la columna NIT.',
-        'accion': 'No es obligatorio quitarlo — diligenciar el tercero siempre ayuda a la trazabilidad. Solo revísalo si fue sin querer.',
+        'accion': 'Deja la columna NIT vacía o configura la cuenta para que requiera tercero.',
         'rutas': []},
     'Cuenta requiere Centro de Costos y no lo tiene.': {
         'titulo': 'Centro de costo requerido',
@@ -2179,9 +2179,9 @@ FRASES_AMIGABLES = {
         'accion': 'Ingresa el código del centro de costo para continuar.',
         'rutas': []},
     'Cuenta NO requiere Centro de Costos y lo tiene.': {
-        'titulo': 'Centro de costo diligenciado sin ser obligatorio',
+        'titulo': 'Centro de costo diligenciado en una cuenta que no lo requiere',
         'ocurre': 'Las siguientes cuentas contables no tienen configurado que requieran centro de costo, pero se encontró un valor en la columna correspondiente.',
-        'accion': 'No es obligatorio quitarlo — diligenciar el centro de costo siempre ayuda a la trazabilidad. Solo revísalo si fue sin querer.',
+        'accion': 'Deja la columna Centro Costos vacía o configura la cuenta para que requiera centro de costos.',
         'rutas': []},
     'Cuenta no configurada como equivalencia en los demás PUC.': {
         'titulo': 'Equivalencias no configuradas',
@@ -2416,6 +2416,11 @@ FRASES_AMIGABLES = {
         'ocurre': 'El código de departamento debe tener 2 dígitos, con cero inicial, escrito como texto. SINCO rechaza, por ejemplo, 8 en lugar de 08.',
         'accion': 'Escribe el código con 2 dígitos (05, 08, 76…). En Excel: formato de celda «Texto» y vuelve a escribirlo.',
         'rutas': []},
+    'Departamento no registrado.': {
+        'titulo': 'Departamento no encontrado',
+        'ocurre': 'El código de departamento no existe en el catálogo de SINCO.',
+        'accion': 'Consulta la hoja CIUDADES-DEPARTAMENTOS de la plantilla y corrige el código.',
+        'rutas': []},
     'Ciudad con formato inválido': {
         'titulo': 'Código de ciudad mal escrito',
         'ocurre': 'El código de ciudad debe tener 3 dígitos, con ceros iniciales, escrito como texto. SINCO rechaza, por ejemplo, 33 en lugar de 033.',
@@ -2454,6 +2459,12 @@ FRASES_AMIGABLES = {
         'titulo': 'Tarifa 0 no permitida en impuestos',
         'ocurre': 'Se encontró una configuración de impuesto con Tarifa 0, la cual no está permitida.',
         'accion': 'Corrige la tarifa del impuesto en la plantilla correspondiente y vuelve a cargarla.',
+        'rutas': [],
+    },
+    'Descripción con caracteres no permitidos.': {
+        'titulo': 'Descripción con caracteres no permitidos',
+        'ocurre': 'La descripción de la cuenta contiene caracteres que SINCO no admite: tabulación (TAB), caracteres de control invisibles (STX, DC3) o los símbolos «µ» y «¶».',
+        'accion': 'Borra la descripción de esa celda y escríbela de nuevo a mano (no copies y pegues desde otro programa).',
         'rutas': [],
     },
     'Nombre de persona en la descripción.': {
@@ -2542,7 +2553,7 @@ FRASES_AMIGABLES = {
     },
     'Teléfono con caracteres no numéricos.': {
         'titulo': 'Teléfono con caracteres no permitidos',
-        'ocurre': 'El campo Teléfono solo admite caracteres numéricos. No se permiten letras, caracteres alfanuméricos ni espacios. Por favor, ingrese únicamente números, sin espacios ni caracteres especiales.',
+        'ocurre': 'El campo Teléfono solo admite caracteres numéricos. No se permiten letras, caracteres alfanuméricos ni espacios. Ingresa únicamente números, sin espacios ni caracteres especiales.',
         'accion': 'Corrige el dato en la plantilla y vuelve a cargarla.',
         'rutas': [],
     },
@@ -2554,37 +2565,37 @@ FRASES_AMIGABLES = {
     },
     'Celular con caracteres no numéricos.': {
         'titulo': 'Celular con caracteres no permitidos',
-        'ocurre': 'El campo Celular solo admite caracteres numéricos. No se permiten letras, caracteres alfanuméricos ni espacios. Por favor, ingrese únicamente números, sin espacios ni caracteres especiales.',
+        'ocurre': 'El campo Celular solo admite caracteres numéricos. No se permiten letras, caracteres alfanuméricos ni espacios. Ingresa únicamente números, sin espacios ni caracteres especiales.',
         'accion': 'Corrige el dato en la plantilla y vuelve a cargarla.',
         'rutas': [],
     },
     'TerEstado inválido.': {
         'titulo': 'Estado del tercero no válido',
-        'ocurre': 'El valor ingresado no es válido. Este campo solo admite los siguientes valores: 0 (Activo) o 1 (Inactivo). Por favor, verifique y corrija la información.',
+        'ocurre': 'El valor ingresado no es válido. Este campo solo admite los siguientes valores: 0 (Activo) o 1 (Inactivo). Verifica y corrige la información.',
         'accion': 'Escribe 0 si el tercero está activo o 1 si está inactivo.',
         'rutas': [],
     },
     'Email contacto principal inválido.': {
         'titulo': 'Correo electrónico de contacto principal no válido',
-        'ocurre': 'La dirección de correo electrónico ingresada no tiene un formato válido. Por favor, verifique que cumpla con la estructura de un correo electrónico (ejemplo: usuario@dominio.com) y corrija la información.',
+        'ocurre': 'La dirección de correo electrónico ingresada no tiene un formato válido. Verifica que cumpla con la estructura de un correo electrónico (ejemplo: usuario@dominio.com) y corrige la información.',
         'accion': 'Escribe el correo con la estructura usuario@dominio.com.',
         'rutas': [],
     },
     'Email representante legal inválido.': {
         'titulo': 'Correo electrónico del representante legal no válido',
-        'ocurre': 'La dirección de correo electrónico ingresada no tiene un formato válido. Por favor, verifique que cumpla con la estructura de un correo electrónico (ejemplo: usuario@dominio.com) y corrija la información.',
+        'ocurre': 'La dirección de correo electrónico ingresada no tiene un formato válido. Verifica que cumpla con la estructura de un correo electrónico (ejemplo: usuario@dominio.com) y corrige la información.',
         'accion': 'Escribe el correo con la estructura usuario@dominio.com.',
         'rutas': [],
     },
     'Email Tesorería inválido.': {
         'titulo': 'Correo electrónico de tesorería no válido',
-        'ocurre': 'La dirección de correo electrónico ingresada no tiene un formato válido. Por favor, verifique que cumpla con la estructura de un correo electrónico (ejemplo: usuario@dominio.com) y corrija la información.',
+        'ocurre': 'La dirección de correo electrónico ingresada no tiene un formato válido. Verifica que cumpla con la estructura de un correo electrónico (ejemplo: usuario@dominio.com) y corrige la información.',
         'accion': 'Escribe el correo con la estructura usuario@dominio.com.',
         'rutas': [],
     },
     'Email certificados inválido.': {
         'titulo': 'Correo notificación de certificados de retención no válido',
-        'ocurre': 'La dirección de correo electrónico ingresada no tiene un formato válido. Por favor, verifique que cumpla con la estructura de un correo electrónico (ejemplo: usuario@dominio.com) y corrija la información.',
+        'ocurre': 'La dirección de correo electrónico ingresada no tiene un formato válido. Verifica que cumpla con la estructura de un correo electrónico (ejemplo: usuario@dominio.com) y corrige la información.',
         'accion': 'Escribe el correo con la estructura usuario@dominio.com.',
         'rutas': [],
     },
@@ -2734,14 +2745,14 @@ FRASES_AMIGABLES = {
     },
     'Nombre contacto principal obligatorio.': {
         'titulo': 'Nombre contacto principal obligatorio',
-        'ocurre': 'El campo Nombre contacto principal es obligatorio. Si no cuenta con un contacto principal diferente, diligencie el mismo nombre del tercero.',
+        'ocurre': 'El campo Nombre contacto principal es obligatorio. Si no cuentas con un contacto principal diferente, diligencia el mismo nombre del tercero.',
         'accion': 'Completa el campo para continuar.',
         'rutas': [],
     },
     'Filas con datos después de filas vacías.': {
         'titulo': 'Filas con datos después de filas vacías',
         'ocurre': 'La app no revisó estas filas porque vienen después de 6 o más filas vacías seguidas.',
-        'accion': 'Elimine las filas vacías de en medio para que todas las filas se revisen.',
+        'accion': 'Elimina las filas vacías de en medio para que todas las filas se revisen.',
         'rutas': [],
     },
     'Tercero del exterior.': {
@@ -5687,11 +5698,11 @@ _LEYENDA_TERCEROS = ('OBLIGATORIO', 'OBLIGATORIO SEGÚN TIPO DE TERCERO', 'OPCIO
 
 # Textos aprobados por Andrea (Terceros, Etapa 1)
 _MSG_TEL_NO_PERMITIDO = ('El campo {campo} solo admite caracteres numéricos. No se permiten letras, caracteres alfanuméricos ni espacios. '
-                         'Por favor, ingrese únicamente números, sin espacios ni caracteres especiales.')
+                         'Ingresa únicamente números, sin espacios ni caracteres especiales.')
 _MSG_ESTADO_TERCERO = ('El valor ingresado no es válido. Este campo solo admite los siguientes valores: 0 (Activo) o 1 (Inactivo). '
-                       'Por favor, verifique y corrija la información.')
-_MSG_CORREO_INVALIDO = ('La dirección de correo electrónico ingresada no tiene un formato válido. Por favor, verifique que cumpla con la estructura de un correo electrónico '
-                        '(ejemplo: usuario@dominio.com) y corrija la información.')
+                       'Verifica y corrige la información.')
+_MSG_CORREO_INVALIDO = ('La dirección de correo electrónico ingresada no tiene un formato válido. Verifica que cumpla con la estructura de un correo electrónico '
+                        '(ejemplo: usuario@dominio.com) y corrige la información.')
 _RE_CORREO = re.compile(r"[^@\s,;]+@[^@\s,;.]+(?:\.[^@\s,;.]+)+")        # usuario@dominio.ext (cada parte del dominio con contenido: no «..» ni punto al final)
 
 
@@ -5749,7 +5760,7 @@ def _sin_cero_decimal(valor):
     return re.sub(r'\.0+$', '', valor) if re.fullmatch(r'\d+\.0+', valor) else valor
 
 
-_MSG_CONTACTO_OBLIGATORIO = ('El campo Nombre contacto principal es obligatorio. Si no cuenta con un contacto principal diferente, diligencie el mismo nombre del tercero.')
+_MSG_CONTACTO_OBLIGATORIO = ('El campo Nombre contacto principal es obligatorio. Si no cuentas con un contacto principal diferente, diligencia el mismo nombre del tercero.')
 _MSG_TELEFONO_OBLIGATORIO = 'El número de teléfono es un campo obligatorio. Por favor, ingresa un número de teléfono válido para continuar.'     # texto de Andrea para el teléfono VACÍO
 
 
@@ -6561,6 +6572,17 @@ def validar_puc(df, es_fiscal=False, df_principal=None):
                 'Valor distinto de N/S'))
         nat_es_contraria = nat_con in ('S', '1')
 
+        # ── Descripción con caracteres que SINCO no admite (9-dic-2026, informado por el ingeniero de SINCO): STX (\x02), TAB (\x09), DC3 (\x13), «µ» (\xb5) y «¶» (\xb6).
+        # Casi siempre llegan al copiar y pegar desde otro programa y varios no se ven en pantalla. Se revisa el texto original, antes de quitarle los espacios de los bordes.
+        _nombres_car = {'\x02': 'STX (carácter de control invisible)', '\x09': 'tabulación (TAB)', '\x13': 'DC3 (carácter de control invisible)', '\xb5': '«µ»', '\xb6': '«¶»'}
+        _raw_desc = str(row.get('Descripción', ''))
+        _car_malos = [c for c in _nombres_car if c in _raw_desc]
+        if _car_malos:
+            errores.append((fila, 'Descripción', 'formato',
+                f'❌ La descripción de la cuenta "{cod}" contiene caracteres no permitidos: {", ".join(_nombres_car[c] for c in _car_malos)}. '
+                f'Elimínalos y escribe la descripción de nuevo; suelen aparecer al copiar y pegar desde otro programa y algunos no se ven en pantalla.',
+                'Descripción con caracteres no permitidos.'))
+
         # ── Descripción extensa: recomendación (nunca error). Más de 50 caracteres puede quedar cortada en los desplegables del sistema. No se modifica nada. ──
         if len(desc) > 50:
             errores.append((fila, 'Descripción', 'advertencia',
@@ -7167,6 +7189,14 @@ def validar_centros_costos(df, CIUDADES_DEPTO, exigir_ubicacion_auxiliares=True)
         # CC-06 Ciudad sin departamento o viceversa
         tiene_depto  = not vacia(depto)
         tiene_ciudad = not vacia(ciudad)
+        # CC-06c Departamento que no existe en el catálogo de SINCO (9-dic-2026): se avisa con su propio mensaje, también cuando viene sin ciudad.
+        # Solo si el código ya tiene el formato correcto (2 dígitos numéricos); los demás casos ya los explican las reglas de formato.
+        _depto_no_registrado = (tiene_depto and re.fullmatch(r'[0-9]{2}', depto) is not None
+                                and normalizar_depto(depto) not in {d for d, _c in CIUDADES_DEPTO})
+        if _depto_no_registrado:
+            errores.append((fila,'Codigo Departamento','logica',
+                f'El código de departamento "{depto}" no está registrado. Verifica que sea un departamento válido de Colombia.',
+                'Departamento no registrado.'))
         if tiene_depto != tiene_ciudad:
             errores.append((fila,'Codigo Departamento','formato',
                 'Si registras una ciudad debes registrar también el departamento, y viceversa. Ambos campos deben estar completos o ambos vacíos.',
@@ -7201,7 +7231,7 @@ def validar_centros_costos(df, CIUDADES_DEPTO, exigir_ubicacion_auxiliares=True)
                     'Ciudad con formato inválido'))
             if _formato_ok and es_entero(depto) and es_entero(ciudad):
                 clave = (normalizar_depto(depto), normalizar_ciudad(ciudad))
-                if clave not in CIUDADES_DEPTO:
+                if clave not in CIUDADES_DEPTO and not _depto_no_registrado:    # si el departamento no existe ya se avisó arriba; no se repite como combinación
                     errores.append((fila,'Codigo Ciudad','logica',
                         f'La combinación de departamento "{depto}" y ciudad "{ciudad}" no corresponde a ningún municipio registrado. Verifica que ambos códigos sean correctos.',
                         'Combinación ciudad+departamento no registrada'))
