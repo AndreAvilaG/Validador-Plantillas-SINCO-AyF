@@ -65,7 +65,7 @@ if _consent_encendido:
     except Exception:
         _version_app = ''
     st.session_state['_version_app'] = _version_app        # la conciliación (Etapa 4) la lee para la evidencia de la declaración
-    _consentimiento.exigir(version_app=_version_app)
+    _consentimiento.exigir(version_app=_version_app, logo_b64=LOGO_ERP)
 
 
 def _acceso_permitido():
