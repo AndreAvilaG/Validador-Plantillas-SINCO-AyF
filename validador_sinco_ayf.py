@@ -229,6 +229,8 @@ div.st-key-nueva_consulta_sb button p{{color:white!important;}}
     border-radius:6px!important;width:20px!important;height:20px!important;}}
 [data-testid="stSidebar"] input{{color:#1E293B!important;background:white!important;}}
 [data-testid="stSidebar"] .stTextInput input{{color:#1E293B!important;background:white!important;}}
+[data-testid="stSidebar"] [data-testid="stDateInput"] [data-type],[data-testid="stSidebar"] [data-testid="stDateInput"] [role="spinbutton"]{{color:#1E293B!important;-webkit-text-fill-color:#1E293B!important;}}
+[data-testid="stSidebar"] [data-testid="stDateInput"] [data-type][data-focused="true"],[data-testid="stSidebar"] [data-testid="stDateInput"] [data-type]:focus{{background:#DBEAFE!important;}}
 [data-testid="stSidebar"] hr{{border-color:rgba(255,255,255,0.15)!important;}}
 [data-testid="stSidebar"] h3{{color:#93C5FD!important;font-size:11px!important;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:6px!important;}}
 [data-testid="stSidebar"] .stCheckbox label{{color:white!important;font-size:13px!important;}}
