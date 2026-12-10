@@ -265,7 +265,8 @@ _CSS = """<style>
 .cs-reg { display: flex; align-items: center; gap: 8px; color: #15803D; font-size: .9rem; font-weight: 600; padding: 8px 2px 0; }
 .cs-bien .e { font-size: .95rem; font-weight: 600; color: #334155; margin-top: 2px; }
 .cs-bien .s { font-size: .8rem; color: #475569; margin-top: 6px; }
-.cs-nota { font-size: .78rem; color: #64748B; margin: -2px 0 -2px; }
+.cs-nota { font-size: .78rem; color: #64748B; margin: 2px 0 14px; padding-bottom: 12px; border-bottom: 1px solid #E2E8F0; }
+.cs-sec { font-size: 1rem; font-weight: 700; color: #1B3A6B; margin: 6px 0 2px; }
 .cs-correo { font-size: .85rem; color: #334155; margin-bottom: 4px; }
 [data-testid="stMainBlockContainer"] label p, [data-testid="stDialog"] label p { font-size: .88rem !important; }
 [data-testid="stMainBlockContainer"] button[kind="primary"], [data-testid="stDialog"] button[kind="primary"] { background: #1B3A6B !important; border-color: #1B3A6B !important; color: #fff !important; font-weight: 700 !important; border-radius: 10px !important; }
@@ -417,15 +418,16 @@ def _fase_correo(datos, version_app):
     quien es nuevo debe completar nombre y empresa (mismas validaciones de siempre) y «Continuar» abre el modal de aceptación."""
     _cabecera()
     err = st.session_state.get("_consent_campo_err") or {}
+    st.markdown('<div class="cs-sec">Datos de acceso</div>', unsafe_allow_html=True)
     correo = st.text_input("Correo electrónico", value=st.session_state.get("_consent_correo", ""), key="_consent_correo_in", placeholder="usuario@empresa.com")
-    if err.get("correo"):
+    if err.get("correo") and not correo_valido(correo):          # el error se quita en cuanto el campo deja de estar mal (no queda un aviso viejo junto a un dato ya correcto)
         _error_campo(err["correo"])
     st.markdown('<div class="cs-nota">Nombre y empresa se piden solo en el primer ingreso.</div>', unsafe_allow_html=True)
     nombre = st.text_input("Nombre completo", key="_consent_nombre", placeholder="Ingresa tu nombre completo")
-    if err.get("nombre"):
+    if err.get("nombre") and not nombre_valido(nombre):          # el error se quita en cuanto el campo deja de estar mal (no queda un aviso viejo junto a un dato ya correcto)
         _error_campo(err["nombre"])
     empresa = st.text_input("Nombre de la empresa", key="_consent_empresa", placeholder="Ej. Constructora ABC S.A.S.")
-    if err.get("empresa"):
+    if err.get("empresa") and not empresa_valida(empresa):          # el error se quita en cuanto el campo deja de estar mal (no queda un aviso viejo junto a un dato ya correcto)
         _error_campo(err["empresa"])
     st.markdown(f'<div style="padding-bottom:8px"><div class="cs-info">{_ESCUDO}<div><div class="a">Protección de datos personales</div>'
                 f'<div class="b">Para ingresar necesitamos tu autorización para tratar tus datos personales. Antes de aceptar podrás leer el aviso de privacidad completo.</div></div></div></div>', unsafe_allow_html=True)
