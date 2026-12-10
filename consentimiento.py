@@ -148,11 +148,25 @@ def ya_acepto(datos, correo):
     return r is True
 
 
-def registrar(datos, nombre, correo, empresa, version_app=""):
-    """Guarda la evidencia de la aceptación. Devuelve True solo si Supabase confirmó el registro. Lanza excepción si falla."""
-    r = _llamar_rpc(datos["url"], datos["clave"], "registrar_aceptacion",
-                    {"p_nombre": nombre, "p_correo": correo, "p_empresa": empresa, "p_aviso_version": datos["aviso_version"], "p_acepta_aviso": True, "p_app_version": version_app or ""})
+def registrar(datos, nombre, correo, empresa, version_app="", declaracion_version=None):
+    """Guarda la evidencia de la aceptación (con el estado de la declaración del cliente si estaba activada). Devuelve True solo si Supabase confirmó el registro. Lanza excepción si falla."""
+    parametros = {"p_nombre": nombre, "p_correo": correo, "p_empresa": empresa, "p_aviso_version": datos["aviso_version"], "p_acepta_aviso": True, "p_app_version": version_app or ""}
+    if declaracion_version:
+        parametros.update({"p_acepta_declaracion": True, "p_declaracion_version": declaracion_version})
+    r = _llamar_rpc(datos["url"], datos["clave"], "registrar_aceptacion", parametros)
     return r in ("registrado", "ya_aceptado")
+
+
+def bienvenida(datos, correo):
+    """Segundo ingreso: None si ese correo NO ha aceptado el aviso vigente; si ya aceptó, {'nombre': nombre de pila, 'empresa': empresa} para el mensaje de bienvenida.
+    Si la función nueva todavía no existe en Supabase usa la anterior (solo sí/no) y la bienvenida sale sin datos. Lanza excepción si no se puede consultar."""
+    try:
+        r = _llamar_rpc(datos["url"], datos["clave"], "consentimiento_bienvenida", {"p_correo": correo, "p_aviso_version": datos["aviso_version"]})
+    except Exception:
+        return {"nombre": "", "empresa": ""} if ya_acepto(datos, correo) else None
+    if isinstance(r, dict):
+        return {"nombre": str(r.get("nombre") or "").strip(), "empresa": str(r.get("empresa") or "").strip()}
+    return None
 
 
 def registrar_declaracion(datos, correo, etapa, version_app=""):
@@ -198,31 +212,50 @@ def _dar_acceso(datos, correo, registrada=False):
     st.rerun()
 
 
-# ───────────────────────── pantalla de ingreso ─────────────────────────
+# ───────────────────────── pantalla de ingreso (rediseño 9-dic-2026) ─────────────────────────
+# Pantalla inicial compacta: logo, títulos, correo, nombre, nombre de la empresa, aviso corto de «Protección de datos personales», botón secundario para
+# consultar el aviso y botón «Continuar». Al continuar, si el correo NO ha aceptado el aviso vigente, se abre una ventana modal con el aviso y las dos casillas
+# obligatorias (los textos legales no cambian). Si el correo ya había aceptado, entra directo (no se muestra el modal).
 _CSS = """<style>
-[data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"], [data-testid="stSidebarNav"] { display: none !important; }
-[data-testid="stAppSkeleton"] { display: none !important; }
-.block-container { max-width: 720px !important; padding-top: 4.5rem !important; }
-.cs-cab { background: #2A426E; color: #fff; border-radius: 12px; padding: 20px 16px; text-align: center; margin-bottom: 18px; }
-.cs-cab .t1 { font-size: 1.45rem; font-weight: 800; }
-.cs-cab .t2 { font-size: 1.05rem; font-weight: 700; margin-top: 4px; }
-.cs-cab .t3 { font-size: .85rem; font-weight: 600; margin-top: 4px; opacity: .92; }
-.cs-h { font-size: 1.15rem; font-weight: 700; color: #0F172A; margin: 4px 0 2px; }
-.cs-p { font-size: .92rem; color: #334155; margin-bottom: 10px; }
-.cs-doc { border: 1px solid #CBD5E1; border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; background: #FAFBFD; }
-.cs-doc .n { font-weight: 700; color: #0F172A; font-size: .95rem; }
-.cs-doc .d { font-size: .78rem; color: #64748B; margin: 2px 0 6px; }
-.cs-doc .o { font-size: .78rem; color: #64748B; margin-top: 6px; }
-.cs-doc a { font-size: .85rem; font-weight: 700; color: #1D6FD6 !important; text-decoration: none; }
-.cs-doc .o a { font-size: .78rem; }
-.cs-pie { background: #F1F5F9; border-radius: 10px; padding: 12px; text-align: center; margin-top: 16px; font-size: .88rem; color: #0F172A; }
-.cs-pie a { font-weight: 700; color: #1D6FD6 !important; text-decoration: none; }
-.cs-campo-err { color: #B91C1C; font-size: .85rem; font-weight: 600; margin: -6px 0 10px; }
-.cs-logo { height: 52px; margin-bottom: 8px; }
-.cs-aviso { border: 1px solid #FCA5A5; background: #FEF2F2; color: #7F1D1D; border-radius: 10px; padding: 12px 14px; margin: 10px 0; font-size: .92rem; }
-@media (max-width: 640px) { .block-container { padding-left: 1rem !important; padding-right: 1rem !important; } .cs-cab .t1 { font-size: 1.25rem; } }
+[data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"], [data-testid="stSidebarNav"], [data-testid="stAppSkeleton"] { display: none !important; }
+.stApp { background: #F1F4F9 !important; }
+[data-testid="stMain"] { display: flex !important; flex-direction: column !important; justify-content: center !important; }
+[data-testid="stMainBlockContainer"] { max-width: 540px !important; width: 100% !important; margin: 0 auto !important; padding: 26px 30px 24px !important;
+    background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 18px; box-shadow: 0 10px 34px rgba(27, 58, 107, .13); }
+[data-testid="stMainBlockContainer"] [data-testid="stVerticalBlock"] { gap: .55rem !important; }
+.cs-cab { background: #2A426E; color: #fff; border-radius: 14px; padding: 16px 14px 14px; text-align: center; margin-bottom: 6px; }
+.cs-cab .t1 { font-size: 1.3rem; font-weight: 800; letter-spacing: .2px; }
+.cs-cab .t2 { font-size: .98rem; font-weight: 700; margin-top: 2px; }
+.cs-cab .t3 { font-size: .8rem; font-weight: 500; margin-top: 2px; opacity: .9; }
+.cs-logo { height: 38px; margin-bottom: 6px; }
+.cs-info { display: flex; gap: 10px; align-items: flex-start; background: #EEF4FB; border: 1px solid #D5E2F3; border-radius: 12px; padding: 10px 12px; margin: 2px 0 10px; }
+.cs-info svg { flex: 0 0 auto; margin-top: 2px; }
+.cs-info .a { font-weight: 700; color: #1B3A6B; font-size: .9rem; }
+.cs-info .b { color: #475569; font-size: .8rem; line-height: 1.35; margin-top: 1px; }
+.cs-doc { border: 1px solid #D5DEEA; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; background: #F8FAFD; }
+.cs-doc .n { font-weight: 700; color: #0F172A; font-size: .92rem; }
+.cs-doc .d { font-size: .78rem; color: #64748B; margin: 2px 0 4px; }
+.cs-doc .o { font-size: .78rem; color: #64748B; margin-top: 4px; }
+.cs-doc a { font-size: .82rem; font-weight: 700; color: #1D5FB8 !important; text-decoration: none; }
+.cs-campo-err { color: #B91C1C; font-size: .82rem; font-weight: 600; margin: -4px 0 2px; }
+.cs-aviso { border: 1px solid #FCA5A5; background: #FEF2F2; color: #7F1D1D; border-radius: 10px; padding: 10px 12px; margin: 6px 0; font-size: .88rem; }
+[data-testid="stMainBlockContainer"] [data-baseweb="checkbox"]:has(input[aria-checked="true"]) > span:first-child, [data-testid="stDialog"] [data-baseweb="checkbox"]:has(input[aria-checked="true"]) > span:first-child { background-color: #1B3A6B !important; border-color: #1B3A6B !important; }
+[data-testid="stMainBlockContainer"] [data-testid="stCheckbox"] label[data-selected="true"] > div:nth-of-type(1), [data-testid="stDialog"] [data-testid="stCheckbox"] label[data-selected="true"] > div:nth-of-type(1) { background-color: #1B3A6B !important; border-color: #1B3A6B !important; }
+.cs-bien { background: #F0F7F1; border: 1px solid #BFE0C6; border-radius: 12px; padding: 14px 16px; text-align: center; margin: 4px 0 6px; }
+.cs-bien .t { font-size: 1.15rem; font-weight: 800; color: #1B3A6B; }
+.cs-bien .e { font-size: .95rem; font-weight: 600; color: #334155; margin-top: 2px; }
+.cs-bien .s { font-size: .8rem; color: #475569; margin-top: 6px; }
+.cs-correo { font-size: .85rem; color: #334155; margin-bottom: 4px; }
+[data-testid="stMainBlockContainer"] label p, [data-testid="stDialog"] label p { font-size: .88rem !important; }
+[data-testid="stMainBlockContainer"] button[kind="primary"], [data-testid="stDialog"] button[kind="primary"] { background: #1B3A6B !important; border-color: #1B3A6B !important; color: #fff !important; font-weight: 700 !important; border-radius: 10px !important; }
+[data-testid="stMainBlockContainer"] button[kind="primary"]:hover:not(:disabled), [data-testid="stDialog"] button[kind="primary"]:hover:not(:disabled) { background: #14305C !important; }
+[data-testid="stMainBlockContainer"] button[kind="primary"]:disabled, [data-testid="stDialog"] button[kind="primary"]:disabled { background: #CBD5E1 !important; border-color: #CBD5E1 !important; color: #64748B !important; }
+[data-testid="stMainBlockContainer"] button[kind="secondary"], [data-testid="stDialog"] button[kind="secondary"] { border-radius: 10px !important; border: 1px solid #BFCBDD !important; color: #1B3A6B !important; background: #fff !important; font-weight: 600 !important; }
+@media (max-width: 640px) { [data-testid="stMainBlockContainer"] { padding: 18px 16px 18px !important; border-radius: 14px; margin: 0 .35rem !important; width: auto !important; } .cs-cab .t1 { font-size: 1.15rem; } }
 </style>"""
 
+_ESCUDO = ('<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1B3A6B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+           '<path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>')
 
 _LOGO = {"b64": ""}          # logo de SINCO que la app le pasa a exigir(); sin logo, la pantalla sale igual (solo con texto)
 
@@ -232,18 +265,15 @@ def _cabecera():
     st.markdown(_CSS + '<div class="cs-cab">' + logo + '<div class="t1">SINCO A&amp;F</div><div class="t2">Bienvenido a nuestra plataforma</div><div class="t3">Asistente y Validador de Migración</div></div>', unsafe_allow_html=True)
 
 
-def _pie():
-    st.markdown(f'<div class="cs-pie">¿Quieres conocer más sobre nosotros? Visita nuestro sitio web.<br><a href="{SITIO_URL}" target="_blank" rel="noopener noreferrer">{SITIO_URL} ↗</a></div>', unsafe_allow_html=True)
-
-
-def _documentos(datos):
+def _documentos(datos, con_texto=True):
+    """Tarjeta del aviso (título, versión, enlaces) y, si con_texto, el texto COMPLETO del aviso en un cuadro con desplazamiento interno."""
     fecha_av = f' · {html.escape(datos["aviso_fecha"])}' if datos["aviso_fecha"] else ""
     enlace_av = (f'<a href="{html.escape(datos["aviso_url"])}" target="_blank" rel="noopener noreferrer">Abrir aviso ↗</a>' if datos["aviso_url"] else "")
     st.markdown(f'<div class="cs-doc"><div class="n">🔒 {html.escape(AVISO_TITULO)}</div>'
                 f'<div class="d">{html.escape(AVISO_PLATAFORMA)} · Versión {html.escape(datos["aviso_version"])}{fecha_av}</div>{enlace_av}'
                 f'<div class="o">Consulta también la <a href="{POLITICA_URL}" target="_blank" rel="noopener noreferrer">{html.escape(POLITICA_NOMBRE)} ↗</a> (versión vigente {html.escape(POLITICA_VERSION_INFORMATIVA)}).</div></div>', unsafe_allow_html=True)
-    if datos["aviso_texto"]:
-        with st.expander("Leer el Aviso de Privacidad"):
+    if con_texto and datos["aviso_texto"]:
+        with st.container(height=210, border=True):
             st.markdown(datos["aviso_texto"])
 
 
@@ -256,54 +286,140 @@ def _aviso(texto):
     st.markdown(f'<div class="cs-aviso">{html.escape(texto)}</div>', unsafe_allow_html=True)
 
 
-def _paso_correo(datos):
-    _cabecera()
-    st.markdown('<div class="cs-h">Antes de comenzar</div><div class="cs-p">Escribe tu correo electrónico. Si ya aceptaste el aviso vigente, ingresas directo.</div>', unsafe_allow_html=True)
-    correo = st.text_input("Correo electrónico", key="_consent_correo_in", placeholder="usuario@empresa.com")
-    for m in st.session_state.get("_consent_msgs") or []:
-        _aviso(m)
-    hubo_fallo = bool(st.session_state.get("_consent_error"))
-    if st.button("Reintentar" if hubo_fallo else "Continuar", key="_consent_btn_correo", type="primary", use_container_width=True):
-        c = str(correo or "").strip().lower()
-        st.session_state.pop("_consent_msgs", None)
-        st.session_state.pop("_consent_error", None)
-        if not correo_valido(c):
-            st.session_state["_consent_msgs"] = ["Escribe un correo electrónico válido (por ejemplo, usuario@empresa.com)."]
-            st.rerun()
-        try:
-            if ya_acepto(datos, c):
-                _dar_acceso(datos, c)
-            st.session_state["_consent_paso"], st.session_state["_consent_correo"] = "completo", c
-        except Exception:
-            st.session_state["_consent_error"] = True
-            st.session_state["_consent_msgs"] = ["No pudimos verificar tu aceptación en este momento. Por favor inténtalo de nuevo."]
-        st.rerun()
-    _pie()
-
-
-def _paso_completo(datos, version_app):
-    correo = st.session_state.get("_consent_correo", "")
-    _cabecera()
-    st.markdown('<div class="cs-h">Antes de comenzar</div><div class="cs-p">Por favor, consulta el siguiente documento y confirma tu aceptación para ingresar a la plataforma.</div>', unsafe_allow_html=True)
+@st.dialog("Aviso de Privacidad", width="medium")
+def _dialogo_consulta(datos):
+    """Consulta del aviso completo desde la pantalla inicial (solo lectura; no registra nada)."""
     _documentos(datos)
-    st.text_input("Correo electrónico", value=correo, disabled=True, key="_consent_correo_fijo")
-    err = st.session_state.get("_consent_campo_err") or {}
-    nombre = st.text_input("Nombre completo", key="_consent_nombre")
-    if err.get("nombre"):
-        _error_campo(err["nombre"])
-    empresa = st.text_input("Nombre de la empresa", key="_consent_empresa", placeholder="Ej. Constructora ABC S.A.S.")
-    if err.get("empresa"):
-        _error_campo(err["empresa"])
+    if st.button("Cerrar", key="_consent_btn_cerrar_aviso", use_container_width=True):
+        st.rerun()
+
+
+def _volver():
+    """«Volver» del modal: cierra el modal, deja la pantalla de datos para corregirlos y desmarca las casillas."""
+    for k in ("_consent_error", "_consent_msgs"):
+        st.session_state.pop(k, None)
+    st.session_state["_consent_chk_aviso"] = False
+    st.session_state["_consent_chk_decl"] = False
+
+
+def _registrar_todo(datos, version_app, con_decl):
+    """Guarda la aceptación y, si está encendida, la declaración del cliente de las 4 etapas. Entra solo si Supabase confirmó todo; si no, deja el aviso de error."""
+    correo = st.session_state.get("_consent_correo", "")
+    ident = st.session_state.get("_consent_identidad") or {}
+    try:
+        if registrar(datos, str(ident.get("nombre", "")).strip(), correo, str(ident.get("empresa", "")).strip(), version_app, version_declaracion() if con_decl else None):
+            if con_decl:                                   # la declaración marcada en el ingreso se registra para las 4 etapas (evidencia por etapa)
+                for e in (1, 2, 3, 4):
+                    if not registrar_declaracion(datos, correo, e, version_app):
+                        raise RuntimeError("Supabase no confirmó la declaración")
+                ok = dict(st.session_state.get("_decl_ok") or {})
+                ok.update({e: version_declaracion() for e in (1, 2, 3, 4)})
+                st.session_state["_decl_ok"] = ok
+            _dar_acceso(datos, correo, registrada=True)
+        raise RuntimeError("Supabase no confirmó el registro")
+    except Exception:
+        st.session_state["_consent_error"] = True
+        st.session_state["_consent_msgs"] = ["No pudimos guardar tu aceptación, por eso todavía no puedes ingresar. Verifica tu conexión e inténtalo de nuevo con el botón."]
+        st.rerun(scope="fragment")
+
+
+@st.dialog("Protección de datos personales", width="medium")
+def _paso_completo(datos, version_app):
+    """Ventana modal: aviso (con desplazamiento interno), las dos casillas obligatorias, «Aceptar y continuar» y «Volver»."""
+    correo = st.session_state.get("_consent_correo", "")
+    st.markdown(f'<div class="cs-correo">Correo: <b>{html.escape(correo)}</b></div>', unsafe_allow_html=True)
+    _documentos(datos)
     acepta_aviso = st.checkbox(TEXTO_AVISO, key="_consent_chk_aviso", value=False)
     con_decl = declaracion_activa()
     acepta_decl = st.checkbox(TEXTO_DECLARACION, key="_consent_chk_decl", value=False) if con_decl else True
     for m in st.session_state.get("_consent_msgs") or []:
         _aviso(m)
     hubo_fallo = bool(st.session_state.get("_consent_error"))
-    if st.button("REINTENTAR" if hubo_fallo else "ACEPTAR Y CONTINUAR", key="_consent_btn_aceptar", type="primary", use_container_width=True, disabled=not (acepta_aviso and acepta_decl)):
+    c1, c2 = st.columns([3, 1.4])
+    with c2:
+        volver = st.button("Volver", key="_consent_btn_cambiar", use_container_width=True, on_click=_volver)
+    if volver:
+        st.rerun()                                              # rerun completo: cierra el modal y deja la pantalla inicial
+    with c1:
+        pulsado = st.button("REINTENTAR" if hubo_fallo else "Aceptar y continuar", key="_consent_btn_aceptar", type="primary", use_container_width=True, disabled=not (acepta_aviso and acepta_decl))
+    if pulsado:
         st.session_state.pop("_consent_msgs", None)
         st.session_state.pop("_consent_error", None)
-        st.session_state.pop("_consent_campo_err", None)
+        _registrar_todo(datos, version_app, con_decl)
+
+
+def _limpiar_fase():
+    for k in ("_consent_paso", "_consent_error", "_consent_msgs", "_consent_campo_err", "_consent_bienvenida", "_consent_identidad"):
+        st.session_state.pop(k, None)
+
+
+def _fase_correo(datos):
+    """Ingreso: solo el correo. Si ya aceptó el aviso vigente → bienvenida; si no → pide nombre y empresa y la aceptación."""
+    _cabecera()
+    err = st.session_state.get("_consent_campo_err") or {}
+    correo = st.text_input("Correo electrónico", value=st.session_state.get("_consent_correo", ""), key="_consent_correo_in", placeholder="usuario@empresa.com")
+    if err.get("correo"):
+        _error_campo(err["correo"])
+    for m in st.session_state.get("_consent_msgs") or []:
+        _aviso(m)
+    hubo_fallo = bool(st.session_state.get("_consent_error"))
+    if st.button("Reintentar" if hubo_fallo else "Continuar", key="_consent_btn_correo", type="primary", use_container_width=True):
+        c = str(correo or "").strip().lower()
+        for k in ("_consent_msgs", "_consent_error", "_consent_campo_err"):
+            st.session_state.pop(k, None)
+        if not correo_valido(c):
+            st.session_state["_consent_campo_err"] = {"correo": "Escribe un correo electrónico válido (por ejemplo, usuario@empresa.com)."}
+            st.rerun()
+        try:
+            conocido = bienvenida(datos, c)
+        except Exception:
+            st.session_state["_consent_error"] = True
+            st.session_state["_consent_msgs"] = ["No pudimos verificar tu aceptación en este momento. Por favor inténtalo de nuevo."]
+            st.rerun()
+        st.session_state["_consent_correo"] = c
+        if conocido is not None:
+            st.session_state["_consent_paso"], st.session_state["_consent_bienvenida"] = "bienvenida", conocido
+        else:
+            st.session_state["_consent_paso"] = "datos"
+        st.rerun()
+
+
+def _fase_bienvenida(datos):
+    """Segundo ingreso: reconoce el correo, saluda con el nombre de pila y la empresa y permite entrar directo al asistente."""
+    _cabecera()
+    correo = st.session_state.get("_consent_correo", "")
+    b = st.session_state.get("_consent_bienvenida") or {}
+    nombre, empresa = html.escape(str(b.get("nombre") or "")), html.escape(str(b.get("empresa") or ""))
+    st.markdown(f'<div style="padding-bottom:8px"><div class="cs-bien"><div class="t">¡Bienvenido de nuevo{", " + nombre if nombre else ""}!</div>'
+                + (f'<div class="e">{empresa}</div>' if empresa else "")
+                + f'<div class="s">Ya aceptaste el Aviso de Privacidad vigente (versión {html.escape(datos["aviso_version"])}). Puedes ingresar directamente al asistente.</div></div></div>', unsafe_allow_html=True)
+    if st.button("Ingresar al asistente", key="_consent_btn_ingresar", type="primary", use_container_width=True):
+        _dar_acceso(datos, correo)
+    if st.button("Usar otro correo", key="_consent_btn_otro_correo", use_container_width=True):
+        _limpiar_fase()
+        st.rerun()
+
+
+def _fase_datos(datos, version_app):
+    """Primer ingreso: nombre y nombre de la empresa (las mismas validaciones de siempre) + aviso corto + «Continuar», que abre el modal de aceptación."""
+    _cabecera()
+    err = st.session_state.get("_consent_campo_err") or {}
+    st.text_input("Correo electrónico", value=st.session_state.get("_consent_correo", ""), disabled=True, key="_consent_correo_fijo")
+    nombre = st.text_input("Nombre completo", key="_consent_nombre", placeholder="Ingresa tu nombre completo")
+    if err.get("nombre"):
+        _error_campo(err["nombre"])
+    empresa = st.text_input("Nombre de la empresa", key="_consent_empresa", placeholder="Ej. Constructora ABC S.A.S.")
+    if err.get("empresa"):
+        _error_campo(err["empresa"])
+    st.markdown(f'<div style="padding-bottom:8px"><div class="cs-info">{_ESCUDO}<div><div class="a">Protección de datos personales</div>'
+                f'<div class="b">Para ingresar necesitamos tu autorización para tratar tus datos personales. Antes de aceptar podrás leer el aviso de privacidad completo.</div></div></div></div>', unsafe_allow_html=True)
+    if st.button("📄 Consultar aviso de privacidad", key="_consent_btn_aviso", use_container_width=True):
+        _dialogo_consulta(datos)
+    for m in st.session_state.get("_consent_msgs") or []:
+        _aviso(m)
+    if st.button("Continuar", key="_consent_btn_datos", type="primary", use_container_width=True):
+        for k in ("_consent_msgs", "_consent_error", "_consent_campo_err"):
+            st.session_state.pop(k, None)
         problemas = {}
         if not nombre_valido(nombre):
             problemas["nombre"] = "Escribe tu nombre completo."
@@ -312,27 +428,24 @@ def _paso_completo(datos, version_app):
         if problemas:
             st.session_state["_consent_campo_err"] = problemas
             st.rerun()
-        try:
-            if registrar(datos, str(nombre).strip(), correo, str(empresa).strip(), version_app):
-                if con_decl:                                   # la declaración marcada en el ingreso se registra para las 4 etapas (evidencia por etapa)
-                    for e in (1, 2, 3, 4):
-                        if not registrar_declaracion(datos, correo, e, version_app):
-                            raise RuntimeError("Supabase no confirmó la declaración")
-                    ok = dict(st.session_state.get("_decl_ok") or {})
-                    ok.update({e: version_declaracion() for e in (1, 2, 3, 4)})
-                    st.session_state["_decl_ok"] = ok
-                _dar_acceso(datos, correo, registrada=True)
-            raise RuntimeError("Supabase no confirmó el registro")
-        except Exception:
-            st.session_state["_consent_error"] = True
-            st.session_state["_consent_msgs"] = ["No pudimos guardar tu aceptación, por eso todavía no puedes ingresar. Verifica tu conexión e inténtalo de nuevo con el botón."]
+        st.session_state["_consent_identidad"] = {"nombre": str(nombre).strip(), "empresa": str(empresa).strip()}
+        st.session_state["_consent_chk_aviso"] = False         # el modal siempre abre con las casillas SIN marcar
+        st.session_state["_consent_chk_decl"] = False
+        _paso_completo(datos, version_app)
+    if st.button("← Cambiar correo", key="_consent_btn_otro_correo", use_container_width=True):
+        _limpiar_fase()
         st.rerun()
-    if st.button("← Cambiar correo", key="_consent_btn_cambiar"):
-        for k in ("_consent_paso", "_consent_error", "_consent_msgs"):
-            st.session_state.pop(k, None)
-        st.rerun()
-    st.caption("El acceso estará disponible después de aceptar el aviso.")
-    _pie()
+
+
+def _paso_correo(datos, version_app):
+    """Elige la fase de la pantalla de ingreso: correo → (bienvenida si ya aceptó | datos + modal si es la primera vez)."""
+    paso = st.session_state.get("_consent_paso")
+    if paso == "bienvenida":
+        _fase_bienvenida(datos)
+    elif paso == "datos":
+        _fase_datos(datos, version_app)
+    else:
+        _fase_correo(datos)
 
 
 def _pantalla_configuracion_incompleta(faltantes):
@@ -353,10 +466,7 @@ def exigir(version_app="", logo_b64=""):
         if st.session_state.pop("_consent_recien", False):
             st.toast("Tu aceptación quedó registrada. ¡Bienvenido!", icon="✅")      # confirmación, una sola vez, justo después de aceptar
         return
-    if st.session_state.get("_consent_paso") == "completo":
-        _paso_completo(datos, version_app)
-    else:
-        _paso_correo(datos)
+    _paso_correo(datos, version_app)
     st.stop()
 
 

@@ -1,0 +1,199 @@
+-- ============================================================================
+--  ACEPTACIÓN DEL AVISO DE PRIVACIDAD Y DECLARACIÓN DEL CLIENTE
+--  Asistente y Validador de Migración · SINCO A&F
+--  Se ejecuta en Supabase: SQL Editor → pegar todo → Run. Se puede volver a correr sin problema, y también
+--  sirve si ya habías ejecutado una versión anterior de este script (la migra sin borrar datos).
+--
+--  Qué crea
+--    · Tabla  aceptaciones_politicas  : la EVIDENCIA de quién aceptó el Aviso de Privacidad (quién, cuándo, la casilla,
+--      versión del aviso y versión de la aplicación). Un registro por correo + versión del aviso.
+--    · Tabla  declaraciones_cliente   : la EVIDENCIA de la declaración del cliente antes de cargar información de terceros
+--      (correo, etapa, versión del texto de la declaración, versión de la aplicación y fecha). Un registro por cada vez
+--      que se declara (una vez por etapa y sesión).
+--    · Funciones: registrar_aceptacion(), consentimiento_ya_acepto(), registrar_declaracion_cliente().
+--
+--  Seguridad
+--    · Las tablas quedan CERRADAS: la llave pública de la app NO puede leerlas, modificarlas ni borrarlas. Solo puede ejecutar
+--      las funciones. Para ver los registros, entra al panel de Supabase (Table Editor) con tu cuenta.
+--    · Los datos son personales (nombre, correo, nombre de la empresa): su tratamiento debe estar cubierto por el aviso de SINCOSOFT.
+-- ============================================================================
+
+-- ── Tabla de aceptaciones del aviso ──
+create table if not exists public.aceptaciones_politicas (
+    id             bigserial primary key,
+    creado_en      timestamptz not null default now(),
+    nombre         text        not null,
+    correo         text        not null,
+    empresa        text        not null,
+    aviso_version  text        not null,
+    acepta_aviso   boolean     not null,
+    app_version    text
+);
+
+-- Si ya existía una versión anterior: se renombran las columnas viejas y las de términos y condiciones (que ya no se usan)
+-- quedan OPCIONALES, sin borrarlas, para no perder evidencia que pudiera existir.
+do $$
+begin
+    if exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'aceptaciones_politicas' and column_name = 'politica_version') then
+        alter table public.aceptaciones_politicas rename column politica_version to aviso_version;
+    end if;
+    if exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'aceptaciones_politicas' and column_name = 'acepta_politica') then
+        alter table public.aceptaciones_politicas rename column acepta_politica to acepta_aviso;
+    end if;
+    if exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'aceptaciones_politicas' and column_name = 'terminos_version') then
+        alter table public.aceptaciones_politicas alter column terminos_version drop not null;
+    end if;
+    if exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'aceptaciones_politicas' and column_name = 'acepta_terminos') then
+        alter table public.aceptaciones_politicas alter column acepta_terminos drop not null;
+    end if;
+end $$;
+
+alter table public.aceptaciones_politicas drop constraint if exists aceptaciones_ambas;
+alter table public.aceptaciones_politicas drop constraint if exists aceptaciones_acepta;
+alter table public.aceptaciones_politicas add constraint aceptaciones_acepta check (acepta_aviso);
+
+-- Un solo registro por correo y por versión del aviso (la primera aceptación queda como evidencia).
+-- Estado de la SEGUNDA autorización (declaración del cliente) en el mismo registro de la evidencia. Quedan vacías (null) en los registros anteriores y cuando
+-- la declaración no está activada en la app. No se borra ni se cambia nada de lo que ya existe.
+alter table public.aceptaciones_politicas add column if not exists acepta_declaracion boolean;
+alter table public.aceptaciones_politicas add column if not exists declaracion_version text;
+
+drop index if exists public.aceptaciones_unica;
+create unique index if not exists aceptaciones_unica_aviso on public.aceptaciones_politicas (correo, aviso_version);
+
+alter table public.aceptaciones_politicas enable row level security;
+revoke all on table public.aceptaciones_politicas from anon, authenticated;
+revoke all on sequence public.aceptaciones_politicas_id_seq from anon, authenticated;
+
+
+-- ── Tabla de declaraciones del cliente ──
+create table if not exists public.declaraciones_cliente (
+    id             bigserial primary key,
+    creado_en      timestamptz not null default now(),
+    correo         text        not null,
+    etapa          smallint    not null check (etapa between 1 and 4),
+    texto_version  text        not null,
+    app_version    text
+);
+alter table public.declaraciones_cliente enable row level security;
+revoke all on table public.declaraciones_cliente from anon, authenticated;
+revoke all on sequence public.declaraciones_cliente_id_seq from anon, authenticated;
+
+
+-- ── Funciones (se borran las de las versiones anteriores porque cambian sus parámetros) ──
+drop function if exists public.registrar_aceptacion(text, text, text, text, text, boolean, boolean, text);
+drop function if exists public.consentimiento_ya_acepto(text, text, text);
+drop function if exists public.registrar_aceptacion(text, text, text, text, boolean, text);
+drop function if exists public.registrar_aceptacion(text, text, text, text, boolean, text, boolean, text);
+drop function if exists public.consentimiento_bienvenida(text, text);
+drop function if exists public.consentimiento_ya_acepto(text, text);
+
+create function public.registrar_aceptacion(
+    p_nombre         text,
+    p_correo         text,
+    p_empresa        text,
+    p_aviso_version  text,
+    p_acepta_aviso   boolean,
+    p_app_version    text default null,
+    p_acepta_declaracion boolean default null,
+    p_declaracion_version text default null
+) returns text
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+    v_correo  text := lower(btrim(coalesce(p_correo, '')));
+    v_nombre  text := btrim(coalesce(p_nombre, ''));
+    v_empresa text := btrim(coalesce(p_empresa, ''));
+    v_filas   integer;
+begin
+    if not coalesce(p_acepta_aviso, false) then
+        raise exception 'Se debe aceptar el aviso';
+    end if;
+    if length(v_nombre) < 3 or length(v_nombre) > 200 or length(v_empresa) < 3 or length(v_empresa) > 200
+       or v_correo !~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' or length(v_correo) > 254
+       or btrim(coalesce(p_aviso_version, '')) = '' then
+        raise exception 'Datos incompletos o inválidos';
+    end if;
+
+    insert into public.aceptaciones_politicas (nombre, correo, empresa, aviso_version, acepta_aviso, app_version, acepta_declaracion, declaracion_version)
+    values (v_nombre, v_correo, v_empresa, btrim(p_aviso_version), true, nullif(btrim(coalesce(p_app_version, '')), ''),
+            p_acepta_declaracion, case when p_acepta_declaracion then nullif(btrim(coalesce(p_declaracion_version, '')), '') end)
+    on conflict (correo, aviso_version) do nothing;
+
+    get diagnostics v_filas = row_count;
+    return case when v_filas = 1 then 'registrado' else 'ya_aceptado' end;
+end;
+$$;
+
+
+create function public.consentimiento_ya_acepto(
+    p_correo         text,
+    p_aviso_version  text
+) returns boolean
+language sql
+security definer
+stable
+set search_path = public, pg_temp
+as $$
+    select exists (
+        select 1 from public.aceptaciones_politicas
+         where correo = lower(btrim(coalesce(p_correo, '')))
+           and aviso_version = btrim(coalesce(p_aviso_version, ''))
+    );
+$$;
+
+
+-- Segundo ingreso: si el correo ya aceptó la versión vigente del aviso, devuelve SOLO el nombre de pila y la empresa (para el mensaje de bienvenida);
+-- si no, devuelve null. A propósito no devuelve el nombre completo ni el correo ni ningún otro dato.
+create function public.consentimiento_bienvenida(
+    p_correo         text,
+    p_aviso_version  text
+) returns jsonb
+language sql
+security definer
+stable
+set search_path = public, pg_temp
+as $$
+    select jsonb_build_object('nombre', split_part(btrim(nombre), ' ', 1), 'empresa', empresa)
+      from public.aceptaciones_politicas
+     where correo = lower(btrim(coalesce(p_correo, '')))
+       and aviso_version = btrim(coalesce(p_aviso_version, ''))
+     limit 1;
+$$;
+
+
+create or replace function public.registrar_declaracion_cliente(
+    p_correo         text,
+    p_etapa          integer,
+    p_texto_version  text,
+    p_app_version    text default null
+) returns text
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+    v_correo text := lower(btrim(coalesce(p_correo, '')));
+begin
+    if v_correo !~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' or length(v_correo) > 254 or coalesce(p_etapa, 0) not between 1 and 4
+       or btrim(coalesce(p_texto_version, '')) = '' then
+        raise exception 'Datos incompletos o inválidos';
+    end if;
+    insert into public.declaraciones_cliente (correo, etapa, texto_version, app_version)
+    values (v_correo, p_etapa::smallint, btrim(p_texto_version), nullif(btrim(coalesce(p_app_version, '')), ''));
+    return 'registrado';
+end;
+$$;
+
+
+-- La app (llave pública) solo puede ejecutar estas funciones.
+revoke all on function public.registrar_aceptacion(text, text, text, text, boolean, text, boolean, text) from public;
+revoke all on function public.consentimiento_bienvenida(text, text) from public;
+revoke all on function public.consentimiento_ya_acepto(text, text) from public;
+revoke all on function public.registrar_declaracion_cliente(text, integer, text, text) from public;
+grant execute on function public.registrar_aceptacion(text, text, text, text, boolean, text, boolean, text) to anon, authenticated;
+grant execute on function public.consentimiento_bienvenida(text, text) to anon, authenticated;
+grant execute on function public.consentimiento_ya_acepto(text, text) to anon, authenticated;
+grant execute on function public.registrar_declaracion_cliente(text, integer, text, text) to anon, authenticated;
