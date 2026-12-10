@@ -220,19 +220,23 @@ _CSS = """<style>
 [data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"], [data-testid="stSidebarNav"], [data-testid="stAppSkeleton"] { display: none !important; }
 .stApp { background: #F1F4F9 !important; }
 [data-testid="stMain"] { display: flex !important; flex-direction: column !important; justify-content: center !important; }
-[data-testid="stMainBlockContainer"] { max-width: 540px !important; width: 100% !important; margin: 0 auto !important; padding: 26px 30px 24px !important;
+[data-testid="stMainBlockContainer"] { max-width: 880px !important; width: 100% !important; margin: 0 auto !important; padding: 40px 56px 36px !important;
     background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 18px; box-shadow: 0 10px 34px rgba(27, 58, 107, .13); }
-[data-testid="stMainBlockContainer"] [data-testid="stVerticalBlock"] { gap: .55rem !important; }
-.cs-cab { background: #2A426E; color: #fff; border-radius: 14px; padding: 16px 14px 14px; text-align: center; margin-bottom: 6px; }
+[data-testid="stMainBlockContainer"] [data-testid="stVerticalBlock"] { gap: .8rem !important; }
+.cs-cab { background: #2A426E; color: #fff; border-radius: 14px; padding: 34px 20px 30px; text-align: center; margin-bottom: 12px; }
 .cs-cab .t1 { font-size: 1.3rem; font-weight: 800; letter-spacing: .2px; }
-.cs-cab .t2 { font-size: .98rem; font-weight: 700; margin-top: 2px; }
-.cs-cab .t3 { font-size: .8rem; font-weight: 500; margin-top: 2px; opacity: .9; }
-.cs-logo { height: 38px; margin-bottom: 6px; }
+.cs-cab .t2 { font-size: 1.7rem; font-weight: 700; margin-top: 2px; }
+.cs-cab .t3 { font-size: 1.15rem; font-weight: 500; margin-top: 2px; opacity: .9; }
+.cs-logo { height: 76px; margin-bottom: 14px; }
 .cs-lec-cab { display: flex; justify-content: space-between; align-items: center; background: #2A426E; border-radius: 12px; padding: 10px 14px; margin-bottom: 8px; }
 .cs-lec-cab .l img { height: 30px; display: block; }
 .cs-lec-cab .l, .cs-lec-cab .l b { color: #fff; }
 .cs-lec-cab .s { color: #DCE6F5; font-size: .72rem; margin-top: 2px; }
 .cs-lec-cab .pp { background: #DBEAFE; color: #1D4ED8; border-radius: 999px; font-size: .72rem; font-weight: 700; padding: 3px 10px; white-space: nowrap; }
+[data-testid="stDialog"] [data-testid="stExpander"] { border: 2px solid #1D5FB8 !important; background: #EAF2FD !important; border-radius: 12px !important; box-shadow: 0 2px 8px rgba(29,95,184,.18); }
+[data-testid="stDialog"] [data-testid="stExpander"] summary { padding: 14px 16px !important; }
+[data-testid="stDialog"] [data-testid="stExpander"] summary p, [data-testid="stDialog"] [data-testid="stExpander"] summary span { color: #1D5FB8 !important; font-weight: 800 !important; font-size: 1.05rem !important; }
+[data-testid="stDialog"] [data-testid="stExpander"] summary:hover { background: #DCEAFB !important; }
 .cs-lec-tit { font-size: 1.1rem; font-weight: 700; color: #0F172A; margin: 6px 0 2px; }
 .cs-lec-sub { font-size: .68rem; color: #64748B; text-transform: uppercase; margin-bottom: 8px; }
 .cs-info2 { background: #F1F1F2; border-radius: 10px; padding: 12px 14px; margin-bottom: 8px; }
@@ -266,9 +270,11 @@ _CSS = """<style>
 .cs-bien .e { font-size: .95rem; font-weight: 600; color: #334155; margin-top: 2px; }
 .cs-bien .s { font-size: .8rem; color: #475569; margin-top: 6px; }
 .cs-nota { font-size: .78rem; color: #64748B; margin: 2px 0 14px; padding-bottom: 12px; border-bottom: 1px solid #E2E8F0; }
-.cs-sec { font-size: 1rem; font-weight: 700; color: #1B3A6B; margin: 6px 0 2px; }
+.cs-sec { font-size: 1.35rem; font-weight: 700; color: #1B3A6B; margin: 6px 0 2px; }
 .cs-correo { font-size: .85rem; color: #334155; margin-bottom: 4px; }
-[data-testid="stMainBlockContainer"] label p, [data-testid="stDialog"] label p { font-size: .88rem !important; }
+[data-testid="stMainBlockContainer"] label p, [data-testid="stDialog"] label p { font-size: 1rem !important; }
+[data-testid="stMainBlockContainer"] input { font-size: 1rem !important; min-height: 54px !important; }
+[data-testid="stMainBlockContainer"] .stButton button { min-height: 54px !important; font-size: 1.1rem !important; }
 [data-testid="stMainBlockContainer"] button[kind="primary"], [data-testid="stDialog"] button[kind="primary"] { background: #1B3A6B !important; border-color: #1B3A6B !important; color: #fff !important; font-weight: 700 !important; border-radius: 10px !important; }
 [data-testid="stMainBlockContainer"] button[kind="primary"]:hover:not(:disabled), [data-testid="stDialog"] button[kind="primary"]:hover:not(:disabled) { background: #14305C !important; }
 [data-testid="stMainBlockContainer"] button[kind="primary"]:disabled, [data-testid="stDialog"] button[kind="primary"]:disabled { background: #CBD5E1 !important; border-color: #CBD5E1 !important; color: #64748B !important; }
@@ -284,7 +290,7 @@ _LOGO = {"b64": ""}          # logo de SINCO que la app le pasa a exigir(); sin 
 
 def _cabecera():
     logo = (f'<img class="cs-logo" src="data:image/png;base64,{_LOGO["b64"]}" alt="SINCO ERP">' if _LOGO["b64"] else "")
-    st.markdown(_CSS + '<div class="cs-cab">' + logo + '<div class="t1">SINCO A&amp;F</div><div class="t2">Bienvenido a nuestra plataforma</div><div class="t3">Asistente y Validador de Migración</div></div>', unsafe_allow_html=True)
+    st.markdown(_CSS + '<div class="cs-cab">' + logo + '<div class="t2">Bienvenido a nuestra plataforma</div><div class="t3">Asistente y Validador de Migración</div></div>', unsafe_allow_html=True)
 
 
 def _documentos(datos, con_texto=True):
@@ -367,7 +373,7 @@ def _info_lectura(datos):
                 f'<div class="o">Versión {html.escape(datos["aviso_version"])}' + (f' · {html.escape(datos["aviso_fecha"])}' if datos["aviso_fecha"] else "") +
                 f' · Consulta también la <a href="{POLITICA_URL}" target="_blank" rel="noopener noreferrer">{html.escape(POLITICA_NOMBRE)} ↗</a> (versión vigente {html.escape(POLITICA_VERSION_INFORMATIVA)}).</div></div>', unsafe_allow_html=True)
     if datos["aviso_texto"]:
-        with st.expander("Consultar documento completo ↗"):
+        with st.expander("📄 Consultar documento completo ↗"):
             with st.container(height=210, border=False):
                 st.markdown(datos["aviso_texto"])
     elif datos["aviso_url"]:
@@ -422,7 +428,6 @@ def _fase_correo(datos, version_app):
     correo = st.text_input("Correo electrónico", value=st.session_state.get("_consent_correo", ""), key="_consent_correo_in", placeholder="usuario@empresa.com")
     if err.get("correo") and not correo_valido(correo):          # el error se quita en cuanto el campo deja de estar mal (no queda un aviso viejo junto a un dato ya correcto)
         _error_campo(err["correo"])
-    st.markdown('<div class="cs-nota">Nombre y empresa se piden solo en el primer ingreso.</div>', unsafe_allow_html=True)
     nombre = st.text_input("Nombre completo", key="_consent_nombre", placeholder="Ingresa tu nombre completo")
     if err.get("nombre") and not nombre_valido(nombre):          # el error se quita en cuanto el campo deja de estar mal (no queda un aviso viejo junto a un dato ya correcto)
         _error_campo(err["nombre"])
@@ -431,8 +436,6 @@ def _fase_correo(datos, version_app):
         _error_campo(err["empresa"])
     st.markdown(f'<div style="padding-bottom:8px"><div class="cs-info">{_ESCUDO}<div><div class="a">Protección de datos personales</div>'
                 f'<div class="b">Para ingresar necesitamos tu autorización para tratar tus datos personales. Antes de aceptar podrás leer el aviso de privacidad completo.</div></div></div></div>', unsafe_allow_html=True)
-    if st.button("📄 Consultar aviso de privacidad", key="_consent_btn_aviso", use_container_width=True):
-        _dialogo_consulta(datos)
     for m in st.session_state.get("_consent_msgs") or []:
         _aviso(m)
     hubo_fallo = bool(st.session_state.get("_consent_error"))
