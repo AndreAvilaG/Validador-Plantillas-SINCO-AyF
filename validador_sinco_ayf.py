@@ -211,6 +211,9 @@ div.st-key-nueva_consulta_sb button p{{color:white!important;}}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"] span{{
     color:{C_DARK}!important;font-size:13px!important;font-weight:700!important;}}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"] small{{display:none!important;}}
+[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"] span{{font-size:0!important;}}
+[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"] span::before{{content:"";display:inline-block;width:20px;height:20px;margin-right:8px;vertical-align:middle;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%231B3A6B' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 16V4'/%3E%3Cpath d='m7 9 5-5 5 5'/%3E%3Cpath d='M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3'/%3E%3C/svg%3E") center/contain no-repeat;}}
+[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"] span::after{{content:"Subir archivo";font-size:14px;font-weight:700;color:{C_DARK};vertical-align:middle;}}
 [data-testid="stSidebar"] .stFileUploader svg{{fill:{C_MID}!important;color:{C_MID}!important;width:18px!important;height:18px!important;}}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzone"] button{{display:none!important;}}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderFileData"]{{
@@ -7988,13 +7991,13 @@ with st.sidebar:
         _declaracion_cliente(2)
         st.markdown('<div style="font-size:13px;color:white;font-weight:600;margin-bottom:4px">1️⃣ Saldos CxC</div>', unsafe_allow_html=True)
         st.markdown('<div style="font-size:11px;color:#93C5FD;margin-bottom:4px">Saldos de cuentas por cobrar pendientes de recaudo.</div>', unsafe_allow_html=True)
-        _boton_video_lateral('saldos_cxc', 'side_video_saldos_cxc', etapa=2)
+        _boton_video_lateral('saldos_cxc', 'side_video_saldos_cxc', '📘 Ver plantilla y ejemplo', etapa=2)
         archivo_cxc = st.file_uploader("Saldos CxC", type=['xlsx'], key=_kup('saldos_cxc'), disabled=_carga_bloqueada(2), label_visibility="collapsed")
         _validar_archivo_correcto(archivo_cxc, 'plantilla_cxc', 'una plantilla de Saldos CxC')
 
         st.markdown('<div style="font-size:12px;color:white;font-weight:600;margin:10px 0 4px 0">2️⃣ Saldos CxP</div>', unsafe_allow_html=True)
         st.markdown('<div style="font-size:11px;color:#93C5FD;margin-bottom:4px">Saldos de cuentas por pagar a proveedores.</div>', unsafe_allow_html=True)
-        _boton_video_lateral('saldos_cxp', 'side_video_saldos_cxp', etapa=2)
+        _boton_video_lateral('saldos_cxp', 'side_video_saldos_cxp', '📘 Ver plantilla y ejemplo', etapa=2)
         archivo_cxp = st.file_uploader("Saldos CxP", type=['xlsx'], key=_kup('saldos_cxp'), disabled=_carga_bloqueada(2), label_visibility="collapsed")
         _validar_archivo_correcto(archivo_cxp, 'plantilla_cxp', 'una plantilla de Saldos CxP')
 
@@ -8096,7 +8099,7 @@ with st.sidebar:
         archivos_si_me, archivos_mov_me = {}, {}
         with st.expander(f"Tus plantillas  ({_n_plant}/{_n_plant_total})", expanded=True):
             st.markdown('<div style="font-size:14px;color:white;font-weight:700;margin-bottom:4px">📂 Saldos Iniciales</div>', unsafe_allow_html=True)
-            _boton_video_lateral('saldos_iniciales', 'side_video_saldos_iniciales', etapa=3)
+            _boton_video_lateral('saldos_iniciales', 'side_video_saldos_iniciales', '📘 Ver plantilla y ejemplo', etapa=3)
             if tiene_principal:
                 archivos_si['Principal'] = st.file_uploader("Saldos Iniciales — Principal", type=['xlsx'], key=_kup('e3_si_principal'), disabled=_carga_bloqueada(3))
                 _validar_archivo_correcto(archivos_si['Principal'], 'plantilla_saldos_iniciales', 'una plantilla de Saldos Iniciales')
@@ -8107,7 +8110,7 @@ with st.sidebar:
                 archivos_si['NIF'] = st.file_uploader("Saldos Iniciales — NIF", type=['xlsx'], key=_kup('e3_si_nif'), disabled=_carga_bloqueada(3))
                 _validar_archivo_correcto(archivos_si['NIF'], 'plantilla_saldos_iniciales', 'una plantilla de Saldos Iniciales')
             st.markdown('<div style="font-size:14px;color:white;font-weight:700;margin:10px 0 4px">📂 Movimientos</div>', unsafe_allow_html=True)
-            _boton_video_lateral('movimientos', 'side_video_movimientos', etapa=3)
+            _boton_video_lateral('movimientos', 'side_video_movimientos', '📘 Ver plantilla y ejemplo', etapa=3)
             if tiene_principal:
                 archivos_mov['Principal'] = st.file_uploader("Movimientos — Principal", type=['xlsx'], key=_kup('e3_mov_principal'), disabled=_carga_bloqueada(3))
                 _validar_archivo_correcto(archivos_mov['Principal'], 'plantilla_movimientos', 'una plantilla de Movimientos')
