@@ -1285,9 +1285,10 @@ def solo_hoja_migracion(contenido):
 
 
 def quitar_marcas_de_revision(contenido):
-    """(bytes, comentarios quitados, celdas a las que se les quitó el color). Deja la hoja MIGRACION SIN comentarios ni colores en las filas de datos: la plantilla marcada que el cliente corrigió
-    puede traer celdas rojas o amarillas y comentarios, y la plantilla «lista para migrar» no debe llevarlos (pedido de Andrea, 12-nov-2026). La fila de ENCABEZADOS (fila 1) no se toca: conserva
-    sus colores y sus comentarios. Se quita el relleno de cualquier celda de datos y el rojo con el que la app marca los errores; el resto del formato (negrita, formato número…) se conserva.
+    """(bytes, comentarios quitados, celdas a las que se les quitó el color). Deja la hoja MIGRACION SIN comentarios y sin colores en las filas de datos: la plantilla marcada que el cliente corrigió
+    puede traer celdas rojas o amarillas y comentarios, y la plantilla «lista para migrar» no debe llevarlos (pedido de Andrea, 12-nov-2026). Desde el 12-dic-2026 también se quitan los comentarios de
+    los ENCABEZADOS (fila 1), porque SINCO no recibe plantillas con comentarios; la fila de encabezados conserva sus colores. Se quita el relleno de cualquier celda de datos y el rojo con el que la app
+    marca los errores; el resto del formato (negrita, formato número…) se conserva.
     Si no hay nada que quitar, no hay hoja MIGRACION, el libro tiene hojas gigantes o no se puede leer, devuelve los MISMOS bytes."""
     try:
         if _aligerar_libro(contenido)[1]:
@@ -1299,11 +1300,13 @@ def quitar_marcas_de_revision(contenido):
             return contenido, 0, 0
         ws = wb['MIGRACION']
         n_comentarios = n_colores = 0
-        celdas = [c for c in ws._cells.values() if c.row >= 2]                  # solo las celdas que existen (no se crea todo el rectángulo de la hoja)
+        celdas = list(ws._cells.values())                                       # solo las celdas que existen (no se crea todo el rectángulo de la hoja)
         for c in celdas:
-            if c.comment is not None:
+            if c.comment is not None:                                           # SINCO no recibe plantillas con comentarios (ni en los encabezados): se quitan todos (12-dic-2026)
                 c.comment = None
                 n_comentarios += 1
+            if c.row < 2:                                                       # la fila de encabezados conserva sus colores
+                continue
             con_color = c.fill is not None and c.fill.fill_type not in (None, 'none')
             rojo_de_error = c.font is not None and c.font.color is not None and str(getattr(c.font.color, 'rgb', '') or '').upper().endswith('CC0000')
             if con_color:
@@ -1335,7 +1338,7 @@ def _aviso_marcas_quitadas(quitadas):
         return ''
     miles = lambda n: f'{n:,}'.replace(',', '.')
     detalle = '; '.join(f'<b>{p}</b>: {miles(c)} comentarios y {miles(k)} celdas con color' for p, c, k in filas)
-    return f'<br>🧹 Quitamos los comentarios y colores de las filas de datos ({detalle}). Los encabezados se conservan.'
+    return f'<br>🧹 Quitamos los comentarios y colores de las filas de datos ({detalle}).'
 
 
 def _preparar_lista_para_migrar(datos, tipo=None):
@@ -4703,8 +4706,7 @@ def _bloque_listas_para_migrar(listas, etapa):
         _datos, _n_com, _n_col = _sin_marcas_cacheado(_datos)           # la plantilla lista para migrar va sin comentarios ni colores (menos los encabezados)
         preparadas.append((_etq, _nombre, _datos, _conteo, _hojas))
         quitadas_marcas.append((_etq, _n_com, _n_col))
-    aviso_formato = (_aviso_formato_numero([(_e, _c) for _e, _n, _d, _c, _h in preparadas]) + _aviso_hojas_migracion([(_e, _h) for _e, _n, _d, _c, _h in preparadas])
-                     + _aviso_marcas_quitadas(quitadas_marcas))
+    aviso_formato = (_aviso_formato_numero([(_e, _c) for _e, _n, _d, _c, _h in preparadas]) + _aviso_hojas_migracion([(_e, _h) for _e, _n, _d, _c, _h in preparadas]))   # sin aviso de comentarios/colores quitados (pedido de Andrea, 10-dic-2026)
     plural = len(preparadas) > 1
     st.markdown(
         '<div style="background:linear-gradient(135deg,#F0FDF4,#DCFCE7);border:1px solid #BBF7D0;'
@@ -7835,16 +7837,18 @@ def _modal_recursos(etapa=1, clave_inicial=None):
         n = etiquetas.index(elegido)
         clave, info = opciones[n]
         descripcion = f' <span class="v1-sub">— {_html.escape(info["descripcion"])}</span>' if info.get('descripcion') else ''
-        st.markdown(f'<div class="v1-sec"><span class="v1-n">1</span><span><b>Video explicativo</b>{descripcion}</span></div>', unsafe_allow_html=True)
-        if info.get('url'):
-            with st.container(key="videos_e1_player"):
-                _renderizar_video_ayuda(info['url'])
-        else:
-            st.markdown('<div class="rec-sinvideo">Aún no hay video para esta plantilla. Mientras tanto, descarga la plantilla y revisa el ejemplo.</div>', unsafe_allow_html=True)
+        sin_seccion_video = etapa in (2, 3) and not info.get('url')          # Etapas 2 y 3 no tienen videos: solo plantilla y ejemplo (numerados 1 y 2)
+        if not sin_seccion_video:
+            st.markdown(f'<div class="v1-sec"><span class="v1-n">1</span><span><b>Video explicativo</b>{descripcion}</span></div>', unsafe_allow_html=True)
+            if info.get('url'):
+                with st.container(key="videos_e1_player"):
+                    _renderizar_video_ayuda(info['url'])
+            else:
+                st.markdown('<div class="rec-sinvideo">Aún no hay video para esta plantilla. Mientras tanto, descarga la plantilla y revisa el ejemplo.</div>', unsafe_allow_html=True)
         if clave in _RECURSOS:
             col_blanco, col_ejemplo = st.columns(2)
-            for col, indice, paso, titulo, sub, llave, etiqueta in ((col_blanco, 0, '2', 'Plantilla en blanco', 'Archivo oficial para diligenciar', 'blanco', '⬇ Descargar plantilla'),
-                                                                     (col_ejemplo, 1, '3', 'Ejemplo', 'Referencia para aprender', 'ejemplo', '⬇ Descargar ejemplo')):
+            for col, indice, paso, titulo, sub, llave, etiqueta in ((col_blanco, 0, '1' if sin_seccion_video else '2', 'Plantilla en blanco', 'Archivo oficial para diligenciar', 'blanco', '⬇ Descargar plantilla'),
+                                                                     (col_ejemplo, 1, '2' if sin_seccion_video else '3', 'Ejemplo', 'Referencia para aprender', 'ejemplo', '⬇ Descargar ejemplo')):
                 with col:
                     with st.container(key="rec_" + llave):
                         st.markdown(f'<div class="v1-sec"><span class="v1-n">{paso}</span><span><b>{titulo}</b><br><span class="v1-sub">{sub}</span></span></div>', unsafe_allow_html=True)
