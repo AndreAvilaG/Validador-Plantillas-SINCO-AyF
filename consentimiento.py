@@ -157,13 +157,11 @@ def registrar(datos, nombre, correo, empresa, version_app="", declaracion_versio
     return r in ("registrado", "ya_aceptado")
 
 
-def bienvenida(datos, correo):
-    """Segundo ingreso: None si ese correo NO ha aceptado el aviso vigente; si ya aceptó, {'nombre': nombre de pila, 'empresa': empresa} para el mensaje de bienvenida.
-    Si la función nueva todavía no existe en Supabase usa la anterior (solo sí/no) y la bienvenida sale sin datos. Lanza excepción si no se puede consultar."""
-    try:
-        r = _llamar_rpc(datos["url"], datos["clave"], "consentimiento_bienvenida", {"p_correo": correo, "p_aviso_version": datos["aviso_version"]})
-    except Exception:
-        return {"nombre": "", "empresa": ""} if ya_acepto(datos, correo) else None
+def bienvenida(datos, correo, nombre):
+    """Segundo ingreso: None si ESA PERSONA (correo + nombre) NO ha aceptado el aviso vigente; si ya aceptó, {'nombre': nombre de pila, 'empresa': empresa} para el mensaje de bienvenida.
+    Otra persona con el mismo correo pero con otro nombre devuelve None (debe aceptar el aviso y queda registrada aparte). Lanza excepción si no se puede consultar
+    (también si la función nueva todavía no existe en Supabase: no se reconoce a nadie solo por el correo)."""
+    r = _llamar_rpc(datos["url"], datos["clave"], "consentimiento_bienvenida", {"p_correo": correo, "p_aviso_version": datos["aviso_version"], "p_nombre": str(nombre or "").strip()})
     if isinstance(r, dict):
         return {"nombre": str(r.get("nombre") or "").strip(), "empresa": str(r.get("empresa") or "").strip()}
     return None
@@ -266,6 +264,13 @@ _CSS = """<style>
 [data-testid="stMainBlockContainer"] [data-testid="stCheckbox"] label[data-selected="true"] > div:nth-of-type(1), [data-testid="stDialog"] [data-testid="stCheckbox"] label[data-selected="true"] > div:nth-of-type(1) { background-color: #1B3A6B !important; border-color: #1B3A6B !important; }
 .cs-bien { background: #F0F7F1; border: 1px solid #BFE0C6; border-radius: 12px; padding: 14px 16px; text-align: center; margin: 4px 0 6px; }
 .cs-bien .t { font-size: 1.15rem; font-weight: 800; color: #14532D; margin-top: 4px; }
+.st-key-cs_aviso_ok { background: #F0F7F1; border: 1px solid #BFE0C6; border-radius: 12px; padding: 14px 16px 6px; margin: 0 0 10px; }
+.cs-ok-t { display: flex; align-items: center; gap: 8px; }
+.cs-ok-t .n { font-weight: 700; color: #0F172A; font-size: 1rem; flex: 1; }
+.cs-ok-t .ins { background: #DCFCE7; color: #15803D; font-size: .75rem; font-weight: 700; border-radius: 999px; padding: 2px 10px; }
+.cs-ok-p { color: #334155; font-size: .9rem; margin: 8px 0 2px; }
+.st-key-cs_aviso_ok button { padding: 0 !important; min-height: 0 !important; }
+.st-key-cs_aviso_ok button, .st-key-cs_aviso_ok button * { color: #1D5FB8 !important; font-weight: 700 !important; font-size: .85rem !important; }
 .cs-reg { display: flex; align-items: center; gap: 8px; color: #15803D; font-size: .9rem; font-weight: 600; padding: 8px 2px 0; }
 .cs-bien .e { font-size: .95rem; font-weight: 600; color: #334155; margin-top: 2px; }
 .cs-bien .s { font-size: .8rem; color: #475569; margin-top: 6px; }
@@ -364,6 +369,87 @@ def _cabecera_lectura():
                 f'<div class="cs-lec-tit">Aviso de privacidad y tratamiento de datos personales</div><div class="cs-lec-sub">{html.escape(AVISO_PLATAFORMA)}</div>', unsafe_allow_html=True)
 
 
+def _md_inline(t):
+    """Texto de una línea del aviso (markdown) → marcado de ReportLab: **negrita**, <enlace> y caracteres especiales."""
+    t = re.sub(r"<(https?://[^>\s]+|[^@<>\s]+@[^@<>\s]+)>", r"\1", t)
+    t = html.escape(t, quote=False)
+    return re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", t)
+
+
+@st.cache_data(show_spinner=False)
+def aviso_a_pdf(texto, version="", fecha=""):
+    """El texto del aviso (markdown) convertido a un PDF listo para descargar. Devuelve los bytes, o b'' si no se pudo armar."""
+    try:
+        import io
+        from reportlab.lib import colors
+        from reportlab.lib.enums import TA_JUSTIFY
+        from reportlab.lib.pagesizes import letter
+        from reportlab.lib.styles import ParagraphStyle
+        from reportlab.lib.units import inch
+        from reportlab.platypus import ListFlowable, ListItem, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+        base = ParagraphStyle("b", fontName="Helvetica", fontSize=9.5, leading=13, alignment=TA_JUSTIFY, spaceAfter=6)
+        h1 = ParagraphStyle("h1", parent=base, fontName="Helvetica-Bold", fontSize=14, leading=18, alignment=0, textColor=colors.HexColor("#1E3A5F"), spaceAfter=8)
+        h2 = ParagraphStyle("h2", parent=base, fontName="Helvetica-Bold", fontSize=11, leading=14, alignment=0, textColor=colors.HexColor("#1E3A5F"), spaceBefore=8, spaceAfter=4)
+        celda = ParagraphStyle("c", parent=base, fontSize=8, leading=10, alignment=0, spaceAfter=0)
+        celda_h = ParagraphStyle("ch", parent=celda, fontName="Helvetica-Bold", textColor=colors.white)
+        piezas, vinetas, tabla = [], [], []
+
+        def cerrar_vinetas():
+            if vinetas:
+                piezas.append(ListFlowable([ListItem(Paragraph(_md_inline(v), base)) for v in vinetas], bulletType="bullet", start="•", leftIndent=14))
+                vinetas.clear()
+
+        def cerrar_tabla():
+            if tabla:
+                filas = [[Paragraph(_md_inline(c), celda_h if i == 0 else celda) for c in f] for i, f in enumerate(tabla)]
+                ancho = 7.0 * inch
+                t = Table(filas, colWidths=[ancho * 0.2, ancho * 0.45, ancho * 0.35], repeatRows=1)
+                t.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1E3A5F")), ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#94A3B8")),
+                                       ("VALIGN", (0, 0), (-1, -1), "TOP")]))
+                piezas.extend([t, Spacer(1, 6)])
+                tabla.clear()
+
+        for linea in str(texto).splitlines():
+            ln = linea.strip()
+            if ln.startswith("|"):
+                cerrar_vinetas()
+                celdas = [c.strip() for c in ln.strip("|").split("|")]
+                if not all(re.fullmatch(r":?-{2,}:?", c) for c in celdas):
+                    tabla.append(celdas)
+                continue
+            cerrar_tabla()
+            if ln.startswith("- "):
+                vinetas.append(ln[2:].strip())
+                continue
+            cerrar_vinetas()
+            if not ln:
+                continue
+            if ln.startswith("## "):
+                piezas.append(Paragraph(_md_inline(ln[3:]), h2))
+            elif ln.startswith("# "):
+                piezas.append(Paragraph(_md_inline(ln[2:]), h1))
+            else:
+                piezas.append(Paragraph(_md_inline(ln), base))
+        cerrar_vinetas()
+        cerrar_tabla()
+        pie = "Aviso de privacidad y tratamiento de datos personales" + (f" · Versión {version}" if version else "") + (f" · {fecha}" if fecha else "")
+
+        def _pie(c, d):
+            c.saveState()
+            c.setFont("Helvetica", 8)
+            c.setFillColor(colors.HexColor("#64748B"))
+            c.drawString(0.75 * inch, 0.5 * inch, pie)
+            c.drawRightString(letter[0] - 0.75 * inch, 0.5 * inch, f"Página {d.page}")
+            c.restoreState()
+
+        buf = io.BytesIO()
+        SimpleDocTemplate(buf, pagesize=letter, leftMargin=0.75 * inch, rightMargin=0.75 * inch, topMargin=0.75 * inch, bottomMargin=0.8 * inch,
+                          title="Aviso de privacidad - SINCO A&F", author="SINCOSOFT S.A.S.").build(piezas, onFirstPage=_pie, onLaterPages=_pie)
+        return buf.getvalue()
+    except Exception:
+        return b""
+
+
 def _info_lectura(datos):
     """Cuadro gris con el resumen del aviso y acceso al documento completo (se despliega aquí mismo, antes de aceptar)."""
     st.markdown('<div class="cs-info2"><div class="a">Información sobre el tratamiento de tus datos</div>'
@@ -376,6 +462,11 @@ def _info_lectura(datos):
         with st.expander("📄 Consultar documento completo ↗"):
             with st.container(height=210, border=False):
                 st.markdown(datos["aviso_texto"])
+        _pdf = aviso_a_pdf(datos["aviso_texto"], datos["aviso_version"], datos["aviso_fecha"])
+        if _pdf:                                                       # botón debajo de «Consultar documento completo»; on_click="ignore" para que la ventana no se cierre al descargar
+            st.markdown('<style>.st-key-_consent_btn_pdf button{color:#1D4ED8!important;}.st-key-_consent_btn_pdf button *{color:#1D4ED8!important;}</style>', unsafe_allow_html=True)
+            st.download_button("Descargar documento PDF", data=_pdf, file_name="Aviso_de_privacidad_SINCO_AyF.pdf", mime="application/pdf",
+                               key="_consent_btn_pdf", type="tertiary", icon=":material/download:", on_click="ignore")
     elif datos["aviso_url"]:
         st.markdown(f'<a href="{html.escape(datos["aviso_url"])}" target="_blank" rel="noopener noreferrer">Consultar documento completo ↗</a>', unsafe_allow_html=True)
 
@@ -420,8 +511,8 @@ def _limpiar_fase():
 
 
 def _fase_correo(datos, version_app):
-    """Ingreso: correo, nombre y nombre de la empresa en la misma ventana. Quien ya aceptó el aviso vigente escribe solo el correo y pasa a la bienvenida;
-    quien es nuevo debe completar nombre y empresa (mismas validaciones de siempre) y «Continuar» abre el modal de aceptación."""
+    """Ingreso: correo, nombre y nombre de la empresa en la misma ventana. El nombre se pide siempre: si esa persona (correo + nombre) ya aceptó el aviso vigente pasa a la bienvenida;
+    si es nueva (también si el correo ya existe con otro nombre) debe completar la empresa y «Continuar» abre el modal de aceptación."""
     _cabecera()
     err = st.session_state.get("_consent_campo_err") or {}
     st.markdown('<div class="cs-sec">Datos de acceso</div>', unsafe_allow_html=True)
@@ -446,19 +537,20 @@ def _fase_correo(datos, version_app):
         if not correo_valido(c):
             st.session_state["_consent_campo_err"] = {"correo": "Escribe un correo electrónico válido (por ejemplo, usuario@empresa.com)."}
             st.rerun()
+        if not nombre_valido(nombre):                           # el nombre se pide siempre: con él se sabe si es la misma persona de un correo ya registrado o una persona nueva
+            st.session_state["_consent_campo_err"] = {"nombre": "Escribe tu nombre completo."}
+            st.rerun()
         try:
-            conocido = bienvenida(datos, c)
+            conocido = bienvenida(datos, c, nombre)
         except Exception:
             st.session_state["_consent_error"] = True
             st.session_state["_consent_msgs"] = ["No pudimos verificar tu aceptación en este momento. Por favor inténtalo de nuevo."]
             st.rerun()
         st.session_state["_consent_correo"] = c
-        if conocido is not None:                               # ya aceptó el aviso vigente: bienvenida (no se exigen nombre ni empresa)
+        if conocido is not None:                               # esta persona ya aceptó el aviso vigente: bienvenida (no se exige la empresa)
             st.session_state["_consent_paso"], st.session_state["_consent_bienvenida"] = "bienvenida", conocido
             st.rerun()
-        problemas = {}                                          # primer ingreso: nombre y empresa son obligatorios
-        if not nombre_valido(nombre):
-            problemas["nombre"] = "Escribe tu nombre completo."
+        problemas = {}                                          # persona nueva (aunque el correo ya exista con otro nombre): la empresa es obligatoria
         if not empresa_valida(empresa):
             problemas["empresa"] = "Escribe el nombre de tu empresa."
         if problemas:
@@ -484,8 +576,12 @@ def _fase_bienvenida(datos):
     nombre, empresa = html.escape(str(b.get("nombre") or "")), html.escape(str(b.get("empresa") or ""))      # solo nombre de pila (lo entrega Supabase); se escapa el HTML
     st.markdown(f'<div style="padding-bottom:6px"><div class="cs-bien">{_ICONO_USUARIO_OK}<div class="t">¡Bienvenido nuevamente{", " + nombre if nombre else ""}!</div>'
                 + (f'<div class="e">{empresa}</div>' if empresa else "")
-                + '<div class="s">Hemos reconocido tu registro.</div></div>'
-                f'<div class="cs-reg">{_ICONO_ESCUDO_OK}<span>Autorizaciones registradas</span></div></div>', unsafe_allow_html=True)
+                + '<div class="s">Hemos reconocido tu registro.</div></div></div>', unsafe_allow_html=True)
+    with st.container(key="cs_aviso_ok"):                                   # tarjeta «Aviso de privacidad aceptado» (14-dic-2026)
+        st.markdown(f'<div class="cs-ok-t">{_ICONO_ESCUDO_OK}<span class="n">Aviso de privacidad aceptado</span><span class="ins">Registrado</span></div>'
+                    '<div class="cs-ok-p">Has aceptado previamente el Aviso de Privacidad y Tratamiento de Datos Personales de SINCO A&amp;F.</div>', unsafe_allow_html=True)
+        if st.button("Consultar aviso de privacidad →", key="_consent_btn_consultar_aviso", type="tertiary"):
+            _dialogo_consulta(datos)
     if st.button("Ingresar a la plataforma →", key="_consent_btn_ingresar", type="primary", use_container_width=True):
         _dar_acceso(datos, correo)
     if st.button("Usar otro correo", key="_consent_btn_otro_correo", use_container_width=True):
