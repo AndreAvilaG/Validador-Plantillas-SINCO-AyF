@@ -269,8 +269,11 @@ _CSS = """<style>
 .cs-ok-t .n { font-weight: 700; color: #0F172A; font-size: 1rem; flex: 1; }
 .cs-ok-t .ins { background: #DCFCE7; color: #15803D; font-size: .75rem; font-weight: 700; border-radius: 999px; padding: 2px 10px; }
 .cs-ok-p { color: #334155; font-size: .9rem; margin: 8px 0 2px; }
-.st-key-cs_aviso_ok button { padding: 0 !important; min-height: 0 !important; }
-.st-key-cs_aviso_ok button, .st-key-cs_aviso_ok button * { color: #1D5FB8 !important; font-weight: 700 !important; font-size: .85rem !important; }
+.st-key-_consent_btn_consultar_aviso button { padding: 0 !important; min-height: 0 !important; }
+.st-key-_consent_btn_consultar_aviso button, .st-key-_consent_btn_consultar_aviso button * { color: #1D5FB8 !important; font-weight: 700 !important; font-size: .85rem !important; }
+.st-key-_consent_btn_pdf button, .st-key-_consent_btn_pdf_bienvenida button { background: #FFFFFF !important; border: 1px solid #1D5FB8 !important; border-radius: 10px !important; min-height: 44px !important; }
+.st-key-_consent_btn_pdf button, .st-key-_consent_btn_pdf button *, .st-key-_consent_btn_pdf_bienvenida button, .st-key-_consent_btn_pdf_bienvenida button * { color: #1D5FB8 !important; font-weight: 700 !important; font-size: .9rem !important; }
+.st-key-_consent_btn_pdf button:hover, .st-key-_consent_btn_pdf_bienvenida button:hover { background: #EFF6FF !important; }
 .cs-reg { display: flex; align-items: center; gap: 8px; color: #15803D; font-size: .9rem; font-weight: 600; padding: 8px 2px 0; }
 .cs-bien .e { font-size: .95rem; font-weight: 600; color: #334155; margin-top: 2px; }
 .cs-bien .s { font-size: .8rem; color: #475569; margin-top: 6px; }
@@ -450,6 +453,16 @@ def aviso_a_pdf(texto, version="", fecha=""):
         return b""
 
 
+def _boton_descarga_pdf(datos, key):
+    """Botón «Descargar aviso de privacidad (PDF)» (ancho completo, borde azul, ícono de descarga). Solo si hay texto del aviso y el PDF se pudo armar; on_click="ignore" para que la ventana no se cierre."""
+    if not datos["aviso_texto"]:
+        return
+    pdf = aviso_a_pdf(datos["aviso_texto"], datos["aviso_version"], datos["aviso_fecha"])
+    if pdf:
+        st.download_button("Descargar aviso de privacidad (PDF)", data=pdf, file_name="Aviso_de_privacidad_SINCO_AyF.pdf", mime="application/pdf",
+                           key=key, icon=":material/download:", use_container_width=True, on_click="ignore")
+
+
 def _info_lectura(datos):
     """Cuadro gris con el resumen del aviso y acceso al documento completo (se despliega aquí mismo, antes de aceptar)."""
     st.markdown('<div class="cs-info2"><div class="a">Información sobre el tratamiento de tus datos</div>'
@@ -462,11 +475,7 @@ def _info_lectura(datos):
         with st.expander("📄 Consultar documento completo ↗"):
             with st.container(height=210, border=False):
                 st.markdown(datos["aviso_texto"])
-        _pdf = aviso_a_pdf(datos["aviso_texto"], datos["aviso_version"], datos["aviso_fecha"])
-        if _pdf:                                                       # botón debajo de «Consultar documento completo»; on_click="ignore" para que la ventana no se cierre al descargar
-            st.markdown('<style>.st-key-_consent_btn_pdf button{color:#1D4ED8!important;}.st-key-_consent_btn_pdf button *{color:#1D4ED8!important;}</style>', unsafe_allow_html=True)
-            st.download_button("Descargar documento PDF", data=_pdf, file_name="Aviso_de_privacidad_SINCO_AyF.pdf", mime="application/pdf",
-                               key="_consent_btn_pdf", type="tertiary", icon=":material/download:", on_click="ignore")
+        _boton_descarga_pdf(datos, "_consent_btn_pdf")                  # debajo de «Consultar documento completo»
     elif datos["aviso_url"]:
         st.markdown(f'<a href="{html.escape(datos["aviso_url"])}" target="_blank" rel="noopener noreferrer">Consultar documento completo ↗</a>', unsafe_allow_html=True)
 
@@ -582,6 +591,7 @@ def _fase_bienvenida(datos):
                     '<div class="cs-ok-p">Has aceptado previamente el Aviso de Privacidad y Tratamiento de Datos Personales de SINCO A&amp;F.</div>', unsafe_allow_html=True)
         if st.button("Consultar aviso de privacidad →", key="_consent_btn_consultar_aviso", type="tertiary"):
             _dialogo_consulta(datos)
+        _boton_descarga_pdf(datos, "_consent_btn_pdf_bienvenida")            # debajo de «Consultar aviso de privacidad →», dentro de la tarjeta
     if st.button("Ingresar a la plataforma →", key="_consent_btn_ingresar", type="primary", use_container_width=True):
         _dar_acceso(datos, correo)
     if st.button("Usar otro correo", key="_consent_btn_otro_correo", use_container_width=True):

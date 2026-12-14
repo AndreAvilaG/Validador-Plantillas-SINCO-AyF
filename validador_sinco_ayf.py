@@ -38,6 +38,17 @@ if st.query_params.get("panel"):
     _panel_seguimiento.render_panel()
     st.stop()
 
+# ── Auditoría de aceptaciones del aviso de privacidad (quién, a qué hora, con qué correo y empresa) ──
+# Igual que el panel: solo se abre con el enlace especial (?auditoria=1), no hay ningún botón para los clientes y exige el código de directores.
+if st.query_params.get("auditoria"):
+    try:
+        import auditoria_aceptaciones as _auditoria_aceptaciones
+    except ImportError:
+        st.error("La auditoría no está disponible en esta instalación.")
+        st.stop()
+    _auditoria_aceptaciones.render_auditoria()
+    st.stop()
+
 # ── Aceptación obligatoria de la política de datos y de los términos y condiciones ──
 # APAGADA por defecto: solo actúa si en los Secrets está  [consentimiento] activo = true  (apagarla es volver atrás). Va aquí, DESPUÉS del panel de directores (que tiene su propio código) y ANTES de todo
 # lo demás: sin aceptar no se llega a ninguna etapa. Si está encendida y falta el archivo consentimiento.py, NO se deja pasar en silencio: se bloquea con un aviso.
