@@ -647,8 +647,9 @@ def _salir(st):
         st.session_state.pop(k, None)
 
 
-def _pedir_resumen(st, cfg):
-    cuerpo = consultar(cfg[0], cfg[1], "panel_resumen", {"p_codigo": st.session_state["_panel_codigo"]})
+def _pedir_resumen(st, cfg, portal=False):
+    """`portal=True`: lo llama el portal ADA, que usa la lectura con permisos por perfil; el panel de directores sigue con la suya."""
+    cuerpo = consultar(cfg[0], cfg[1], "portal_seguimiento_resumen" if portal else "panel_resumen", {"p_codigo": st.session_state["_panel_codigo"]})
     st.session_state["_panel_datos"] = cuerpo
     st.session_state["_panel_cargado"] = datetime.now(timezone.utc)
     st.session_state["_panel_historial"] = {}
@@ -675,10 +676,10 @@ def _pantalla_de_acceso(st, cfg):
     st.rerun()
 
 
-def _con_aviso_si_falla(st, cfg):
+def _con_aviso_si_falla(st, cfg, portal=False):
     """Pide los datos de nuevo; si falla (el código cambió o la base no responde), se vuelve a pedir el código con el motivo."""
     try:
-        _pedir_resumen(st, cfg)
+        _pedir_resumen(st, cfg, portal)
         return True
     except ErrorPanel as e:
         _salir(st)
@@ -686,18 +687,19 @@ def _con_aviso_si_falla(st, cfg):
         return False
 
 
-def _pantalla_general(st, cfg, clientes, datos, ahora):
-    hora = hora_colombia(st.session_state["_panel_cargado"])
-    hoy = hora_colombia(ahora).date()
-    st.markdown(html_encabezado("Panel de seguimiento", f"Actualizado hoy {hora:%H:%M}" if hora.date() == hoy
-                                else f"Actualizado el {hora:%d/%m/%Y} a las {hora:%H:%M}"), unsafe_allow_html=True)
-    c1, c2, _ = st.columns([1, 1, 6])
-    if c1.button("🔄 Actualizar", width="stretch"):
-        _con_aviso_si_falla(st, cfg)
-        st.rerun()
-    if c2.button("Salir", width="stretch"):
-        _salir(st)
-        st.rerun()
+def _pantalla_general(st, cfg, clientes, datos, ahora, portal=False):
+    if not portal:                                   # en el portal, el encabezado, «Actualizar» y «Cerrar sesión» los dibuja el portal
+        hora = hora_colombia(st.session_state["_panel_cargado"])
+        hoy = hora_colombia(ahora).date()
+        st.markdown(html_encabezado("Panel de seguimiento", f"Actualizado hoy {hora:%H:%M}" if hora.date() == hoy
+                                    else f"Actualizado el {hora:%d/%m/%Y} a las {hora:%H:%M}"), unsafe_allow_html=True)
+        c1, c2, _ = st.columns([1, 1, 6])
+        if c1.button("🔄 Actualizar", width="stretch"):
+            _con_aviso_si_falla(st, cfg)
+            st.rerun()
+        if c2.button("Salir", width="stretch"):
+            _salir(st)
+            st.rerun()
     if not clientes:
         st.info("Todavía no hay clientes con avance registrado.")
         return
@@ -726,7 +728,7 @@ def _pantalla_general(st, cfg, clientes, datos, ahora):
     st.markdown(html_leyenda(), unsafe_allow_html=True)
 
 
-def _pantalla_detalle(st, pd, cfg, cliente, ahora):
+def _pantalla_detalle(st, pd, cfg, cliente, ahora, portal=False):
     if st.button("← Volver al panel", key="panel_volver"):
         st.session_state.pop("_panel_vista", None)
         st.rerun()
@@ -734,7 +736,7 @@ def _pantalla_detalle(st, pd, cfg, cliente, ahora):
     aviso = None
     if cliente["nit"] not in hist:
         try:
-            hist[cliente["nit"]] = consultar(cfg[0], cfg[1], "panel_historial",
+            hist[cliente["nit"]] = consultar(cfg[0], cfg[1], "portal_seguimiento_historial" if portal else "panel_historial",
                                              {"p_codigo": st.session_state["_panel_codigo"], "p_nit": cliente["nit"]}).get("historial") or []
         except ErrorPanel as e:
             aviso = MENSAJES_ERROR.get(e.tipo, MENSAJES_ERROR["sin_conexion"])

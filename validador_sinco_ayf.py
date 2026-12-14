@@ -49,6 +49,17 @@ if st.query_params.get("auditoria"):
     _auditoria_aceptaciones.render_auditoria()
     st.stop()
 
+# ── ADA — Portal de gestión y seguimiento (menú lateral: seguimiento y auditoría, con permisos por perfil) ──
+# Solo se abre con el enlace especial (?portal=1); no hay ningún botón para los clientes. El panel (?panel=1) y la auditoría (?auditoria=1) siguen como antes.
+if st.query_params.get("portal"):
+    try:
+        import portal_ada as _portal_ada
+    except ImportError:
+        st.error("El portal no está disponible en esta instalación.")
+        st.stop()
+    _portal_ada.render_portal(logo_erp=LOGO_ERP, logo_ps=LOGO_PS2)
+    st.stop()
+
 # ── Aceptación obligatoria de la política de datos y de los términos y condiciones ──
 # APAGADA por defecto: solo actúa si en los Secrets está  [consentimiento] activo = true  (apagarla es volver atrás). Va aquí, DESPUÉS del panel de directores (que tiene su propio código) y ANTES de todo
 # lo demás: sin aceptar no se llega a ninguna etapa. Si está encendida y falta el archivo consentimiento.py, NO se deja pasar en silencio: se bloquea con un aviso.
@@ -8332,7 +8343,7 @@ if not etapa_sel:
         f'<span style="font-size:30px">👋</span>'
         f'<span style="font-size:24px;font-weight:800;color:white">{_saludo}</span></div>'
         f'<span id="guia-placeholder" style="min-width:130px"></span></div>'
-        f'<div style="font-size:14px;color:#DCE9F8;line-height:1.6;margin-bottom:18px;max-width:680px">'
+        f'<div style="font-size:14px;color:#DCE9F8;line-height:1.6;margin-bottom:18px;max-width:900px">'
         f'Evita errores antes de importar tu información a SINCO A&amp;F. '
         f'Sigue las etapas y <b style="color:white">valida tus plantillas</b> antes de la migración.</div>'
         f'<div style="display:flex;align-items:center;gap:10px;background:rgba(255,255,255,0.12);'
