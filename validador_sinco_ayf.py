@@ -2570,6 +2570,18 @@ FRASES_AMIGABLES = {
         'accion': 'Revisa la configuración de las cuentas auxiliares y evalúa la habilitación de estos atributos según las necesidades de tu operación.',
         'rutas': [],
     },
+    'Cuenta auxiliar sin tercero': {
+        'titulo': 'Configuración del atributo Terceros en cuentas auxiliares',
+        'ocurre': 'Estas cuentas auxiliares tienen configurado el atributo Centro de costo, pero no el atributo Terceros. Se recomienda configurarlo para facilitar el seguimiento y control de las operaciones contables.',
+        'accion': 'Revisa la configuración de estas cuentas auxiliares y evalúa la habilitación del atributo Terceros según las necesidades de tu operación.',
+        'rutas': [],
+    },
+    'Cuenta auxiliar sin centro de costo': {
+        'titulo': 'Configuración del atributo Centro de costo en cuentas auxiliares',
+        'ocurre': 'Estas cuentas auxiliares tienen configurado el atributo Terceros, pero no el atributo Centro de costo. Se recomienda configurarlo para facilitar el seguimiento y control de las operaciones contables.',
+        'accion': 'Revisa la configuración de estas cuentas auxiliares y evalúa la habilitación del atributo Centro de costo según las necesidades de tu operación.',
+        'rutas': [],
+    },
     'Información tributaria no diligenciada.': {
         'titulo': 'Información tributaria no diligenciada',
         'ocurre': 'La información tributaria obligatoria (las columnas con el título en rojo en la plantilla) no está diligenciada.',
@@ -4953,6 +4965,14 @@ _GRUPOS_RECOMENDACION = {
         'Configuración de atributos en cuentas auxiliares',
         'Se recomienda configurar los atributos Centro de costo y Terceros en las cuentas auxiliares para facilitar el seguimiento y control de las operaciones contables.',
         'Revisa la configuración de las cuentas auxiliares y evalúa la habilitación de estos atributos según las necesidades de tu operación.'),
+    'Cuenta auxiliar sin tercero': (
+        'Configuración del atributo Terceros en cuentas auxiliares',
+        'Estas cuentas auxiliares tienen configurado el atributo Centro de costo, pero no el atributo Terceros. Se recomienda configurarlo para facilitar el seguimiento y control de las operaciones contables.',
+        'Revisa la configuración de estas cuentas auxiliares y evalúa la habilitación del atributo Terceros según las necesidades de tu operación.'),
+    'Cuenta auxiliar sin centro de costo': (
+        'Configuración del atributo Centro de costo en cuentas auxiliares',
+        'Estas cuentas auxiliares tienen configurado el atributo Terceros, pero no el atributo Centro de costo. Se recomienda configurarlo para facilitar el seguimiento y control de las operaciones contables.',
+        'Revisa la configuración de estas cuentas auxiliares y evalúa la habilitación del atributo Centro de costo según las necesidades de tu operación.'),
     'ReteICA sin detalle de municipio': (
         'Cuentas de ReteICA sin identificación de la jurisdicción',
         'Estas cuentas de ReteICA no especifican en su descripción la ciudad o municipio al que corresponde el impuesto.',
@@ -6721,11 +6741,21 @@ def validar_puc(df, es_fiscal=False, df_principal=None):
                         f'❌ La cuenta contable "{cod}" ({desc}) es de cuentas por pagar o por cobrar y no tiene configurados los atributos {_atributos_txt}, los cuales son obligatorios para este tipo de cuentas. '
                         f'Configura los atributos Centro de costo y Terceros en la cuenta contable y vuelve a cargar la plantilla.',
                         'Cuenta por cobrar/pagar sin tercero o centro de costo'))
-                else:                                   # incluye las cuentas de caja y bancos (11 y 12): Andrea lo confirmó el 12-nov-2026
+                elif len(_sin) == 2:                    # incluye las cuentas de caja y bancos (11 y 12): Andrea lo confirmó el 12-nov-2026. No tiene ninguno de los dos: se recomiendan los dos
                     errores.append((fila, _cols_ct, 'advertencia',
                         f'💡 La cuenta auxiliar "{cod}" ({desc}) no tiene configurados los atributos {_atributos_txt}. Se recomienda configurar los atributos Centro de costo y Terceros en las cuentas auxiliares '
                         f'para facilitar el seguimiento y control de las operaciones contables.',
                         'Cuenta auxiliar sin tercero o centro de costo'))
+                elif _sin == ['Tercero']:               # ya tiene Centro de costo (15-dic-2026, pedido de Andrea): solo se recomienda Terceros
+                    errores.append((fila, _cols_ct, 'advertencia',
+                        f'💡 La cuenta auxiliar "{cod}" ({desc}) tiene configurado el atributo Centro de costo, pero no el atributo Terceros. Se recomienda configurar el atributo Terceros en las cuentas auxiliares '
+                        f'para facilitar el seguimiento y control de las operaciones contables.',
+                        'Cuenta auxiliar sin tercero'))
+                else:                                   # ya tiene Terceros: solo se recomienda Centro de costo
+                    errores.append((fila, _cols_ct, 'advertencia',
+                        f'💡 La cuenta auxiliar "{cod}" ({desc}) tiene configurado el atributo Terceros, pero no el atributo Centro de costo. Se recomienda configurar el atributo Centro de costo en las cuentas auxiliares '
+                        f'para facilitar el seguimiento y control de las operaciones contables.',
+                        'Cuenta auxiliar sin centro de costo'))
 
         # ── Naturaleza Contraria — validación por palabras clave en descripción ──
         desc_up = desc.upper()
