@@ -4995,7 +4995,7 @@ _GRUPOS_RECOMENDACION = {
 # vez de agruparse bajo un solo texto — ver más abajo).
 _TITULOS_RECOMENDACION_INDIVIDUAL = {
     'Tarifa de retención duplicada': 'Tarifas de retención posiblemente duplicadas',
-    'Cuenta sin perfil de impuesto pero con tarifa diligenciada': 'Cuentas con tarifa configurada pero sin perfil de impuesto claro',
+    'Cuenta sin perfil de impuesto pero con tarifa diligenciada': 'Revisar cuentas con tarifa cuyo nombre no es de impuesto',
 }
 
 
@@ -6885,7 +6885,7 @@ def validar_puc(df, es_fiscal=False, df_principal=None):
             # concepto (ej. "ARRENDAMIENTO BIEN MUEBLE 4%", "HONORARIOS 11%")
             # sin repetir la palabra "retención", porque el contexto ya lo da
             # la cuenta maestra padre. ──
-            elif (not vacia(pct) or not vacia(base_min) or req_base == 'S') and not _es_cuenta_impuesto(desc):
+            elif ((not vacia(pct) and not _pct_es_cero(pct)) or not vacia(base_min) or req_base == 'S') and not _es_cuenta_impuesto(desc):      # un 0 en % no es una tarifa configurada
                 if not _tiene_ancestro_impuesto(cod) and not _es_cuenta_impuesto_por_codigo(cod):
                     errores.append((fila, 'Requiere Base', 'advertencia',
                         f'💡 La cuenta "{cod}" ({desc}) tiene Requiere Base, % o Base Mínima diligenciados, pero su descripción no indica que sea una cuenta de impuesto o retención. '
