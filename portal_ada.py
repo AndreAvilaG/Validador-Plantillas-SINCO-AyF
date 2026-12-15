@@ -19,6 +19,7 @@ import panel_seguimiento as _ps
 SECCIONES = (("seguimiento", "Seguimiento de clientes", ":material/monitoring:", "seguimiento"),
              ("auditoria", "Auditoría de aceptaciones", ":material/fact_check:", "auditoria"))
 TAMANOS_PAGINA = (10, 25, 50, 100)
+COLUMNAS = _aud.COLUMNAS[:6]          # el portal no muestra ni exporta «Versión de la app» (la auditoría vieja, ?auditoria=1, no cambia)
 ORDENES = (("fecha", "Fecha y hora"), ("nombre", "Nombre"), ("correo", "Correo"), ("empresa", "Empresa"), ("version", "Versión del aviso"))
 SEGUNDOS_VIGENCIA = 300
 
@@ -83,8 +84,8 @@ def rango_de_fechas(valor):
 
 def detalle_de_fila(fila):
     """Pares (etiqueta, valor) para la vista de detalle de una aceptación: todos los campos, como texto."""
-    d = fila.get(_aud.COLUMNAS[0])
-    return [("Fecha y hora (Colombia)", d.strftime("%d/%m/%Y %H:%M:%S") if d else "—")] + [(c, str(fila.get(c) or "—")) for c in _aud.COLUMNAS[1:]]
+    d = fila.get(COLUMNAS[0])
+    return [("Fecha y hora (Colombia)", d.strftime("%d/%m/%Y %H:%M:%S") if d else "—")] + [(c, str(fila.get(c) or "—")) for c in COLUMNAS[1:]]
 
 
 # ───────────────────────── banda con los logos ─────────────────────────
@@ -397,7 +398,7 @@ def _datos_exportacion(cfg, codigo, f, formato):
     """Se ejecuta solo cuando la persona pulsa la descarga: trae TODO lo que coincide con los filtros (la base exige el permiso de exportar)."""
     r = _ps.consultar(cfg[0], cfg[1], "portal_aceptaciones_exportar", {"p_codigo": codigo, **parametros_filtros(f)})
     filas = _aud.filas_para_tabla(r.get("aceptaciones"))
-    return _aud.a_excel(filas) if formato == "excel" else _aud.a_csv(filas)
+    return _aud.a_excel(filas, COLUMNAS) if formato == "excel" else _aud.a_csv(filas, COLUMNAS)
 
 
 def _mostrar_detalle(st, pares):
@@ -505,8 +506,8 @@ def _seccion_auditoria(st, pd, cfg):
     if not filas:
         st.info("Ninguna aceptación coincide con los filtros." if hay_filtros(f) else "Todavía no hay aceptaciones registradas.")
         return
-    evento = st.dataframe(pd.DataFrame(filas, columns=list(_aud.COLUMNAS)), hide_index=True, width="stretch", height="content", on_select="rerun", selection_mode="single-row",
-                          key=f"ada_aud_tabla_{pagina}_{tamano}", column_config={_aud.COLUMNAS[0]: st.column_config.DatetimeColumn(_aud.COLUMNAS[0], format="DD/MM/YYYY HH:mm:ss")})
+    evento = st.dataframe(pd.DataFrame(filas, columns=list(COLUMNAS)), hide_index=True, width="stretch", height="content", on_select="rerun", selection_mode="single-row",
+                          key=f"ada_aud_tabla_{pagina}_{tamano}", column_config={COLUMNAS[0]: st.column_config.DatetimeColumn(COLUMNAS[0], format="DD/MM/YYYY HH:mm:ss")})
     seleccion = (evento.get("selection") or {}).get("rows") if hasattr(evento, "get") else None
     if seleccion and seleccion[0] < len(filas):
         marca = (filas[seleccion[0]].get(_aud.COLUMNAS[2]), str(filas[seleccion[0]].get(_aud.COLUMNAS[0])), seleccion[0])

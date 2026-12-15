@@ -26,6 +26,23 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
+# ── Idioma de la página ──
+# Streamlit entrega la página declarada como inglés (lang="en"). Algunos navegadores (p. ej. Edge con el
+# traductor automático) entonces "traducen" los textos y los cambian ("PUC Principal" -> "Director de PUC",
+# "C. Costos" -> "C. Costes"). Se declara español y se pide no traducir. Si esta versión de Streamlit no
+# admite el parámetro, simplemente no se hace nada (la app funciona igual).
+try:
+    with st.container(key="idioma_pagina"):
+        st.html(
+            "<style>.st-key-idioma_pagina,[data-testid=stLayoutWrapper]:has(> .st-key-idioma_pagina){display:none!important}</style>"
+            "<script>(function(){var d=document.documentElement;d.setAttribute('lang','es');d.setAttribute('translate','no');"
+            "if(!document.querySelector('meta[name=google][content=notranslate]')){var m=document.createElement('meta');"
+            "m.name='google';m.content='notranslate';document.head.appendChild(m);}})();</script>",
+            unsafe_allow_javascript=True,
+        )
+except TypeError:
+    pass
+
 # ── Panel de seguimiento para directores ──
 # Solo se abre con el enlace especial (?panel=1). En la app normal no existe ningún botón ni mención del panel,
 # y sin ese parámetro este bloque no hace nada. Va aquí, antes de todo lo demás, para que el panel no cargue la app.
@@ -1016,6 +1033,29 @@ def _alerta_plantilla_incorrecta(nombre_plantilla):
         f'El archivo no cumple con la estructura requerida para realizar la carga.<br>'
         f'Verifica que la plantilla tenga las columnas y el formato definidos, realiza los ajustes '
         f'necesarios y vuelve a cargar el archivo.</div>', unsafe_allow_html=True)
+
+
+PLANTILLA_ANTERIOR = 'PLANTILLA_ANTERIOR'
+
+
+def _es_plantilla_puc_anterior(df):
+    """True si el PUC trae los encabezados de la plantilla anterior de SINCO (Cuenta No., Nombre, Cco, Ter…) en lugar de los
+    actuales (Código, Descripción…). Sin este aviso, el validador no encuentra «Código» ni «Descripción» y marca todas las filas
+    como campo vacío, aunque la información esté en el archivo."""
+    cols = {str(c).strip() for c in df.columns}
+    return 'Cuenta No.' in cols and 'Nombre' in cols and 'Código' not in cols and 'Descripción' not in cols
+
+
+def _alerta_plantilla_anterior(nombre_plantilla):
+    """Aviso claro cuando el archivo está en la plantilla anterior: no es un error de datos, es el formato del archivo."""
+    st.markdown(
+        '<div style="background:#FEF2F2;border-left:4px solid #DC2626;border-radius:8px;'
+        'padding:12px 16px;font-size:13.5px;color:#7F1D1D;line-height:1.6">'
+        f'<b>❌ El archivo está en una plantilla anterior ({nombre_plantilla})</b><br>'
+        'Sus columnas se llaman <b>Cuenta No., Nombre, Cco, Ter…</b> y la plantilla actual usa <b>Código, Descripción, '
+        'Requiere Centro Costo, Requiere Tercero…</b> Por eso no se pudo validar.<br>'
+        'Descarga la plantilla actual en el menú azul (<b>Video, plantilla y ejemplo</b>), pasa tus cuentas a sus columnas y vuelve a cargar el archivo.</div>',
+        unsafe_allow_html=True)
 
 
 def _validar_archivo_correcto(archivo, tipo_esperado, etiqueta_esperada):
@@ -6279,6 +6319,14 @@ def _es_cuenta_cxc_cxp(cod, desc):
     return c[:1] in ('1', '2') and bool(re.search(r'\b(?:por cobrar|por pagar|clientes|proveedores)\b', _sin_tildes(desc)))
 
 
+def _pct_es_cero(v):
+    """True si el valor de la columna % es el número 0 (0, 0.0, "0,00"…). Un texto que no es número devuelve False."""
+    try:
+        return float(str(v).strip().replace(',', '.')) == 0
+    except Exception:
+        return False
+
+
 def validar_puc(df, es_fiscal=False, df_principal=None):
     """
     Valida PUC Principal o Fiscal.
@@ -6410,6 +6458,14 @@ def validar_puc(df, es_fiscal=False, df_principal=None):
     def _tiene_numero_largo(desc):
         """Número de cuenta u obligación bancaria: 6 o más dígitos en total."""
         return any(n >= 6 for n in _cantidades_de_digitos(desc))
+
+    def _tiene_numero_cuenta(desc):
+        """Número de una cuenta bancaria: 4 o más dígitos (los bancos usan números de 4, 5, 6 o más dígitos)."""
+        return any(n >= 4 for n in _cantidades_de_digitos(desc))
+
+    def _tiene_numero_obligacion(desc):
+        """Número de una obligación o pagaré: 3 o más dígitos (los pagarés suelen llevar números cortos, ej. «PAGARÉ NO. 2342»)."""
+        return any(n >= 3 for n in _cantidades_de_digitos(desc))
 
     def _es_tarjeta(desc):
         return 'TARJETA' in desc.upper()
@@ -6753,7 +6809,7 @@ def validar_puc(df, es_fiscal=False, df_principal=None):
                 errores.append((fila,'Base Mínima','advertencia',
                     f'💡 La cuenta "{cod}" tiene Requiere Base = S pero no tiene Base Mínima diligenciada. Si esta retención maneja base, ingresa el valor mínimo de la transacción.',
                     'Requiere Base S sin Base Mínima'))
-        if not vacia(pct) and req_base != 'S':
+        if not vacia(pct) and req_base != 'S' and not _pct_es_cero(pct):      # un 0 en % sin Requiere Base S no afecta nada: se trata como vacío
             errores.append((fila,'Requiere Base','formato',
                 f'La cuenta "{cod}" tiene % diligenciado pero Requiere Base no está en S. Si la cuenta aplica tarifa, debe marcarse con Requiere Base = S.',
                 '% sin Requiere Base S'))
@@ -6849,7 +6905,7 @@ def validar_puc(df, es_fiscal=False, df_principal=None):
                         _falta_banco.append('los últimos 4 dígitos de la tarjeta')
                     _ejemplo_banco = 'TARJETA DÉBITO BANCOLOMBIA 2251'
                 else:
-                    if not _tiene_numero_largo(desc):
+                    if not _tiene_numero_cuenta(desc):             # número de cuenta bancaria: 4 o más dígitos (pueden ser 4, 5, 6 o más)
                         _falta_banco.append('el número de cuenta')
                     _ejemplo_banco = 'BANCOLOMBIA CTA CTE 123456789'
                 if _falta_banco:
@@ -6867,7 +6923,7 @@ def validar_puc(df, es_fiscal=False, df_principal=None):
                 _falta_ob = []
                 if not _tiene_nombre_banco(desc):
                     _falta_ob.append('el nombre del banco o entidad financiera')
-                if not _tiene_numero_largo(desc):
+                if not _tiene_numero_obligacion(desc):          # en obligaciones basta un número de 3 o más dígitos (ej. «PAGARÉ NO. 2342»); en cuentas bancarias se piden 4
                     _falta_ob.append('el número de la obligación/crédito')
                 if _falta_ob:
                     errores.append((fila, 'Descripción', 'advertencia',
@@ -7002,7 +7058,9 @@ def validar_puc(df, es_fiscal=False, df_principal=None):
         if _tipo_c == 'M' and re.sub(r'\s+', ' ', _sin_tildes(_d)).strip(' .').upper() == 'IMPUESTO DE INDUSTRIA Y COMERCIO RETENIDO':
             continue
         _superiores = [_c[:n] for n in range(len(_c) - 1, 1, -1) if _c[:n] in _info_cuentas]
-        if not (_es_reteica(_d) or any(_a in grupo_reteica for _a in _superiores)):
+        # Es de ReteICA si está en el grupo 2368, o su descripción lo dice (rete ica, retención de ica…), o cuelga de una cuenta superior cuya PROPIA descripción es de ReteICA. Ya NO basta con que
+        # otra cuenta hermana (del mismo grupo) diga «reteica»: antes eso volvía ReteICA a todo el grupo (p. ej. «ANTICIPOS Y AVANCES CONSORCIOS» o «IVA RECIBIDO PARA TERCEROS»).
+        if not (_es_reteica(_d) or _c.startswith('2368') or any(_a in desc_maestro_reteica for _a in _superiores)):
             continue
         if _tiene_municipio(_d) or any(_tiene_municipio(_info_cuentas[_a][0]) for _a in _superiores if len(_a) >= 6):
             continue
@@ -7393,6 +7451,8 @@ def _validar_puc_principal_cacheado(contenido):
     df, err = leer_migracion(BytesIO(contenido))
     if err:
         return None, err, None
+    if _es_plantilla_puc_anterior(df):
+        return None, PLANTILLA_ANTERIOR, None
     errores = validar_puc(df, es_fiscal=False)
     return df, None, errores
 
@@ -7404,9 +7464,13 @@ def _validar_puc_fiscal_cacheado(contenido, contenido_principal):
     df, err = leer_migracion(BytesIO(contenido))
     if err:
         return None, err, None
+    if _es_plantilla_puc_anterior(df):
+        return None, PLANTILLA_ANTERIOR, None
     df_principal_ref = None
     if contenido_principal:
         df_principal_ref, _ = leer_migracion(BytesIO(contenido_principal))
+        if df_principal_ref is not None and _es_plantilla_puc_anterior(df_principal_ref):
+            df_principal_ref = None              # el PUC Principal ya trae su propio aviso; no se usa para cruzar equivalencias
     errores = validar_puc(df, es_fiscal=True, df_principal=df_principal_ref)
     return df, None, errores
 
@@ -10690,7 +10754,9 @@ Esta plantilla define el maestro de cuentas contables bajo normativa NIIF. Es la
 🎬 *Video tutorial próximamente disponible*
 """)
         df_puc_p, err, errores_puc_p = _validar_puc_principal_cacheado(archivo_puc_principal.getvalue())
-        if err:
+        if err == PLANTILLA_ANTERIOR:
+            _alerta_plantilla_anterior('PUC Principal')
+        elif err:
             _alerta_plantilla_incorrecta('PUC Principal')
         else:
             st.session_state['df_puc_principal'] = df_puc_p
@@ -10721,7 +10787,9 @@ Esta plantilla es igual al PUC Principal, con una columna adicional:
 """)
         _contenido_principal_ref = archivo_puc_principal.getvalue() if archivo_puc_principal else None
         df_puc_f, err, errores_puc_f = _validar_puc_fiscal_cacheado(archivo_puc_fiscal.getvalue(), _contenido_principal_ref)
-        if err:
+        if err == PLANTILLA_ANTERIOR:
+            _alerta_plantilla_anterior('PUC Fiscal')
+        elif err:
             _alerta_plantilla_incorrecta('PUC Fiscal')
         else:
             st.markdown('<div style="font-size:12px;color:#16A34A;font-weight:600;margin:4px 0 8px 0">✅ Validación completada — PUC Fiscal</div>', unsafe_allow_html=True)

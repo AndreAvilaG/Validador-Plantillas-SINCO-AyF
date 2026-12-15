@@ -65,31 +65,31 @@ def resumen(filas):
             "empresas": len({f[COLUMNAS[3]].strip().lower() for f in filas})}
 
 
-def _fila_exportable(f):
-    return [f[COLUMNAS[0]].strftime("%Y-%m-%d %H:%M:%S") if f[COLUMNAS[0]] else ""] + [texto_seguro_excel(f[c]) for c in COLUMNAS[1:]]
+def _fila_exportable(f, columnas=COLUMNAS):
+    return [f[columnas[0]].strftime("%Y-%m-%d %H:%M:%S") if f[columnas[0]] else ""] + [texto_seguro_excel(f[c]) for c in columnas[1:]]
 
 
-def a_csv(filas):
-    """CSV (UTF-8 con BOM, para que Excel respete las tildes)."""
+def a_csv(filas, columnas=COLUMNAS):
+    """CSV (UTF-8 con BOM, para que Excel respete las tildes). `columnas` permite exportar un subconjunto (el portal ADA no incluye la versión de la app)."""
     import csv
     buf = io.StringIO()
     w = csv.writer(buf)
-    w.writerow(COLUMNAS)
+    w.writerow(columnas)
     for f in filas:
-        w.writerow(_fila_exportable(f))
+        w.writerow(_fila_exportable(f, columnas))
     return ("﻿" + buf.getvalue()).encode("utf-8")
 
 
-def a_excel(filas):
+def a_excel(filas, columnas=COLUMNAS):
     """Libro de Excel con una hoja «Aceptaciones»."""
     from openpyxl import Workbook
     wb = Workbook()
     ws = wb.active
     ws.title = "Aceptaciones"
-    ws.append(list(COLUMNAS))
+    ws.append(list(columnas))
     for f in filas:
-        ws.append(_fila_exportable(f))
-    for col, ancho in zip("ABCDEFG", (24, 30, 34, 34, 18, 24, 18)):
+        ws.append(_fila_exportable(f, columnas))
+    for col, ancho in zip("ABCDEFG"[:len(columnas)], (24, 30, 34, 34, 18, 24, 18)):
         ws.column_dimensions[col].width = ancho
     buf = io.BytesIO()
     wb.save(buf)
