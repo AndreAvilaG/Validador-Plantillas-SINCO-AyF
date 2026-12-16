@@ -5006,14 +5006,14 @@ _MAX_DIRECCIONES_CON_FILA = 10
 
 
 def _filas_direcciones(errores_dir):
-    """Direcciones sin estructura adecuada: si son pocas (hasta 10) devuelve una línea «"valor" — fila N» por cada una; si son muchas devuelve None y la tarjeta
+    """Direcciones sin estructura adecuada: si son pocas (hasta 10) devuelve una línea «Fila N — valor» por cada una; si son muchas devuelve None y la tarjeta
     solo las nombra e indica que el detalle por fila está en la plantilla marcada y en el reporte (pedido de Andrea, 16-dic-2026)."""
     if len(errores_dir) > _MAX_DIRECCIONES_CON_FILA:
         return None
     lineas = []
     for e in errores_dir:
         m = re.search(r'La Dirección "([^"]*)"', str(e[3]))
-        lineas.append(f'{m.group(1) if m else "Dirección"} — fila {e[0]}')
+        lineas.append(f'Fila {e[0]} — {m.group(1) if m else "Dirección"}')
     return lineas
 
 
