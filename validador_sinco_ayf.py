@@ -1242,6 +1242,60 @@ def normalizar_formato_numero(contenido, tipo):
     return salida.getvalue(), conteo
 
 
+_COLUMNAS_TELEFONO_TERCEROS = {'telefono': 'Teléfono', 'tertelefono': 'Teléfono', 'celular': 'Celular', 'tercelular': 'Celular'}
+
+
+def normalizar_espacios_telefonos(contenido):
+    """(bytes del archivo, {columna: cuántos}) con los espacios al INICIO o al FINAL quitados de los teléfonos y celulares de Terceros. Solo se toca una celda si, ya sin esos espacios, es un
+    número (un teléfono con espacios EN MEDIO o con letras NO se toca: ya lo marca la validación). Si no hay nada que quitar devuelve los MISMOS bytes que recibió."""
+    try:
+        from openpyxl import load_workbook
+        wb = load_workbook(BytesIO(contenido), read_only=True, data_only=True)
+        ws = wb['MIGRACION'] if 'MIGRACION' in wb.sheetnames else wb.worksheets[0]
+        filas = ws.iter_rows(values_only=True)
+        cabecera = next(filas, None)
+        if not cabecera:
+            return contenido, {}
+        posicion = {i: _COLUMNAS_TELEFONO_TERCEROS[_sin_tildes(' '.join(str(c).split())).replace(' ', '').replace('.', '')]
+                    for i, c in enumerate(cabecera) if c is not None and _sin_tildes(' '.join(str(c).split())).replace(' ', '').replace('.', '') in _COLUMNAS_TELEFONO_TERCEROS}
+        hallados = []
+        for n, fila in enumerate(filas, start=2):
+            for i, col in posicion.items():
+                if i < len(fila) and isinstance(fila[i], str):
+                    v = fila[i]
+                    limpio = v.replace('\u00a0', ' ').strip()
+                    if limpio != v and re.fullmatch(r'\d+(?:\.0+)?', limpio):
+                        hallados.append((n, i + 1, col, limpio))
+        wb.close()
+        if not hallados:
+            return contenido, {}
+        contenido, _ = _aligerar_libro(contenido)
+        wb = load_workbook(BytesIO(contenido))
+        _formulas_a_valores(wb, contenido)
+        ws = wb['MIGRACION'] if 'MIGRACION' in wb.sheetnames else wb.worksheets[0]
+        conteo = {}
+        for fila, columna, col, limpio in hallados:
+            ws.cell(row=fila, column=columna).value = limpio
+            conteo[col] = conteo.get(col, 0) + 1
+        salida = BytesIO()
+        wb.save(salida)
+        return salida.getvalue(), conteo
+    except Exception as _e:
+        import logging
+        logging.getLogger('validador').warning('No se pudieron quitar los espacios de los teléfonos: %s', _e)
+        return contenido, {}
+
+
+def _aviso_espacios_telefonos(conteos):
+    """Texto (HTML) que dice cuántos espacios de teléfonos y celulares se quitaron en el archivo «lista para migrar». conteos: [(plantilla, {columna: cuántos})]; sin nada devuelve ''."""
+    filas = [(p, c) for p, c in conteos if c]
+    if not filas:
+        return ''
+    miles = lambda n: f'{n:,}'.replace(',', '.')
+    partes = [f'<b>{p}</b>: {miles(sum(c.values()))} valores (' + ', '.join(f'{col} {miles(n)}' for col, n in sorted(c.items(), key=lambda x: (-x[1], x[0]))) + ')' for p, c in filas]
+    return ('<br>🧹 Quitamos los <b>espacios al inicio o al final</b> de teléfonos y celulares (no cambian el número): ' + '; '.join(partes) + '. Lo demás quedó igual.')
+
+
 _UMBRAL_HOJA_PESADA = 8 * 1024 * 1024        # una hoja de apoyo cuyo XML pasa de 8 MB (descomprimido) se considera pesada. Los catálogos normales de las plantillas oficiales (CIIU, ciudades…) pesan 1-3 MB y NO se tocan; la hoja VALIDADOR del archivo que tumbó la app pesaba 180 MB
 
 
@@ -1440,6 +1494,11 @@ def _aviso_formato_numero(conversiones):
 @st.cache_data(show_spinner=False)
 def _errores_numero_texto_cacheado(contenido, tipo):
     return errores_numero_como_texto(contenido, tipo)
+
+
+@st.cache_data(show_spinner=False)
+def _espacios_telefonos_cacheado(contenido):
+    return normalizar_espacios_telefonos(contenido)
 
 
 @st.cache_data(show_spinner="Dejando el archivo en el formato que pide SINCO…")
@@ -2863,6 +2922,12 @@ FRASES_AMIGABLES = {
         'ocurre': 'Información bancaria: Banco, Tipo de cuenta y Número de cuenta son obligatorios y deben diligenciarse los tres. Si se diligencia cualquiera de ellos, o el Email de Tesorería, es obligatorio completar los tres. No se permite diligenciar solo algunos de ellos.',
         'accion': 'Completa Banco, Tipo de cuenta y Número de cuenta del tercero, o deja vacías las cuatro columnas si no tiene información bancaria.',
         'rutas': []},
+    'Plantilla sin información bancaria.': {
+        'titulo': 'Plantilla sin información bancaria',
+        'ocurre': 'Recomendación: ningún tercero de la plantilla trae Banco, Tipo de cuenta, Número de cuenta ni Email de Tesorería. Sin esta información el sistema no podrá registrar los pagos por transferencia ni enviar las notificaciones de pago a los terceros.',
+        'accion': '¿Qué debes hacer? Si tienes la información bancaria de tus terceros, diligencia Banco, Tipo de cuenta y Número de cuenta (los tres juntos) y el Email de Tesorería. Si aún no la tienes, puedes migrar sin ella y completarla después en SINCO. No impide la migración.',
+        'rutas': [],
+    },
     'Campo obligatorio en cero.': {
         'titulo': 'Campo obligatorio en cero',
         'ocurre': 'Estos campos obligatorios tienen el valor 0, y el sistema lo toma como vacío.',
@@ -4773,14 +4838,17 @@ def _bloque_listas_para_migrar(listas, etapa):
     listas: [(etiqueta_visible, nombre_base_del_archivo, bytes_del_archivo[, tipo])]; con `tipo` ('si', 'mov', 'cxc' o 'cxp') se aplica el formato número."""
     if not listas:
         return
-    preparadas, quitadas_marcas = [], []
+    preparadas, quitadas_marcas, _espacios_quitados = [], [], []
     for _item in listas:
         _etq, _nombre = _item[0], _item[1]
-        _datos, _conteo, _hojas = _preparar_lista_para_migrar(_item[2], _item[3] if len(_item) > 3 else None)
+        _tipo_item = _item[3] if len(_item) > 3 else None
+        _datos_item, _esp = (_espacios_telefonos_cacheado(_item[2]) if _tipo_item == 'terceros' else (_item[2], {}))
+        _espacios_quitados.append((_etq, _esp))
+        _datos, _conteo, _hojas = _preparar_lista_para_migrar(_datos_item, None if _tipo_item == 'terceros' else _tipo_item)
         _datos, _n_com, _n_col = _sin_marcas_cacheado(_datos)           # la plantilla lista para migrar va sin comentarios ni colores (menos los encabezados)
         preparadas.append((_etq, _nombre, _datos, _conteo, _hojas))
         quitadas_marcas.append((_etq, _n_com, _n_col))
-    aviso_formato = (_aviso_formato_numero([(_e, _c) for _e, _n, _d, _c, _h in preparadas]) + _aviso_hojas_migracion([(_e, _h) for _e, _n, _d, _c, _h in preparadas]))   # sin aviso de comentarios/colores quitados (pedido de Andrea, 10-dic-2026)
+    aviso_formato = (_aviso_formato_numero([(_e, _c) for _e, _n, _d, _c, _h in preparadas]) + _aviso_espacios_telefonos(_espacios_quitados) + _aviso_hojas_migracion([(_e, _h) for _e, _n, _d, _c, _h in preparadas]))   # sin aviso de comentarios/colores quitados (pedido de Andrea, 10-dic-2026)
     plural = len(preparadas) > 1
     st.markdown(
         '<div style="background:linear-gradient(135deg,#F0FDF4,#DCFCE7);border:1px solid #BBF7D0;'
@@ -4922,7 +4990,7 @@ def _fila_resumen(mensaje):
 # Observaciones cuyo texto explicativo es igual para todas las cuentas afectadas.
 # clave interna -> (título, qué significa, acción recomendada)
 # Recomendaciones que en pantalla y PDF muestran solo el mensaje, sin la lista de terceros (el detalle por fila queda marcado en el Excel).
-_RECOS_SIN_DETALLE = {'Calidades tributarias sin diligenciar.', 'Email de Tesorería sin diligenciar.'}
+_RECOS_SIN_DETALLE = {'Calidades tributarias sin diligenciar.', 'Email de Tesorería sin diligenciar.', 'Plantilla sin información bancaria.'}
 
 _GRUPOS_RECOMENDACION = {
     'Terceros con los mismos nombres.': (
@@ -4945,6 +5013,10 @@ _GRUPOS_RECOMENDACION = {
         'Calidades tributarias sin diligenciar',
         'Recomendación: Si no se diligencian las calidades tributarias que no son obligatorias, el sistema las interpretará como «No». Esta información se utiliza para determinar y calcular correctamente los impuestos correspondientes.',
         '¿Qué debes hacer? Revisa si alguno de estos terceros cumple con alguna de las calidades tributarias disponibles. Si no aplica ninguna, puedes dejar los campos vacíos. No impide la migración.'),
+    'Plantilla sin información bancaria.': (
+        'Plantilla sin información bancaria',
+        'Recomendación: ningún tercero de la plantilla trae Banco, Tipo de cuenta, Número de cuenta ni Email de Tesorería. Sin esta información el sistema no podrá registrar los pagos por transferencia ni enviar las notificaciones de pago a los terceros.',
+        '¿Qué debes hacer? Si tienes la información bancaria de tus terceros, diligencia Banco, Tipo de cuenta y Número de cuenta (los tres juntos) y el Email de Tesorería. Si aún no la tienes, puedes migrar sin ella y completarla después en SINCO. No impide la migración.'),
     'Email de Tesorería sin diligenciar.': (
         'Email de Tesorería sin diligenciar',
         'Recomendación: Si el tercero no tiene registrado un Email de Tesorería, el sistema no podrá enviarle las notificaciones relacionadas con los pagos.',
@@ -5948,6 +6020,13 @@ def validar_terceros(df, tipos_id, bancos, ciudades_depto, ciiu, tributarios=('0
     c_contacto = _col('Nombre contacto principal') or _col('TerContacto')
     c_vencim = _col('Vencimiento facturas') or _col('TerPlazoPago')
     nombres_vistos = {}
+    # Plantilla SIN ninguna información bancaria (Banco, Tipo de cuenta, Número de cuenta y Email de Tesorería vacíos en TODAS las filas):
+    # UN solo aviso (recomendación, no impide migrar). Si algún tercero sí la trae, no se avisa por los demás. Pedido de Andrea, 16-dic-2026.
+    _cols_banco_todas = [c for c in list(_grupo_bancario) + ([c_email_tes] if c_email_tes else []) if c is not None]
+    if len(_grupo_bancario) >= 2 and len(df) > 0 and not any(_v(_r, _c) for _, _r in df.iterrows() for _c in _cols_banco_todas):
+        errores.append((int(df.index[0]) + 2, str(_grupo_bancario[0]), 'advertencia',
+            '💡 La plantilla no trae información bancaria de ningún tercero: Banco, Tipo de cuenta, Número de cuenta y Email de Tesorería están vacíos en todas las filas.',
+            'Plantilla sin información bancaria.'))
     for idx, row in df.iterrows():
         fila = idx + 2
         for col_real, etiqueta in obligatorias:
@@ -5975,8 +6054,9 @@ def validar_terceros(df, tipos_id, bancos, ciudades_depto, ciiu, tributarios=('0
                 errores.append((fila, etiqueta_cero, 'formato',
                     f'❌ El Teléfono "{valor_cero}" es negativo. No se permiten valores negativos.',
                     'Teléfono negativo.'))
-            elif etiqueta_cero == 'Teléfono' and valor_cero and not re.fullmatch(r'\d+(?:\.0+)?', _crudo(row, col_cero)):
-                # Solo números: letras, letras con números, espacios (también al inicio o al final), guiones, paréntesis o «+» no se permiten (el «.0» es cómo llega a veces un número de Excel)
+            elif etiqueta_cero == 'Teléfono' and valor_cero and not re.fullmatch(r'\d+(?:\.0+)?', _crudo(row, col_cero).strip()):
+                # Solo números: letras, letras con números, espacios EN MEDIO, guiones, paréntesis o «+» no se permiten (el «.0» es cómo llega a veces un número de Excel).
+                # Los espacios al inicio o al final NO son error (15-dic-2026: un archivo traía 4.672 teléfonos con espacios de relleno al final): la app los quita al entregar «lista para migrar».
                 errores.append((fila, etiqueta_cero, 'formato',
                     f'❌ {_MSG_TEL_NO_PERMITIDO.format(campo="Teléfono")} Valor encontrado: "{_crudo(row, col_cero)}".',
                     'Teléfono con caracteres no numéricos.'))
@@ -5985,7 +6065,7 @@ def validar_terceros(df, tipos_id, bancos, ciudades_depto, ciiu, tributarios=('0
         # Celular (opcional): si viene diligenciado, solo números y sin espacios (se mira el texto sin recortar)
         if c_celular is not None:
             _cel = _crudo(row, c_celular)
-            if _cel.strip() and not re.fullmatch(r'\d+(?:\.0+)?', _cel):
+            if _cel.strip() and not re.fullmatch(r'\d+(?:\.0+)?', _cel.strip()):          # espacios al inicio o al final: no son error (se quitan al entregar «lista para migrar»)
                 errores.append((fila, 'Celular', 'formato', f'❌ {_MSG_TEL_NO_PERMITIDO.format(campo="Celular")} Valor encontrado: "{_cel}".', 'Celular con caracteres no numéricos.'))
             elif _cel.strip() and len(_sin_cero_decimal(_cel.strip())) > 15:
                 errores.append((fila, 'Celular', 'formato', f'❌ {_MSG_T_CELULAR_LARGO} Valor encontrado: "{_cel}".', 'Celular con más de 15 caracteres.'))
@@ -10926,7 +11006,7 @@ Esta plantilla contiene todos los proveedores, clientes y demás terceros que se
 
     # ── Plantillas sin errores: listas para migrar (descarga directa) ──
     _bloque_listas_para_migrar(
-        [(_n, _n, _a.getvalue()) for _n, _e, _a, _d in _plantillas_e1_export if not _e], 'e1')
+        [(_n, _n, _a.getvalue(), 'terceros') if _n == 'Terceros' else (_n, _n, _a.getvalue()) for _n, _e, _a, _d in _plantillas_e1_export if not _e], 'e1')
 
     # ── Banner de descarga de plantillas marcadas (igual que Etapas 2 y 3) ──
     # El Excel marcado lleva los errores (rojo) Y las recomendaciones (amarillo): la lista completa de cada plantilla es la del reporte PDF.
