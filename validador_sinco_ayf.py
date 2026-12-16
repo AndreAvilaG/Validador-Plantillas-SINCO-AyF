@@ -2557,8 +2557,8 @@ FRASES_AMIGABLES = {
         'rutas': []},
     'Auxiliares con distinta cantidad de dígitos': {
         'titulo': 'Auxiliares con distinta cantidad de dígitos',
-        'ocurre': 'Recomendación: los centros de costos auxiliares de la plantilla no están todos en el mismo nivel de codificación (hay auxiliares con distinta cantidad de dígitos). No impide la migración.',
-        'accion': 'Se recomienda unificar los auxiliares en un mismo nivel (la misma cantidad de dígitos). Si la diferencia es intencional, puedes dejarlo así.',
+        'ocurre': 'Recomendación: dentro de un mismo grupo (maestro de primer nivel), los centros de costos auxiliares no están todos en el mismo nivel de codificación (hay auxiliares con distinta cantidad de dígitos). No impide la migración.',
+        'accion': 'Se recomienda unificar los auxiliares de ese grupo en un mismo nivel (la misma cantidad de dígitos). Si la diferencia es intencional, puedes dejarlo así.',
         'rutas': []},
     'Departamento no registrado.': {
         'titulo': 'Departamento no encontrado',
@@ -2923,9 +2923,9 @@ FRASES_AMIGABLES = {
         'accion': 'Completa Banco, Tipo de cuenta y Número de cuenta del tercero, o deja vacías las cuatro columnas si no tiene información bancaria.',
         'rutas': []},
     'Plantilla sin información bancaria.': {
-        'titulo': 'Plantilla sin información bancaria',
-        'ocurre': 'Recomendación: ningún tercero de la plantilla trae Banco, Tipo de cuenta, Número de cuenta ni Email de Tesorería. Sin esta información el sistema no podrá registrar los pagos por transferencia ni enviar las notificaciones de pago a los terceros.',
-        'accion': '¿Qué debes hacer? Si tienes la información bancaria de tus terceros, diligencia Banco, Tipo de cuenta y Número de cuenta (los tres juntos) y el Email de Tesorería. Si aún no la tienes, puedes migrar sin ella y completarla después en SINCO. No impide la migración.',
+        'titulo': 'Plantilla sin información bancaria ni correo de tesorería',
+        'ocurre': 'Recomendación: Ningún tercero de la plantilla tiene diligenciados los campos Banco, Tipo de cuenta, Número de cuenta ni Email de Tesorería.',
+        'accion': 'Te recomendamos completar la información bancaria de los terceros a quienes realizarás pagos por transferencia, ya que estos datos son necesarios para generar los archivos planos de pago. Asimismo, si deseas enviar notificaciones de pago por correo electrónico, diligencia el campo Email de Tesorería. Completar esta información antes de realizar la migración te permitirá evitar registros manuales posteriores en el sistema y optimizar la gestión de pagos. No impide la migración.',
         'rutas': [],
     },
     'Campo obligatorio en cero.': {
@@ -3349,12 +3349,17 @@ def generar_pdf_inconsistencias(titulo_reporte, plantillas, nombre_cliente='', n
         def _extraer_recomendaciones(errores):
             advertencias = _colapsar_descripciones_extensas([e for e in (errores or []) if e[2] == 'advertencia'])
             vistos = {}
+            _dir_pdf = []
             orden_campo = []
             orden_clave = {}
             for e in advertencias:
                 campo, clave = e[1], e[4]
+                if clave in _RECOS_SIN_DETALLE and clave in _GRUPOS_RECOMENDACION:
+                    campo = _GRUPOS_RECOMENDACION[clave][0]       # una sola barra/tarjeta aunque cambien las columnas vacías de un tercero a otro
                 k = (campo, clave)
                 vistos.setdefault(k, []).append(e[3])
+                if clave == _CLAVE_DIRECCION:
+                    _dir_pdf.append(e)
                 if campo not in orden_campo:
                     orden_campo.append(campo)
                     orden_clave[campo] = []
@@ -3376,6 +3381,12 @@ def generar_pdf_inconsistencias(titulo_reporte, plantillas, nombre_cliente='', n
                         msgs_unicos = list(dict.fromkeys(vistos[(campo, clave)]))
                         _prefijo = f'{_i}. ' if _numerar else ''
                         filas = [] if clave in _RECOS_SIN_DETALLE else [_fila_resumen(m) for m in msgs_unicos]
+                        if clave == _CLAVE_DIRECCION and _dir_pdf:
+                            _l = _filas_direcciones(_dir_pdf)
+                            if _l is None:
+                                texto = texto + _nota_muchas_direcciones(len(_dir_pdf)); filas = []
+                            else:
+                                filas = _l
                         # Marcador estructurado (no un string): se renderiza como título +
                         # qué significa + acción + mosaico de 3 columnas, en vez de una
                         # lista larga hacia abajo (ver _tarjeta_recomendacion_grupo).
@@ -4990,6 +5001,26 @@ def _fila_resumen(mensaje):
 # Observaciones cuyo texto explicativo es igual para todas las cuentas afectadas.
 # clave interna -> (título, qué significa, acción recomendada)
 # Recomendaciones que en pantalla y PDF muestran solo el mensaje, sin la lista de terceros (el detalle por fila queda marcado en el Excel).
+_CLAVE_DIRECCION = 'Dirección sin estructura adecuada.'
+_MAX_DIRECCIONES_CON_FILA = 10
+
+
+def _filas_direcciones(errores_dir):
+    """Direcciones sin estructura adecuada: si son pocas (hasta 10) devuelve una línea «"valor" — fila N» por cada una; si son muchas devuelve None y la tarjeta
+    solo las nombra e indica que el detalle por fila está en la plantilla marcada y en el reporte (pedido de Andrea, 16-dic-2026)."""
+    if len(errores_dir) > _MAX_DIRECCIONES_CON_FILA:
+        return None
+    lineas = []
+    for e in errores_dir:
+        m = re.search(r'La Dirección "([^"]*)"', str(e[3]))
+        lineas.append(f'{m.group(1) if m else "Dirección"} — fila {e[0]}')
+    return lineas
+
+
+def _nota_muchas_direcciones(n):
+    return f' Son {n} direcciones: el detalle de la fila de cada una está en la plantilla marcada (Excel) y en el reporte descargable.'
+
+
 _RECOS_SIN_DETALLE = {'Calidades tributarias sin diligenciar.', 'Email de Tesorería sin diligenciar.', 'Plantilla sin información bancaria.'}
 
 _GRUPOS_RECOMENDACION = {
@@ -5014,9 +5045,9 @@ _GRUPOS_RECOMENDACION = {
         'Recomendación: Si no se diligencian las calidades tributarias que no son obligatorias, el sistema las interpretará como «No». Esta información se utiliza para determinar y calcular correctamente los impuestos correspondientes.',
         '¿Qué debes hacer? Revisa si alguno de estos terceros cumple con alguna de las calidades tributarias disponibles. Si no aplica ninguna, puedes dejar los campos vacíos. No impide la migración.'),
     'Plantilla sin información bancaria.': (
-        'Plantilla sin información bancaria',
-        'Recomendación: ningún tercero de la plantilla trae Banco, Tipo de cuenta, Número de cuenta ni Email de Tesorería. Sin esta información el sistema no podrá registrar los pagos por transferencia ni enviar las notificaciones de pago a los terceros.',
-        '¿Qué debes hacer? Si tienes la información bancaria de tus terceros, diligencia Banco, Tipo de cuenta y Número de cuenta (los tres juntos) y el Email de Tesorería. Si aún no la tienes, puedes migrar sin ella y completarla después en SINCO. No impide la migración.'),
+        'Plantilla sin información bancaria ni correo de tesorería',
+        'Recomendación: Ningún tercero de la plantilla tiene diligenciados los campos Banco, Tipo de cuenta, Número de cuenta ni Email de Tesorería.',
+        'Te recomendamos completar la información bancaria de los terceros a quienes realizarás pagos por transferencia, ya que estos datos son necesarios para generar los archivos planos de pago. Asimismo, si deseas enviar notificaciones de pago por correo electrónico, diligencia el campo Email de Tesorería. Completar esta información antes de realizar la migración te permitirá evitar registros manuales posteriores en el sistema y optimizar la gestión de pagos. No impide la migración.'),
     'Email de Tesorería sin diligenciar.': (
         'Email de Tesorería sin diligenciar',
         'Recomendación: Si el tercero no tiene registrado un Email de Tesorería, el sistema no podrá enviarle las notificaciones relacionadas con los pagos.',
@@ -5225,12 +5256,15 @@ def _render_recomendaciones(advertencias, titulo="Recomendaciones", intro=None):
 
     grupos = {}
     orden = []
+    dir_errs = []
     for e in advertencias:
-        k = (e[1], e[4])
+        k = ('', e[4]) if e[4] in _RECOS_SIN_DETALLE else (e[1], e[4])      # las recomendaciones sin detalle son UNA sola tarjeta aunque cambie la columna (antes «Calidades tributarias» salía repetida)
         if k not in grupos:
             grupos[k] = []
             orden.append(k)
         grupos[k].append(e[3])
+        if e[4] == _CLAVE_DIRECCION:
+            dir_errs.append(e)
 
     tarjetas = []
     for (campo, clave) in orden:
@@ -5238,8 +5272,15 @@ def _render_recomendaciones(advertencias, titulo="Recomendaciones", intro=None):
         if clave in _GRUPOS_RECOMENDACION:
             titulo_r, que_significa, accion = _GRUPOS_RECOMENDACION[clave]
             filas = [_fila_resumen(m) for m in mensajes_unicos]
+            _sin_det = clave in _RECOS_SIN_DETALLE
+            if clave == _CLAVE_DIRECCION and dir_errs:
+                _l = _filas_direcciones(dir_errs)
+                if _l is None:
+                    que_significa += _nota_muchas_direcciones(len(dir_errs)); filas = []; _sin_det = True
+                else:
+                    filas = _l
             tarjetas.append({'titulo': titulo_r, 'texto': que_significa, 'accion': accion,
-                             'filas': filas, 'mensajes': None, 'n': len(filas), 'sin_detalle': clave in _RECOS_SIN_DETALLE})
+                             'filas': filas, 'mensajes': None, 'n': len(dir_errs) if clave == _CLAVE_DIRECCION and dir_errs else len(filas), 'sin_detalle': _sin_det})
         else:
             titulo_r = _TITULOS_RECOMENDACION_INDIVIDUAL.get(clave, str(clave).rstrip('.'))
             tarjetas.append({'titulo': titulo_r, 'texto': None, 'accion': None,
@@ -7516,17 +7557,30 @@ def validar_centros_costos(df, CIUDADES_DEPTO, exigir_ubicacion_auxiliares=True)
     # CC-17 Recomendación (9-dic-2026, pedido de los consultores): los auxiliares de una plantilla deberían estar en un mismo nivel de codificación
     # (la misma cantidad de dígitos). No bloquea: hay clientes con auxiliares de 4 y de 10 dígitos que SINCO acepta. Se marcan los auxiliares cuya longitud
     # NO es la que predomina (si hay empate, se toma la menor) y el aviso dice cuántos auxiliares hay de cada longitud.
-    _por_largo = {}
+    # Se compara DENTRO de cada grupo (el maestro de primer nivel, los 2 primeros dígitos), no en toda la plantilla: cada grupo puede tener su propia estructura
+    # (por ejemplo «01 OFICINA» con auxiliares de 4 dígitos y «02 PROYECTOS» con auxiliares de 8; es correcto). Cambio del 16-dic-2026, pedido de Andrea.
+    _desc_raiz = {}
+    for _, _r in df.iterrows():
+        _cr = _cod_cc(_r.get('Código', ''))
+        if _cr and len(_cr) == 2 and str(_r.get('Tipo', '')).strip().upper() == 'M':
+            _desc_raiz[_cr] = str(_r.get('Descripción', '')).strip()
+    _grupos_aux = {}
     for _f, _c in _auxiliares_validos:
-        _por_largo[len(_c)] = _por_largo.get(len(_c), 0) + 1
-    if len(_por_largo) > 1:
+        _grupos_aux.setdefault(_c[:2], []).append((_f, _c))
+    for _raiz, _lista in _grupos_aux.items():
+        _por_largo = {}
+        for _f, _c in _lista:
+            _por_largo[len(_c)] = _por_largo.get(len(_c), 0) + 1
+        if len(_por_largo) <= 1:
+            continue
         _predomina = min(_por_largo, key=lambda n: (-_por_largo[n], n))
         _resumen = ', '.join(f'{_por_largo[n]} de {n} dígitos' for n in sorted(_por_largo))
-        for _f, _c in _auxiliares_validos:
+        _nombre_grupo = f'{_raiz} {_desc_raiz[_raiz]}'.strip() if _desc_raiz.get(_raiz) else _raiz
+        for _f, _c in _lista:
             if len(_c) != _predomina:
                 errores.append((_f,'Código','advertencia',
-                    f'💡 El centro de costos auxiliar "{_c}" tiene {len(_c)} dígitos, pero en la plantilla predominan los auxiliares de {_predomina} dígitos ({_resumen}). '
-                    f'Se recomienda unificar los auxiliares en un mismo nivel de codificación (misma cantidad de dígitos). Si la diferencia es intencional, puedes dejarlo así.',
+                    f'💡 El centro de costos auxiliar "{_c}" tiene {len(_c)} dígitos, pero en el grupo «{_nombre_grupo}» predominan los auxiliares de {_predomina} dígitos ({_resumen}). '
+                    f'Se recomienda unificar los auxiliares de este grupo en un mismo nivel de codificación (misma cantidad de dígitos). Si la diferencia es intencional, puedes dejarlo así.',
                     'Auxiliares con distinta cantidad de dígitos'))
 
     return errores
