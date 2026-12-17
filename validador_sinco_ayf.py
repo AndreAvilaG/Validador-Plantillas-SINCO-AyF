@@ -2550,6 +2550,11 @@ FRASES_AMIGABLES = {
         'ocurre': 'El centro de costos no cuelga del maestro del nivel inmediatamente superior: existe un maestro más arriba, pero falta el del nivel intermedio (por ejemplo, está el maestro 01 y el auxiliar 010101, pero no el maestro 0101).',
         'accion': 'Crea el maestro del nivel que falta o corrige el código para que cada nivel cuelgue del inmediatamente superior.',
         'rutas': []},
+    'Cuenta sin maestro padre (hueco en el árbol)': {
+        'titulo': 'Cuenta sin maestro padre (hueco en el árbol)',
+        'ocurre': 'Las siguientes cuentas contables no tienen una cuenta maestra de nivel superior que la agrupe dentro de la estructura del maestro de cuentas contables.',
+        'accion': 'Recomendación: verifica la estructura del código contable e incluye en la plantilla la cuenta maestra de nivel superior que corresponda. Si el código de la cuenta es incorrecto, ajústalo de acuerdo con la estructura jerárquica de tu plan de cuentas.',
+        'rutas': []},
     'Maestro sin maestro padre': {
         'titulo': 'Maestro sin maestro padre',
         'ocurre': 'El centro de costos maestro tiene más de 2 dígitos, pero no existe en la plantilla el maestro del nivel inmediatamente superior.',
@@ -5107,6 +5112,10 @@ _GRUPOS_RECOMENDACION = {
         'en el submódulo de Activos Fijos.',
         'Valida si esta clasificación debe manejarse de forma general en el maestro contable, dejando el detalle individual del bien para su administración '
         'en el submódulo de Activos Fijos.'),
+    'Retención de salarios sin Requiere Base en S': (
+        'Cuenta de retención de salarios sin Requiere Base = S',
+        'Recomendación: la cuenta de retención en la fuente por salarios (pagos laborales) debe llevar Requiere Base = S, porque la retención se calcula sobre una base. En estas cuentas aparece en N o vacío.',
+        '¿Qué debes hacer? Revisa con el cliente cuál es su cuenta de retención de salarios (normalmente «Salarios y pagos laborales», dentro de la 2365, aunque algunos clientes usan otra) y colócale Requiere Base = S.'),
     'Cuenta de impuesto/retención con parámetros incompletos': (
         'Cuentas de impuestos o retenciones con parámetros incompletos',
         'La descripción de estas cuentas está asociada a impuestos o retenciones, pero no tienen completamente diligenciados los parámetros para su cálculo (Requiere Base, % o Base Mínima).',
@@ -7015,9 +7024,21 @@ def validar_puc(df, es_fiscal=False, df_principal=None):
                     errores.append((fila, '%', 'logica',
                         f'❌ La cuenta "{cod}" ({desc}) tiene el % en {str(pct).strip()}. ' + _MSG_TARIFA_ICA,
                         'Tarifa de ICA en por mil.'))
+            # Cuenta de retención por SALARIOS (pagos laborales): normalmente «Salarios y pagos laborales» dentro de la 2365, pero cada cliente puede nombrarla distinto
+            # o tenerla en otro código; por eso se reconoce por descripción (y por estar en 2365 o nombrar la retención). Si Requiere Base no es S, se pide revisar. (17-dic-2026)
+            _desc_u = desc.upper()
+            _es_ret_salarios = (re.search(r'SALARI|SUELDO|PAGOS?\s+LABORAL|NOMINA|NÓMINA|ASALARIAD|RENTAS?\s+DE\s+TRABAJO', _desc_u) is not None
+                                and (cod.startswith('2365') or re.search(r'\bRETE\b|\bRETEN\w*', _desc_u) is not None)
+                                and not re.match(r'\s*PAGOS?\s+(?:DE\s+)?RETEN', _desc_u))
+            _salarios_ya_avisado = False
+            if _es_ret_salarios and req_base != 'S':
+                _salarios_ya_avisado = True
+                errores.append((fila, 'Requiere Base', 'advertencia',
+                    f'💡 La cuenta "{cod}" ({desc}) parece ser la retención de salarios, pero Requiere Base no está en S. Revisa con el cliente y colócale S.',
+                    'Retención de salarios sin Requiere Base en S'))
             if _tipo_imp_row:
                 _faltan = []
-                if req_base != 'S':
+                if req_base != 'S' and not _salarios_ya_avisado:
                     _faltan.append('Requiere Base = S')
                 if vacia(pct):
                     _faltan.append('% (tarifa)')
@@ -7267,9 +7288,9 @@ def validar_puc(df, es_fiscal=False, df_principal=None):
         ancestros = [a for a in todos_codigos if len(a) < len(c) and c.startswith(a)]
         if not ancestros:
             errores.append((fila_c, 'Código', 'formato',
-                f'La cuenta "{c}" no tiene ninguna cuenta maestra (padre) que la agrupe. '
-                f'Falta algún nivel superior en la estructura del PUC. '
-                f'Verifica que la cadena de cuentas maestras que va por encima de ella esté completa.',
+                f'La cuenta "{c}" no tiene una cuenta maestra de nivel superior que la agrupe dentro de la estructura del maestro de cuentas contables. '
+                f'Recomendación: verifica la estructura del código contable e incluye en la plantilla la cuenta maestra de nivel superior que corresponda. '
+                f'Si el código de la cuenta es incorrecto, ajústalo de acuerdo con la estructura jerárquica de tu plan de cuentas.',
                 'Cuenta sin maestro padre (hueco en el árbol)'))
         else:
             padre = max(ancestros, key=len)  # ancestro más cercano
