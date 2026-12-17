@@ -1,4 +1,4 @@
-"""ADA — Portal de gestión y seguimiento (SINCO A&F).
+"""Portal de gestión y seguimiento (SINCO A&F).
 
 Qué es: UNA sola entrada (…/?portal=1) con menú lateral para las dos consultas internas: «Seguimiento de clientes» y «Auditoría de aceptaciones».
 Cada persona entra con el código de SU perfil; el perfil decide qué ve: seguimiento, auditoría y exportar son permisos independientes.
@@ -110,7 +110,7 @@ def html_banda(titulo, subtitulo, logo_erp="", logo_ps=""):
 
 
 def _banda(st, subtitulo):
-    st.markdown(html_banda("ADA — Portal de gestión y seguimiento", subtitulo, _LOGOS["erp"], _LOGOS["ps"]), unsafe_allow_html=True)
+    st.markdown(html_banda("Portal de gestión y seguimiento", subtitulo, _LOGOS["erp"], _LOGOS["ps"]), unsafe_allow_html=True)
 
 
 # ───────────────────────── acceso ─────────────────────────
@@ -133,8 +133,7 @@ def _estilo(st):
     [data-testid="stSidebar"] .stButton > button:hover * { color: #FFFFFF !important; }
     [data-testid="stSidebar"] .stButton > button[kind="primary"] * { color: #1B3A6B !important; }
     [data-testid="stSidebar"] .stButton > button > div { justify-content: flex-start !important; text-align: left; }
-    .ada-marca { font-size: 26px; font-weight: 800; letter-spacing: .5px; margin: 4px 0 0; }
-    .ada-sub { font-size: 13px; color: #C9D8EE; margin: 0 0 18px; line-height: 1.4; }
+    .ada-menu-t { font-size: 12px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: #C9D8EE; margin: 6px 0 12px; padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,.18); }
     .ada-perfil { font-size: 12px; color: #C9D8EE; margin: 14px 0 6px; }
     .ada-titulo { font-size: 26px; font-weight: 700; color: #0F1E36; margin: 0; padding: 0; line-height: 1.2; }
     .ada-desc { font-size: 15px; color: #506078; margin: 4px 0 14px; }
@@ -211,7 +210,7 @@ def _pantalla_de_acceso(st, cfg):
 
 def _barra_lateral(st, sesion, secciones, actual):
     with st.sidebar:
-        st.markdown('<div class="ada-marca">ADA</div><div class="ada-sub">Portal de gestión y seguimiento</div>', unsafe_allow_html=True)
+        st.markdown('<div class="ada-menu-t">Menú</div>', unsafe_allow_html=True)
         for clave, texto, icono in secciones:
             if st.button(texto, icon=icono, key=f"ada_menu_{clave}", type="primary" if clave == actual else "secondary", width="stretch"):
                 if clave != actual:
