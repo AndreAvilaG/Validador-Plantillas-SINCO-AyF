@@ -2845,6 +2845,9 @@ html,body,[class*="css"]{{font-family:'Inter','Segoe UI',sans-serif;font-size:15
     padding:8px 12px!important;
 }}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderFileData"] span{{
+/* Streamlit 1.66: el archivo cargado ahora es stFileChip; sin esto el nombre salía blanco sobre gris claro */
+[data-testid="stSidebar"] .stFileUploader [data-testid="stFileChip"]{{background:#F0FDF4!important;border:1.5px solid #16A34A!important;border-radius:10px!important;}}
+[data-testid="stSidebar"] .stFileUploader [data-testid="stFileChip"] div,[data-testid="stSidebar"] .stFileUploader [data-testid="stFileChip"] span,[data-testid="stSidebar"] .stFileUploader [data-testid="stFileChip"] small,[data-testid="stSidebar"] .stFileUploader [data-testid="stFileChipName"]{{color:#14532D!important;font-weight:600!important;}}
     color:#14532D!important;
     font-size:12px!important;
     font-weight:600!important;

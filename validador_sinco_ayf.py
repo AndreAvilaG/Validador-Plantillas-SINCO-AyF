@@ -262,6 +262,11 @@ div.st-key-nueva_consulta_sb button p{{color:white!important;}}
     background:#F0FDF4!important;border:1.5px solid #16A34A!important;border-radius:10px!important;padding:6px 10px!important;margin-top:6px!important;}}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderFile"] *{{color:#14532D!important;font-size:12px!important;font-weight:600!important;}}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderFileName"]{{color:#14532D!important;}}
+/* Streamlit 1.66 cambió el nombre de los elementos del archivo cargado (stFileChip en vez de stFileUploaderFile): sin estas reglas el nombre salía blanco sobre gris claro */
+[data-testid="stSidebar"] .stFileUploader [data-testid="stFileChip"]{{background:#F0FDF4!important;border:1.5px solid #16A34A!important;border-radius:10px!important;}}
+[data-testid="stSidebar"] .stFileUploader [data-testid="stFileChip"] div,[data-testid="stSidebar"] .stFileUploader [data-testid="stFileChip"] span,[data-testid="stSidebar"] .stFileUploader [data-testid="stFileChip"] small,[data-testid="stSidebar"] .stFileUploader [data-testid="stFileChipName"]{{color:#14532D!important;font-weight:600!important;}}
+/* Las alertas de «Revisa la plantilla…» tienen fondo claro: la regla que pone todo el menú lateral en blanco las dejaba ilegibles (texto blanco sobre rosado) */
+[data-testid="stSidebar"] .alerta-plantilla,[data-testid="stSidebar"] .alerta-plantilla *{{color:#7F1D1D!important;}}
 [data-testid="stSidebar"] [data-testid="stExpander"] details{{background:#1E3A5F!important;border:1px solid #2D4F73!important;border-radius:10px!important;}}
 [data-testid="stSidebar"] [data-testid="stExpander"] summary{{background:#16314F!important;border-radius:10px!important;}}
 [data-testid="stSidebar"] [data-testid="stExpander"] summary *{{color:white!important;fill:white!important;}}
@@ -1027,7 +1032,7 @@ def _alerta_plantilla_incorrecta(nombre_plantilla):
             t = t[len(_prefijo):]
             break
     st.markdown(
-        f'<div style="background:#FEF2F2;border-left:4px solid #DC2626;border-radius:8px;'
+        f'<div class="alerta-plantilla" style="background:#FEF2F2;border-left:4px solid #DC2626;border-radius:8px;'
         f'padding:12px 16px;font-size:13.5px;color:#7F1D1D;line-height:1.6">'
         f'<b>❌ Revisa la plantilla {t}</b><br>'
         f'El archivo no cumple con la estructura requerida para realizar la carga.<br>'
@@ -1049,7 +1054,7 @@ def _es_plantilla_puc_anterior(df):
 def _alerta_plantilla_anterior(nombre_plantilla):
     """Aviso claro cuando el archivo está en la plantilla anterior: no es un error de datos, es el formato del archivo."""
     st.markdown(
-        '<div style="background:#FEF2F2;border-left:4px solid #DC2626;border-radius:8px;'
+        '<div class="alerta-plantilla" style="background:#FEF2F2;border-left:4px solid #DC2626;border-radius:8px;'
         'padding:12px 16px;font-size:13.5px;color:#7F1D1D;line-height:1.6">'
         f'<b>❌ El archivo está en una plantilla anterior ({nombre_plantilla})</b><br>'
         'Sus columnas se llaman <b>Cuenta No., Nombre, Cco, Ter…</b> y la plantilla actual usa <b>Código, Descripción, '
@@ -2547,13 +2552,23 @@ FRASES_AMIGABLES = {
         'rutas': []},
     'Salto de nivel en la codificación': {
         'titulo': 'Salto de nivel en el código del centro de costos',
-        'ocurre': 'El centro de costos no cuelga del maestro del nivel inmediatamente superior: existe un maestro más arriba, pero falta el del nivel intermedio (por ejemplo, está el maestro 01 y el auxiliar 010101, pero no el maestro 0101).',
-        'accion': 'Crea el maestro del nivel que falta o corrige el código para que cada nivel cuelgue del inmediatamente superior.',
+        'ocurre': 'Observación: El código del centro de costos presenta un salto de nivel en su estructura jerárquica. Aunque existe un maestro de nivel superior, no se encontró el maestro del nivel inmediatamente anterior que debe agruparlo.',
+        'accion': 'Recomendación: Verifica la estructura jerárquica de los centros de costos e incorpora el maestro del nivel intermedio que hace falta o ajusta el código del centro de costos, según corresponda.',
         'rutas': []},
     'Cuenta sin maestro padre (hueco en el árbol)': {
         'titulo': 'Cuenta sin maestro padre (hueco en el árbol)',
         'ocurre': 'Las siguientes cuentas contables no tienen una cuenta maestra de nivel superior que la agrupe dentro de la estructura del maestro de cuentas contables.',
         'accion': 'Recomendación: verifica la estructura del código contable e incluye en la plantilla la cuenta maestra de nivel superior que corresponda. Si el código de la cuenta es incorrecto, ajústalo de acuerdo con la estructura jerárquica de tu plan de cuentas.',
+        'rutas': []},
+    'Longitud > 50': {
+        'titulo': 'Descripción de más de 50 caracteres',
+        'ocurre': 'Observación: La descripción supera la longitud máxima permitida de 50 caracteres.',
+        'accion': 'Recomendación: Reduce la descripción a un máximo de 50 caracteres. Puedes utilizar abreviaturas o eliminar palabras que no sean indispensables, procurando conservar el significado y facilitar su identificación en el ERP.',
+        'rutas': []},
+    'Responsable de IVA inválido.': {
+        'titulo': 'Valor no válido en Responsable de IVA',
+        'ocurre': 'Observación: El parámetro registrado en el campo Responsable de IVA no corresponde a los valores permitidos.',
+        'accion': 'Recomendación: Verifica la responsabilidad tributaria del tercero y reemplaza el valor registrado por una de las siguientes opciones:<br>• S: Si el tercero es responsable de IVA.<br>• N: Si el tercero no es responsable de IVA.',
         'rutas': []},
     'Maestro sin maestro padre': {
         'titulo': 'Maestro sin maestro padre',
@@ -6290,6 +6305,12 @@ def validar_terceros(df, tipos_id, bancos, ciudades_depto, ciiu, tributarios=('0
                 if tributarios == ('S', 'N') and val_sn.upper() in ('S', 'N'):
                     errores.append((fila, nombre_sn, 'formato',
                         f'❌ El valor "{val_sn}" en {nombre_sn} debe ir en mayúscula ({val_sn.upper()}), no en minúscula. SINCO no acepta minúsculas en este campo.', f'{nombre_sn} en minúscula.'))
+                elif nombre_sn == 'Responsable de IVA':
+                    errores.append((fila, nombre_sn, 'formato',
+                        f'Observación: El parámetro "{val_sn}" registrado en el campo Responsable de IVA no corresponde a los valores permitidos. '
+                        f'Recomendación: Verifica la responsabilidad tributaria del tercero y reemplaza el valor registrado por una de las siguientes opciones: '
+                        f'{_VERDADERO}: Si el tercero es responsable de IVA. {_FALSO}: Si el tercero no es responsable de IVA.',
+                        f'{nombre_sn} inválido.'))
                 else:
                     errores.append((fila, nombre_sn, 'formato',
                         f'❌ El valor "{val_sn}" no es válido en {nombre_sn}. Usa {_valores_txt}.',
@@ -7467,8 +7488,10 @@ def validar_centros_costos(df, CIUDADES_DEPTO, exigir_ubicacion_auxiliares=True)
                             'Auxiliar sin maestro padre' if tipo == 'A' else 'Maestro sin maestro padre'))
                     elif _ancestros:                # hay un maestro más arriba, pero falta el nivel intermedio: salto de nivel
                         errores.append((fila,'Código','formato',
-                            f'El centro de costos {_quien} "{cod}" salta de nivel: existe el maestro "{_ancestros[-1]}" pero falta el maestro "{padre}" (nivel intermedio). '
-                            f'Cada nivel debe colgar del inmediatamente superior: crea el maestro "{padre}" o corrige el código.',
+                            f'Observación: El código del centro de costos "{cod}" presenta un salto de nivel en su estructura jerárquica. Aunque existe un maestro de nivel superior, '
+                            f'no se encontró el maestro del nivel inmediatamente anterior que debe agruparlo. '
+                            f'Recomendación: Verifica la estructura jerárquica de los centros de costos e incorpora el maestro del nivel intermedio que hace falta o ajusta el código del centro de costos, según corresponda. '
+                            f'Detalle: existe el maestro "{_ancestros[-1]}" pero falta el maestro "{padre}" (nivel intermedio).',
                             'Salto de nivel en la codificación'))
                     elif tipo == 'A':
                         errores.append((fila,'Código','formato',
@@ -7540,7 +7563,9 @@ def validar_centros_costos(df, CIUDADES_DEPTO, exigir_ubicacion_auxiliares=True)
             errores.append((fila,'Descripción','formato','La descripción del centro de costo está vacía. Por favor ingresa el nombre o descripción del centro de costo.','Campo vacío'))
         elif len(desc) > 50:
             errores.append((fila,'Descripción','formato',
-                f'La descripción "{desc[:30]}..." es demasiado larga ({len(desc)} caracteres). El máximo permitido es 50 caracteres. Por favor acórtala.','Longitud > 50'))
+                f'Observación: La descripción supera la longitud máxima permitida de 50 caracteres (tiene {len(desc)}). '
+                f'Recomendación: Reduce la descripción a un máximo de 50 caracteres. Puedes utilizar abreviaturas o eliminar palabras que no sean indispensables, '
+                f'procurando conservar el significado y facilitar su identificación en el ERP.','Longitud > 50'))
 
         # CC-09/10 Tipo
         if vacia(tipo):
@@ -7677,6 +7702,25 @@ def _ciiu_de_la_hoja(contenido):
         return None
 
 
+_CALIDADES_TRIBUTARIAS_SN = ('Gran contribuyente', 'Responsable de IVA', 'Regimen especial', 'Obligado a facturar', 'Auto retenedor', 'Auto retenedor ICA', 'Exento Retención',
+                             'Declarante de renta', 'Profesional independiente', 'Agente retenedor IVA', 'Gran contribuyente de ICA Bogotá', 'Regimen simple de tributacion')
+
+
+def _restaurar_errores_de_excel_en_calidades(df, contenido):
+    """Un error de fórmula de Excel (#N/A, #REF!…) en una calidad tributaria S/N (Responsable de IVA, etc.) llega a pandas como celda VACÍA y solo daba la
+    recomendación «sin diligenciar». Aquí vuelve como texto para que se valide como valor no permitido (que limita la migración). Solo en esas columnas. (18-dic-2026)"""
+    try:
+        for (i, c), texto in _errores_de_excel_en_migracion(contenido).items():
+            if i in df.index and 0 <= c < len(df.columns) and df.columns[c] in _CALIDADES_TRIBUTARIAS_SN:
+                col = df.columns[c]
+                if df[col].dtype != object:
+                    df[col] = df[col].astype(object)
+                df.at[i, col] = texto
+    except Exception:
+        pass
+    return df
+
+
 @st.cache_data(show_spinner="Validando tu plantilla…")
 def _validar_terceros_cacheado(contenido, _tipos_id, _bancos, _ciudades_depto, _ciiu):
     """Ver _validar_puc_principal_cacheado. Los catálogos de referencia llevan
@@ -7686,6 +7730,7 @@ def _validar_terceros_cacheado(contenido, _tipos_id, _bancos, _ciudades_depto, _
     if err:
         return None, err, None
     df, _estructura, _faltan = normalizar_encabezados_terceros(df)
+    df = _restaurar_errores_de_excel_en_calidades(df, contenido)      # #N/A de fórmula en Responsable de IVA y demás S/N: valor no válido (pandas los vuelve vacíos)
     df = _quitar_filas_sin_datos_terceros(df)
     _ciiu = _ciiu_de_la_hoja(contenido) or _ciiu           # el código debe existir en la hoja CIIU del propio archivo; si no se puede leer, se usa el catálogo interno
     errores = list(validar_terceros(df, _tipos_id, _bancos, _ciudades_depto, _ciiu, tributarios=('0', '1') if _estructura == 'SINCO' else ('S', 'N'))) + errores_filas_tras_hueco(df)
