@@ -2,6 +2,12 @@ import streamlit as st
 import re
 from io import BytesIO
 from datetime import datetime
+
+
+def _ahora_colombia():
+    """Fecha y hora actuales en Colombia (UTC-5, sin horario de verano). El servidor de Streamlit Cloud está en UTC: con datetime.now() el PDF decía las 17:29 a las 12:29 de Colombia."""
+    from datetime import timedelta as _td, timezone as _tz
+    return datetime.now(_tz(_td(hours=-5))).replace(tzinfo=None)
 # NOTA: 'import pandas' se movió más abajo (después del primer st.markdown).
 # Es el import más pesado y retrasaba el primer envío al navegador, dejando
 # visible el "skeleton" de carga de Streamlit (barras grises) por más tiempo.
@@ -2551,7 +2557,7 @@ FRASES_AMIGABLES = {
         'accion': 'Escribe el código con 2 dígitos (05, 08, 76…). En Excel: formato de celda «Texto» y vuelve a escribirlo.',
         'rutas': []},
     'Salto de nivel en la codificación': {
-        'titulo': 'Salto de nivel en el código del centro de costos',
+        'titulo': 'Falta el centro de costos maestro del nivel superior',
         'ocurre': 'Observación: El código del centro de costos presenta un salto de nivel en su estructura jerárquica. Aunque existe un maestro de nivel superior, no se encontró el maestro del nivel inmediatamente anterior que debe agruparlo.',
         'accion': 'Recomendación: Verifica la estructura jerárquica de los centros de costos e incorpora el maestro del nivel intermedio que hace falta o ajusta el código del centro de costos, según corresponda.',
         'rutas': []},
@@ -3159,7 +3165,7 @@ def generar_pdf_inconsistencias(titulo_reporte, plantillas, nombre_cliente='', n
         _G_CLARO = _rc.HexColor('#F8FAFC'); _G_BG  = _rc.HexColor('#FAFBFC')
         _NEGRO   = _rc.HexColor('#1E293B')
         _BL = _rc.white
-        _generado = datetime.now().strftime('%d/%m/%Y %H:%M')
+        _generado = _ahora_colombia().strftime('%d/%m/%Y %H:%M')
         _cli  = (nombre_cliente or 'Cliente').strip() or 'Cliente'
         _nit  = (nit_cliente or '').strip()
         _ANCHO = 6.5 * inch   # ancho de contenido consistente en todo el documento
@@ -8333,7 +8339,7 @@ with st.sidebar:
 
         st.markdown('<div style="font-size:12px;color:white;font-weight:600;margin:10px 0 4px 0">📅 Fecha de corte</div>', unsafe_allow_html=True)
         st.markdown('<div style="font-size:11px;color:#93C5FD;margin-bottom:4px">Fecha hasta la cual se migran los saldos. Ningún documento puede quedar con fecha posterior a esta.</div>', unsafe_allow_html=True)
-        fecha_corte_e2 = st.date_input("Fecha de corte", value=datetime.now(), format="DD/MM/YYYY",
+        fecha_corte_e2 = st.date_input("Fecha de corte", value=_ahora_colombia(), format="DD/MM/YYYY",
                                        key=_kup('e2_fecha_corte'), label_visibility="collapsed")
 
         st.markdown("---")

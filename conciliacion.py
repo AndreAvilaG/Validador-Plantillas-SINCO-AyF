@@ -8,6 +8,12 @@ from io import BytesIO
 import base64, re
 from datetime import datetime
 
+
+def _ahora_colombia():
+    """Fecha y hora actuales en Colombia (UTC-5, sin horario de verano). El servidor de Streamlit Cloud está en UTC: con datetime.now() el PDF decía las 17:29 a las 12:29 de Colombia."""
+    from datetime import timedelta as _td, timezone as _tz
+    return datetime.now(_tz(_td(hours=-5))).replace(tzinfo=None)
+
 # ── PDF ──────────────────────────────────────────────────────────────────────
 from reportlab.lib.pagesizes import letter
 from reportlab.lib import colors
@@ -202,7 +208,7 @@ class HeaderFooterCanvas:
 
         canvas.setFillColor(GRIS_TEXTO)
         canvas.setFont('Helvetica', 7)
-        canvas.drawString(18, 12, f'Generado: {datetime.now().strftime("%d/%m/%Y %H:%M")}  |  SINCO A&F — Documento confidencial')
+        canvas.drawString(18, 12, f'Generado: {_ahora_colombia().strftime("%d/%m/%Y %H:%M")}  |  SINCO A&F — Documento confidencial')
         canvas.setFont('Helvetica-Bold', 7)
         canvas.drawRightString(W - 18, 12, f'Página {doc.page}')
 
@@ -597,7 +603,7 @@ def generar_pdf_reporte(resultados, errores_si, errores_mov,
 
     # Fecha generación
     story.append(Paragraph(
-        f'<i>Documento generado el {datetime.now().strftime("%d de %B de %Y a las %H:%M")} — SINCO A&F</i>',
+        f'<i>Documento generado el {_ahora_colombia().strftime("%d de %B de %Y a las %H:%M")} — SINCO A&F</i>',
         ParagraphStyle('fg', fontName='Helvetica-Oblique', fontSize=8,
                       textColor=GRIS_TEXTO, alignment=TA_CENTER)
     ))
@@ -2190,7 +2196,7 @@ def generar_excel(resultados, err_si, err_mov, info_cliente, trm_info, trm_por_t
     nombre   = info_cliente.get('nombre', '')
     nit      = info_cliente.get('nit', '')
     fecha    = info_cliente.get('fecha_corte', '')
-    fecha_imp= datetime.now().strftime('%d/%m/%Y %I:%M:%S %p')
+    fecha_imp= _ahora_colombia().strftime('%d/%m/%Y %I:%M:%S %p')
 
     with pd.ExcelWriter(out, engine='openpyxl') as writer:
         from openpyxl.styles import PatternFill, Font, Alignment, Border, Side
