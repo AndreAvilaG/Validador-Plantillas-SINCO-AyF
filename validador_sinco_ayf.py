@@ -2566,6 +2566,16 @@ FRASES_AMIGABLES = {
         'ocurre': 'Las siguientes cuentas contables no tienen una cuenta maestra de nivel superior que la agrupe dentro de la estructura del maestro de cuentas contables.',
         'accion': 'Recomendación: verifica la estructura del código contable e incluye en la plantilla la cuenta maestra de nivel superior que corresponda. Si el código de la cuenta es incorrecto, ajústalo de acuerdo con la estructura jerárquica de tu plan de cuentas.',
         'rutas': []},
+    'Retención de salarios sin Requiere Base en S': {
+        'titulo': 'Retención de salarios sin requerimiento de base',
+        'ocurre': 'Observación: Las siguientes cuentas contables parecen corresponder a retenciones en la fuente por salarios y pagos laborales; sin embargo, el campo «Requiere base» no está configurado con el valor «S».',
+        'accion': 'Recomendación: Verifica si las cuentas contables relacionadas corresponden a retenciones en la fuente por salarios y pagos laborales. De ser así, registra el valor «S» en el campo «Requiere base» de la plantilla.',
+        'rutas': []},
+    '% sin Requiere Base S': {
+        'titulo': 'Porcentaje diligenciado sin requerimiento de base',
+        'ocurre': 'Observación: Las siguientes cuentas contables tienen un porcentaje diligenciado; sin embargo, el campo «Requiere base» no está configurado con el valor «S».',
+        'accion': 'Recomendación: Si las cuentas contables requieren la aplicación de una tarifa, registra el valor «S» en el campo «Requiere base». De lo contrario, elimina el porcentaje diligenciado en la plantilla.',
+        'rutas': []},
     'Longitud > 50': {
         'titulo': 'Descripción de más de 50 caracteres',
         'ocurre': 'Observación: La descripción supera la longitud máxima permitida de 50 caracteres.',
@@ -6998,7 +7008,8 @@ def validar_puc(df, es_fiscal=False, df_principal=None):
                     'Requiere Base S sin Base Mínima'))
         if not vacia(pct) and req_base != 'S' and not _pct_es_cero(pct):      # un 0 en % sin Requiere Base S no afecta nada: se trata como vacío
             errores.append((fila,'Requiere Base','formato',
-                f'La cuenta "{cod}" tiene % diligenciado pero Requiere Base no está en S. Si la cuenta aplica tarifa, debe marcarse con Requiere Base = S.',
+                f'Observación: La cuenta "{cod}" tiene un porcentaje diligenciado; sin embargo, el campo «Requiere base» no está configurado con el valor «S». '
+                f'Recomendación: Si la cuenta contable requiere la aplicación de una tarifa, registra el valor «S» en el campo «Requiere base». De lo contrario, elimina el porcentaje diligenciado en la plantilla.',
                 '% sin Requiere Base S'))
 
         # ── Cuentas de impuestos/retenciones identificadas por descripción: deben
@@ -7061,7 +7072,8 @@ def validar_puc(df, es_fiscal=False, df_principal=None):
             if _es_ret_salarios and req_base != 'S':
                 _salarios_ya_avisado = True
                 errores.append((fila, 'Requiere Base', 'formato',
-                    f'❌ La cuenta "{cod}" ({desc}) parece ser la retención de salarios, pero Requiere Base no está en S. Revisa con el cliente y colócale S.',
+                    f'Observación: La cuenta "{cod}" ({desc}) parece corresponder a una retención en la fuente por salarios y pagos laborales; sin embargo, el campo «Requiere base» no está configurado con el valor «S». '
+                    f'Recomendación: Verifica si la cuenta contable corresponde a una retención en la fuente por salarios y pagos laborales. De ser así, registra el valor «S» en el campo «Requiere base» de la plantilla.',
                     'Retención de salarios sin Requiere Base en S'))
             if _tipo_imp_row:
                 _faltan = []
