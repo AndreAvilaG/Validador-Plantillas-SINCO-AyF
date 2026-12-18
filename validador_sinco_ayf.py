@@ -2562,7 +2562,7 @@ FRASES_AMIGABLES = {
         'accion': 'Recomendación: Verifica la estructura jerárquica de los centros de costos e incorpora el maestro del nivel intermedio que hace falta o ajusta el código del centro de costos, según corresponda.',
         'rutas': []},
     'Cuenta sin maestro padre (hueco en el árbol)': {
-        'titulo': 'Cuenta sin maestro padre (hueco en el árbol)',
+        'titulo': 'Cuenta contable sin cuenta maestra asociada',
         'ocurre': 'Las siguientes cuentas contables no tienen una cuenta maestra de nivel superior que la agrupe dentro de la estructura del maestro de cuentas contables.',
         'accion': 'Recomendación: verifica la estructura del código contable e incluye en la plantilla la cuenta maestra de nivel superior que corresponda. Si el código de la cuenta es incorrecto, ajústalo de acuerdo con la estructura jerárquica de tu plan de cuentas.',
         'rutas': []},
@@ -7060,8 +7060,8 @@ def validar_puc(df, es_fiscal=False, df_principal=None):
             _salarios_ya_avisado = False
             if _es_ret_salarios and req_base != 'S':
                 _salarios_ya_avisado = True
-                errores.append((fila, 'Requiere Base', 'advertencia',
-                    f'💡 La cuenta "{cod}" ({desc}) parece ser la retención de salarios, pero Requiere Base no está en S. Revisa con el cliente y colócale S.',
+                errores.append((fila, 'Requiere Base', 'formato',
+                    f'❌ La cuenta "{cod}" ({desc}) parece ser la retención de salarios, pero Requiere Base no está en S. Revisa con el cliente y colócale S.',
                     'Retención de salarios sin Requiere Base en S'))
             if _tipo_imp_row:
                 _faltan = []
