@@ -2755,6 +2755,9 @@ def _carga_bloqueada_e4():
         return False
 
 
+VOLVER_EN_MENU = True        # el menú lateral de la Etapa 4 ya trae «Volver al inicio» (debajo de «Nueva Consulta»): el validador no lo repite arriba
+
+
 def render_etapa4(reiniciar_consulta=None):
     _reiniciar = reiniciar_consulta or _reinicio_basico
     """Renderiza la Etapa 4 — Conciliación dentro del Asistente y Validador de Migración."""
@@ -2781,6 +2784,23 @@ html,body,[class*="css"]{{font-family:'Inter','Segoe UI',sans-serif;font-size:15
 [data-testid="stSidebar"] .stButton button:hover {{
     background-color: #4A7FB5 !important;
     border-color: white !important;
+    color: white !important;
+}}
+/* «Volver al inicio» del menú: rojo como en las Etapas 1 a 3 (los demás botones del menú de la Etapa 4 son azul oscuro) */
+[data-testid="stSidebar"] div.st-key-btn_volver_sidebar_e4 .stButton button,
+[data-testid="stSidebar"] div.st-key-btn_volver_sidebar_e4 .stButton button:link,
+[data-testid="stSidebar"] div.st-key-btn_volver_sidebar_e4 .stButton button:visited,
+[data-testid="stSidebar"] div.st-key-btn_volver_sidebar_e4 .stButton button:active,
+[data-testid="stSidebar"] div.st-key-btn_volver_sidebar_e4 button {{
+    background-color: #FF4B4B !important;
+    border: 1px solid #FF4B4B !important;
+    color: white !important;
+    font-weight: 400 !important;
+}}
+[data-testid="stSidebar"] div.st-key-btn_volver_sidebar_e4 .stButton button:hover,
+[data-testid="stSidebar"] div.st-key-btn_volver_sidebar_e4 button:hover {{
+    background-color: #FF0000 !important;
+    border-color: #FF0000 !important;
     color: white !important;
 }}
 [data-testid="stSidebar"] .stFileUploader section > div{{background:transparent!important;}}
@@ -2907,10 +2927,10 @@ html,body,[class*="css"]{{font-family:'Inter','Segoe UI',sans-serif;font-size:15
         st.markdown("### 📁 Módulos Operativos")
         st.markdown('<p style="font-size:13px;color:#BFDBFE;margin:-8px 0 4px 0">Descarga estos informes desde SINCO ERP</p>', unsafe_allow_html=True)
         st.markdown('<p style="font-size:12px;color:#94A3B8;margin:6px 0 2px 0">📄 <b style="color:white">Informe Cuentas por Cobrar</b></p>', unsafe_allow_html=True)
-        st.markdown('<p style="font-size:11px;color:#64748B;margin:-4px 0 4px 0;font-style:italic">📍 A&F / Cuentas por Pagar / Informes / Informe de Cuentas por Pagar</p>', unsafe_allow_html=True)
+        st.markdown('<p style="font-size:11px;color:#64748B;margin:-4px 0 4px 0">📍 A&F / Cuentas por Pagar / Informes / Informe de Cuentas por Pagar</p>', unsafe_allow_html=True)
         archivo_cxc=st.file_uploader("📂 Cargar archivo (.xlsx)", type=['xlsx'], key=f'up_cxc_{_uc}', disabled=_carga_bloqueada_e4())
         st.markdown('<p style="font-size:12px;color:#94A3B8;margin:8px 0 2px 0">📄 <b style="color:white">Informe Cuentas por Pagar</b></p>', unsafe_allow_html=True)
-        st.markdown('<p style="font-size:11px;color:#64748B;margin:-4px 0 4px 0;font-style:italic">📍 A&F / Cuentas por Pagar / Informes / Informe de Cuentas por Pagar</p>', unsafe_allow_html=True)
+        st.markdown('<p style="font-size:11px;color:#64748B;margin:-4px 0 4px 0">📍 A&F / Cuentas por Pagar / Informes / Informe de Cuentas por Pagar</p>', unsafe_allow_html=True)
         archivo_cxp=st.file_uploader("📂 Cargar archivo (.xlsx)", type=['xlsx'], key=f'up_cxp_{_uc}', disabled=_carga_bloqueada_e4())
         st.markdown("### 📁 Plantillas Contables")
         st.markdown('<p style="font-size:13px;color:#BFDBFE;margin:-8px 0 4px 0">Plantillas para cargar en SINCO ERP</p>', unsafe_allow_html=True)
@@ -2922,7 +2942,7 @@ html,body,[class*="css"]{{font-family:'Inter','Segoe UI',sans-serif;font-size:15
         st.markdown("### 👥 Maestro de Terceros")
         st.markdown('<p style="font-size:13px;color:#BFDBFE;margin:-8px 0 4px 0">Opcional — enriquece nombres de terceros</p>', unsafe_allow_html=True)
         st.markdown('<p style="font-size:12px;color:#94A3B8;margin:6px 0 2px 0">📄 <b style="color:white">Maestro de Terceros</b></p>', unsafe_allow_html=True)
-        st.markdown('<p style="font-size:11px;color:#64748B;margin:-4px 0 4px 0;font-style:italic">📍 A&F / Cuentas por Pagar / Informes / Informe de Terceros</p>', unsafe_allow_html=True)
+        st.markdown('<p style="font-size:11px;color:#64748B;margin:-4px 0 4px 0">📍 A&F / Cuentas por Pagar / Informes / Informe de Terceros</p>', unsafe_allow_html=True)
         archivo_maestro=st.file_uploader("📂 Cargar archivo (.xlsx)", type=['xlsx'], key=f'up_maestro_{_uc}', disabled=_carga_bloqueada_e4())
         st.markdown("---")
         aplica_me = st.checkbox("¿Aplica moneda extranjera?", value=False, key=f'chk_me_{_uc}')
@@ -2932,10 +2952,10 @@ html,body,[class*="css"]{{font-family:'Inter','Segoe UI',sans-serif;font-size:15
             st.markdown("### 📁 Módulos Operativos")
             st.markdown('<p style="font-size:13px;color:#BFDBFE;margin:-8px 0 4px 0">Descarga estos informes desde SINCO ERP</p>', unsafe_allow_html=True)
             st.markdown('<p style="font-size:12px;color:#94A3B8;margin:6px 0 2px 0">📄 <b style="color:white">Informe Cuentas por Cobrar</b></p>', unsafe_allow_html=True)
-            st.markdown('<p style="font-size:11px;color:#64748B;margin:-4px 0 4px 0;font-style:italic">📍 A&F / Cuentas por Pagar / Informes / Informe de Cuentas por Pagar</p>', unsafe_allow_html=True)
+            st.markdown('<p style="font-size:11px;color:#64748B;margin:-4px 0 4px 0">📍 A&F / Cuentas por Pagar / Informes / Informe de Cuentas por Pagar</p>', unsafe_allow_html=True)
             archivo_cxc_me=st.file_uploader("📂 Cargar archivo (.xlsx)", type=['xlsx'], key=f'up_cxc_me_{_uc}', disabled=_carga_bloqueada_e4())
             st.markdown('<p style="font-size:12px;color:#94A3B8;margin:8px 0 2px 0">📄 <b style="color:white">Informe Cuentas por Pagar</b></p>', unsafe_allow_html=True)
-            st.markdown('<p style="font-size:11px;color:#64748B;margin:-4px 0 4px 0;font-style:italic">📍 A&F / Cuentas por Pagar / Informes / Informe de Cuentas por Pagar</p>', unsafe_allow_html=True)
+            st.markdown('<p style="font-size:11px;color:#64748B;margin:-4px 0 4px 0">📍 A&F / Cuentas por Pagar / Informes / Informe de Cuentas por Pagar</p>', unsafe_allow_html=True)
             archivo_cxp_me=st.file_uploader("📂 Cargar archivo (.xlsx)", type=['xlsx'], key=f'up_cxp_me_{_uc}', disabled=_carga_bloqueada_e4())
             st.markdown("### 📁 Plantillas Contables")
             st.markdown('<p style="font-size:13px;color:#BFDBFE;margin:-8px 0 4px 0">Plantillas para cargar en SINCO ERP</p>', unsafe_allow_html=True)
@@ -2949,6 +2969,8 @@ html,body,[class*="css"]{{font-family:'Inter','Segoe UI',sans-serif;font-size:15
         st.button('🔄 Nueva Consulta', use_container_width=True,
                       help='Limpiar todos los archivos y comenzar de nuevo',
                       key='btn_reiniciar_sidebar_e4', on_click=_reiniciar, args=(ETAPA4,))
+        st.button('← Volver al inicio', use_container_width=True, type="primary",          # abajo del menú, debajo de «Nueva Consulta», como en las Etapas 1 a 3
+                      key='btn_volver_sidebar_e4', on_click=_reiniciar, args=(None,))
 
 
     # ─────────────────────────────────────────────────────────────────────────────
@@ -3208,7 +3230,7 @@ html,body,[class*="css"]{{font-family:'Inter','Segoe UI',sans-serif;font-size:15
                 st.markdown('**Agregar cuentas adicionales**')
                 # Opción 1: Cargar desde Excel de SINCO ERP
                 with st.expander("📄 Cargar desde Excel de Cuentas Cruce (SINCO ERP)", expanded=False):
-                    st.markdown('<p style="font-size:12px;color:#64748B;font-style:italic">📍 Financiero / Contabilidad / Configuración / Cuentas Contables / Cuentas Cruce</p>', unsafe_allow_html=True)
+                    st.markdown('<p style="font-size:12px;color:#64748B">📍 Financiero / Contabilidad / Configuración / Cuentas Contables / Cuentas Cruce</p>', unsafe_allow_html=True)
                     archivo_excel_cruce = st.file_uploader("Selecciona el Excel", type=['xlsx'], key=f'up_excel_cruce_{_uc}')
                     if archivo_excel_cruce is not None:
                         _cuentas_excel, _error_excel = leer_cuentas_cruce_excel(archivo_excel_cruce)
@@ -3539,7 +3561,7 @@ html,body,[class*="css"]{{font-family:'Inter','Segoe UI',sans-serif;font-size:15
                 with col_add_me:
                     st.markdown('**Agregar cuentas adicionales**')
                     with st.expander("📄 Cargar desde Excel de Cuentas Cruce (SINCO ERP)", expanded=False, key='exp_cruce_me'):
-                        st.markdown('<p style="font-size:12px;color:#64748B;font-style:italic">📍 Financiero / Contabilidad / Configuración / Cuentas Contables / Cuentas Cruce</p>', unsafe_allow_html=True)
+                        st.markdown('<p style="font-size:12px;color:#64748B">📍 Financiero / Contabilidad / Configuración / Cuentas Contables / Cuentas Cruce</p>', unsafe_allow_html=True)
                         archivo_excel_cruce_me = st.file_uploader("Selecciona el Excel", type=['xlsx'], key=f'up_excel_cruce_me_{_uc}')
                         if archivo_excel_cruce_me is not None:
                             _cuentas_excel_me, _error_excel_me = leer_cuentas_cruce_excel(archivo_excel_cruce_me)

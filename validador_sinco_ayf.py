@@ -2609,9 +2609,9 @@ FRASES_AMIGABLES = {
         'accion': 'Consulta la hoja CIUDADES-DEPARTAMENTOS de la plantilla y corrige el dato.',
         'rutas': []},
     'Cuenta antes de su maestra': {
-        'titulo': 'Cuenta antes de su maestra',
-        'ocurre': 'Estas cuentas están en la plantilla antes que su maestra. La migración va desde la clase hasta las cuentas auxiliares: la maestra debe ir antes de sus cuentas hijas.',
-        'accion': 'Ordena la hoja por la columna Código, de menor a mayor, para que cada maestra quede antes de sus cuentas hijas.',
+        'titulo': 'Cuenta contable ubicada antes de su cuenta maestra',
+        'ocurre': 'Observación: Las siguientes cuentas contables aparecen en la plantilla en una fila anterior a la de su cuenta maestra. La cuenta maestra debe registrarse primero, porque la migración procesa la estructura en orden jerárquico, desde la clase hasta las cuentas auxiliares.',
+        'accion': 'Recomendación: Ordena las filas de la plantilla por la columna «Código», de menor a mayor, para que cada cuenta maestra quede antes de las cuentas que agrupa.',
         'rutas': [],
     },
     'Cuenta que salta un nivel': {
@@ -7394,8 +7394,9 @@ def validar_puc(df, es_fiscal=False, df_principal=None):
             continue
         if _fila_cod[_padre] > _fila_c:
             errores.append((_fila_c, 'Código', 'logica',
-                f'❌ La cuenta "{_c}" ({_desc_cod[_c]}) está en la fila {_fila_c}, antes que su maestra "{_padre}" ({_desc_cod[_padre]}, fila {_fila_cod[_padre]}). '
-                f'La migración va desde la clase hasta las cuentas auxiliares: la maestra debe ir antes de sus cuentas hijas. Ordena la hoja por la columna Código, de menor a mayor.',
+                f'Observación: La cuenta "{_c}" ({_desc_cod[_c]}) está en la fila {_fila_c}, antes que su cuenta maestra "{_padre}" ({_desc_cod[_padre]}, fila {_fila_cod[_padre]}). '
+                f'La cuenta maestra debe registrarse primero, porque la migración procesa la estructura en orden jerárquico, desde la clase hasta las cuentas auxiliares. '
+                f'Recomendación: Ordena las filas de la plantilla por la columna «Código», de menor a mayor, para que cada cuenta maestra quede antes de las cuentas que agrupa.',
                 'Cuenta antes de su maestra'))
         _esperado = 2 if len(_padre) == 1 else len(_padre) + 2
         if len(_c) > _esperado and len(_c) != _largo_habitual[len(_padre)]:
@@ -8063,6 +8064,28 @@ _RECURSOS = {
     'saldos_iniciales': ('Plantilla_Saldos_Iniciales.xlsx', 'Ejemplo_Saldos_Iniciales.xlsx'),
     'movimientos': ('Plantilla_Movimientos.xlsx', 'Ejemplo_Movimientos.xlsx'),
 }
+# Recomendaciones de diligenciamiento (pedido de Andrea, 21-dic-2026): se muestran en el cuadro de las Etapas 2 y 3 como primera sección, antes de la plantilla en blanco y el ejemplo.
+_INTRO_RECOMENDACIONES = 'Antes de diligenciar la plantilla, ten en cuenta las siguientes recomendaciones:'
+_RECOMENDACIONES_RECURSOS = {
+    'saldos_cxp': (
+        'Incluye los saldos pendientes de pago a proveedores (cuenta 22) y contratistas (cuenta 2320), discriminados por tercero y factura, que no fueron pagados en el sistema anterior y cuyo pago se realizará desde SINCO ERP.',
+        'Puedes incluir los saldos de anticipos a proveedores pendientes de amortizar (cuenta 1330), los cuales deben registrarse con valores negativos.',
+        'Ten en cuenta que la migración de esta plantilla no genera afectación contable; únicamente actualiza los saldos del módulo de Cuentas por Pagar.',
+        'Si manejas saldos en diferentes monedas, diligencia una plantilla independiente para cada una.'),
+    'saldos_cxc': (
+        'Incluye los saldos pendientes de recaudo del sistema anterior, discriminados por deudor y factura, cuyo recaudo se realizará desde SINCO ERP.',
+        'Ten en cuenta que la migración de esta plantilla no genera afectación contable; únicamente actualiza los saldos del módulo de Facturación y Cartera Administrativa.',
+        'Si manejas saldos en diferentes monedas, diligencia una plantilla independiente para cada una.'),
+    'saldos_iniciales': (
+        'Saldo con el cual se va a iniciar en Sinco ERP, dicho de otra forma, es el saldo final de todas las cuentas de balance a 31 de diciembre del año inmediatamente anterior a la puesta en productivo.',
+        'Si se manejan cuentas de orden también se incluyen en ésta plantilla.',
+        'Se migra a nivel de cuentas auxiliares y detallado por tercero, por cuenta contable y por centro de costos (según las características de cada cuenta).'),
+    'movimientos': (
+        'Incluye la totalidad de los movimientos contables, discriminados por mes y documento, desde el 1 de enero hasta el último día del mes anterior a la puesta en operación de SINCO ERP.',
+        'Homologa los tipos de documento del sistema anterior con los configurados en el maestro de tipos de documento de SINCO ERP.',
+        'Incluye los movimientos de cuentas por pagar y cuentas por cobrar, garantizando que los saldos contables coincidan con los módulos de Cuentas por Pagar y Facturación y Cartera Administrativa, respectivamente.',
+        'Si manejas movimientos en diferentes monedas, diligencia una plantilla independiente para cada una.'),
+}
 # Qué ofrece el cuadro en cada etapa, en el orden en que aparece (el de los cargadores del menú lateral).
 _ORDEN_RECURSOS = {
     1: ('multiples_libros', 'puc_principal', 'puc_fiscal', 'terceros', 'centros_costos'),
@@ -8137,6 +8160,12 @@ _CSS_MODAL_VIDEOS_E1 = """<style>
 @C .v1-sec { display:flex; align-items:flex-start; gap:12px; font-size:16px; color:#1B3A6B; line-height:1.35; padding-bottom:14px; }
 @C .v1-n { display:inline-flex; align-items:center; justify-content:center; flex:0 0 28px; width:28px; height:28px; border-radius:14px; background:#2A64B0; color:#FFFFFF; font-weight:700; font-size:14px; }
 @C .v1-sub { color:#506078; font-weight:400; font-size:14px; }
+@C .rec-card { background:#FFFFFF; border:1px solid #D5E0EE; border-radius:14px; padding:16px 18px 10px; margin-bottom:14px; }
+@C .rec-intro { color:#334155; font-size:14.5px; margin:0 0 8px; }
+@C .rec-lista { list-style:none; margin:0; padding:0; }
+@C .rec-lista li { display:flex; gap:10px; align-items:flex-start; color:#334155; font-size:14.5px; line-height:1.45; padding:5px 0 7px; }
+@C .rec-lista li::before { content:"✓"; flex:0 0 20px; width:20px; height:20px; box-sizing:border-box; border:1.5px solid #4A7FB5; border-radius:50%; color:#4A7FB5; font-size:11px; font-weight:700;
+                           display:inline-flex; align-items:center; justify-content:center; margin-top:1px; }
 @C .rec-sinvideo { background:#E8EEF7; border:1px dashed #AFC1DA; border-radius:12px; padding:16px 20px; color:#506078; font-size:14.5px; margin-bottom:14px; }
 @C [data-testid="stHorizontalBlock"] { gap:16px !important; }
 @C .st-key-rec_blanco, @C .st-key-rec_ejemplo { background:#FFFFFF; border:1px solid #D5E0EE; border-radius:14px; padding:14px 16px; gap:8px !important; height:100%; }
@@ -8177,9 +8206,17 @@ def _modal_recursos(etapa=1, clave_inicial=None):
         n = etiquetas.index(elegido)
         clave, info = opciones[n]
         descripcion = f' <span class="v1-sub">— {_html.escape(info["descripcion"])}</span>' if info.get('descripcion') else ''
-        sin_seccion_video = etapa in (2, 3) and not info.get('url')          # Etapas 2 y 3 no tienen videos: solo plantilla y ejemplo (numerados 1 y 2)
+        sin_seccion_video = etapa in (2, 3) and not info.get('url')          # Etapas 2 y 3 no tienen videos: recomendaciones, plantilla y ejemplo (numerados 1, 2 y 3)
+        recomendaciones = _RECOMENDACIONES_RECURSOS.get(clave) if etapa in (2, 3) else None
+        paso_actual = 0
+        if recomendaciones:
+            paso_actual += 1
+            st.markdown(f'<div class="v1-sec"><span class="v1-n">{paso_actual}</span><span><b>Recomendaciones de diligenciamiento</b></span></div>'
+                        f'<div class="rec-card"><div class="rec-intro">{_html.escape(_INTRO_RECOMENDACIONES)}</div><ul class="rec-lista">'
+                        + ''.join(f'<li><span>{_html.escape(r)}</span></li>' for r in recomendaciones) + '</ul></div>', unsafe_allow_html=True)
         if not sin_seccion_video:
-            st.markdown(f'<div class="v1-sec"><span class="v1-n">1</span><span><b>Video explicativo</b>{descripcion}</span></div>', unsafe_allow_html=True)
+            paso_actual += 1
+            st.markdown(f'<div class="v1-sec"><span class="v1-n">{paso_actual}</span><span><b>Video explicativo</b>{descripcion}</span></div>', unsafe_allow_html=True)
             if info.get('url'):
                 with st.container(key="videos_e1_player"):
                     _renderizar_video_ayuda(info['url'])
@@ -8187,8 +8224,8 @@ def _modal_recursos(etapa=1, clave_inicial=None):
                 st.markdown('<div class="rec-sinvideo">Aún no hay video para esta plantilla. Mientras tanto, descarga la plantilla y revisa el ejemplo.</div>', unsafe_allow_html=True)
         if clave in _RECURSOS:
             col_blanco, col_ejemplo = st.columns(2)
-            for col, indice, paso, titulo, sub, llave, etiqueta in ((col_blanco, 0, '1' if sin_seccion_video else '2', 'Plantilla en blanco', 'Archivo oficial para diligenciar', 'blanco', '⬇ Descargar plantilla'),
-                                                                     (col_ejemplo, 1, '2' if sin_seccion_video else '3', 'Ejemplo', 'Referencia para aprender', 'ejemplo', '⬇ Descargar ejemplo')):
+            for col, indice, paso, titulo, sub, llave, etiqueta in ((col_blanco, 0, str(paso_actual + 1), 'Plantilla en blanco', 'Archivo oficial para diligenciar', 'blanco', '⬇ Descargar plantilla'),
+                                                                     (col_ejemplo, 1, str(paso_actual + 2), 'Ejemplo', 'Referencia para aprender', 'ejemplo', '⬇ Descargar ejemplo')):
                 with col:
                     with st.container(key="rec_" + llave):
                         st.markdown(f'<div class="v1-sec"><span class="v1-n">{paso}</span><span><b>{titulo}</b><br><span class="v1-sub">{sub}</span></span></div>', unsafe_allow_html=True)
@@ -8549,16 +8586,17 @@ def _boton_cerrar_etapa(key, on_click, args=()):
 
 
 if etapa_sel == "Etapa 4 — Conciliación":
-    # Botón para volver al inicio. Se agrega ANTES de renderizar la conciliación,
-    # porque esta detiene la ejecución (st.stop) mientras faltan archivos.
-    with st.sidebar:
-        st.markdown("---")
-        st.button("← Volver al inicio", use_container_width=True, type="primary", key="volver_e4",
-                  on_click=_reiniciar_consulta, args=(None,))
+    # «Volver al inicio»: lo trae conciliacion.py en su menú, abajo (debajo de «Nueva Consulta», como en las Etapas 1 a 3). Solo si ese archivo es de una
+    # versión anterior se pone aquí, ANTES de renderizar la conciliación, porque esta detiene la ejecución (st.stop) mientras faltan archivos.
     # Etapa 4 integrada: la conciliación se ejecuta directamente en esta app
     # (módulo conciliacion.py), sin redireccionar a una pestaña externa.
     import conciliacion
     import inspect as _inspect
+    if not getattr(conciliacion, 'VOLVER_EN_MENU', False):      # conciliacion.py de una versión anterior: no trae el botón en su menú, se pone aquí (como antes)
+        with st.sidebar:
+            st.markdown("---")
+            st.button("← Volver al inicio", use_container_width=True, type="primary", key="volver_e4",
+                      on_click=_reiniciar_consulta, args=(None,))
     if 'reiniciar_consulta' in _inspect.signature(conciliacion.render_etapa4).parameters:
         conciliacion.render_etapa4(reiniciar_consulta=_reiniciar_consulta)
     else:                                              # conciliacion.py de una versión anterior: conserva su propio reinicio
