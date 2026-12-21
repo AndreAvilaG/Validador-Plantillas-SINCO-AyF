@@ -255,6 +255,9 @@ div.st-key-nueva_consulta_sb button p{{color:white!important;}}
     background:{C_BG}!important;border-color:{C_DARK}!important;box-shadow:0 2px 8px rgba(27,58,107,0.2)!important;}}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"] span{{
     color:{C_DARK}!important;font-size:13px!important;font-weight:700!important;}}
+/* «Subir archivo» centrado en el recuadro (igual que en la Etapa 4): el contenedor del ícono y el texto se centra, antes quedaba hacia la izquierda */
+[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"]{{display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;width:100%!important;}}
+[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"] div{{display:flex!important;align-items:center!important;gap:8px!important;}}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"] small{{display:none!important;}}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"] span{{font-size:0!important;}}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"] span::before{{content:"";display:inline-block;width:20px;height:20px;margin-right:8px;vertical-align:middle;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%231B3A6B' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 16V4'/%3E%3Cpath d='m7 9 5-5 5 5'/%3E%3Cpath d='M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3'/%3E%3C/svg%3E") center/contain no-repeat;}}
@@ -1466,6 +1469,88 @@ def _aviso_marcas_quitadas(quitadas):
     miles = lambda n: f'{n:,}'.replace(',', '.')
     detalle = '; '.join(f'<b>{p}</b>: {miles(c)} comentarios y {miles(k)} celdas con color' for p, c, k in filas)
     return f'<br>🧹 Quitamos los comentarios y colores de las filas de datos ({detalle}).'
+
+
+def dejar_libro_como_excel(contenido):
+    """Bytes del archivo «lista para migrar» escrito como lo guarda Excel, porque el importador de SINCO ERP rechazó con «Formato de archivo incorrecto: las siguientes columnas no se encuentran en
+    plantilla» un archivo de Centros de Costos cuyas columnas SÍ estaban (21-dic-2026; el mismo contenido pegado en la plantilla oficial sí migró). Lo que lo diferenciaba de la plantilla oficial:
+      · los textos iban «en línea» (t="inlineStr", como los escribe openpyxl) y no en sharedStrings.xml como los guarda Excel: se pasan a sharedStrings.xml (solo textos simples; el resto no se toca);
+      · quedaba un vínculo a OTRO libro (xl/externalLinks + el nombre definido TERCEROS = '[1]Informe de terceros'!…): se quita si ninguna hoja usa ese nombre;
+      · fullCalcOnLoad="1" (pide recalcular al abrir): se quita.
+    No cambia ningún valor ni formato de celda. Si algo falla, o no hay nada que ajustar, devuelve los MISMOS bytes."""
+    import zipfile
+    try:
+        zi = zipfile.ZipFile(BytesIO(contenido))
+        nombres = zi.namelist()
+        hojas = [n for n in nombres if re.fullmatch(r'xl/worksheets/sheet\d+\.xml', n)]
+        hay_inline = any(b'inlineStr' in zi.read(n) for n in hojas)
+        ya_tiene_sst = 'xl/sharedStrings.xml' in nombres
+        wb_xml = zi.read('xl/workbook.xml').decode('utf-8') if 'xl/workbook.xml' in nombres else ''
+        con_vinculo = any(n.startswith('xl/externalLinks/') for n in nombres)
+        if not ((hay_inline and not ya_tiene_sst) or con_vinculo or 'fullCalcOnLoad' in wb_xml):
+            return contenido
+        quitar_vinculos = False
+        if con_vinculo:
+            ext = [m for m in re.finditer(r'<definedName\b[^>]*\bname="([^"]+)"[^>]*>([^<]*)</definedName>', wb_xml)]
+            con_externo = [m.group(1) for m in ext if re.search(r"\[\d+\]", m.group(2))]
+            otras = [m for m in ext if m.group(1) not in con_externo and re.search(r"\[\d+\]", m.group(2))]
+            uso = any(re.search(rb'\b' + re.escape(nm.encode()) + rb'\b', zi.read(n)) for nm in con_externo for n in hojas)
+            quitar_vinculos = not uso and not otras
+        textos, indice, nuevas = [], {}, {}
+        if hay_inline and not ya_tiene_sst:
+            for n in hojas:
+                xml = zi.read(n).decode('utf-8')
+                def _a_compartida(m):
+                    atributos, interior = m.group(1), m.group(2)
+                    simple = re.fullmatch(r'<is><t(?: xml:space="preserve")?>([^<]*)</t></is>', interior)
+                    if not simple:
+                        return m.group(0)
+                    t = simple.group(1)
+                    if t not in indice:
+                        indice[t] = len(textos)
+                        textos.append(t)
+                    return f'<c{atributos.replace(" t=\"inlineStr\"", " t=\"s\"")}><v>{indice[t]}</v></c>'
+                nuevo_xml = re.sub(r'<c((?:\s[^>]*?)?\st="inlineStr"[^>]*)>(<is>.*?</is>)</c>', _a_compartida, xml, flags=re.S)
+                if nuevo_xml != xml:
+                    nuevas[n] = nuevo_xml.encode('utf-8')
+        salida = BytesIO()
+        with zipfile.ZipFile(salida, 'w', zipfile.ZIP_DEFLATED) as zo:
+            for item in zi.infolist():
+                n = item.filename
+                if quitar_vinculos and n.startswith('xl/externalLinks/'):
+                    continue
+                dato = nuevas[n] if n in nuevas else zi.read(n)
+                if n == 'xl/workbook.xml':
+                    t = dato.decode('utf-8').replace(' fullCalcOnLoad="1"', '')
+                    if quitar_vinculos:
+                        t = re.sub(r'<externalReferences>.*?</externalReferences>', '', t, flags=re.S)
+                        t = re.sub(r'<definedName\b[^>]*>[^<]*\[\d+\][^<]*</definedName>', '', t)
+                        t = t.replace('<definedNames></definedNames>', '').replace('<definedNames />', '')
+                    dato = t.encode('utf-8')
+                elif quitar_vinculos and n == 'xl/_rels/workbook.xml.rels':
+                    dato = re.sub(r'<Relationship\b[^>]*externalLink[^>]*/>', '', dato.decode('utf-8')).encode('utf-8')
+                elif quitar_vinculos and n == '[Content_Types].xml':
+                    dato = re.sub(r'<Override\b[^>]*externalLink[^>]*/>', '', dato.decode('utf-8')).encode('utf-8')
+                elif nuevas and textos and n == '[Content_Types].xml':
+                    pass
+                if textos and n == '[Content_Types].xml':
+                    dato = dato.decode('utf-8').replace('</Types>', '<Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/></Types>').encode('utf-8')
+                if textos and n == 'xl/_rels/workbook.xml.rels':
+                    dato = dato.decode('utf-8').replace('</Relationships>', '<Relationship Id="rIdSst1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/sharedStrings" Target="sharedStrings.xml"/></Relationships>').encode('utf-8')
+                zo.writestr(item, dato)
+            if textos:
+                cuerpo = ''.join('<si><t' + (' xml:space="preserve"' if t != t.strip() else '') + '>' + t + '</t></si>' for t in textos)
+                zo.writestr('xl/sharedStrings.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" count="' + str(len(textos)) + '" uniqueCount="' + str(len(textos)) + '">' + cuerpo + '</sst>')
+        return salida.getvalue()
+    except Exception as _e:
+        import logging
+        logging.getLogger('validador').warning('No se pudo dejar el libro como lo guarda Excel: %s', _e)
+        return contenido
+
+
+@st.cache_data(show_spinner=False)
+def _como_excel_cacheado(contenido):
+    return dejar_libro_como_excel(contenido)
 
 
 def _preparar_lista_para_migrar(datos, tipo=None):
@@ -4890,6 +4975,7 @@ def _bloque_listas_para_migrar(listas, etapa):
         _espacios_quitados.append((_etq, _esp))
         _datos, _conteo, _hojas = _preparar_lista_para_migrar(_datos_item, None if _tipo_item == 'terceros' else _tipo_item)
         _datos, _n_com, _n_col = _sin_marcas_cacheado(_datos)           # la plantilla lista para migrar va sin comentarios ni colores (menos los encabezados)
+        _datos = _como_excel_cacheado(_datos)                           # textos en sharedStrings, sin vínculos a otros libros (el importador rechazó el archivo tal como lo deja openpyxl)
         preparadas.append((_etq, _nombre, _datos, _conteo, _hojas))
         quitadas_marcas.append((_etq, _n_com, _n_col))
     aviso_formato = (_aviso_formato_numero([(_e, _c) for _e, _n, _d, _c, _h in preparadas]) + _aviso_espacios_telefonos(_espacios_quitados) + _aviso_hojas_migracion([(_e, _h) for _e, _n, _d, _c, _h in preparadas]))   # sin aviso de comentarios/colores quitados (pedido de Andrea, 10-dic-2026)
@@ -6165,8 +6251,8 @@ def validar_terceros(df, tipos_id, bancos, ciudades_depto, ciiu, tributarios=('0
                 if _mail and not _correo_valido(_mail):
                     errores.append((fila, _etq_correo, 'formato', f'❌ {_MSG_CORREO_INVALIDO} Valor encontrado: "{_mail}".', _clave_correo))
         # Reglas del archivo de validaciones de MigracionTercero (4-dic-2026): todas DATO INVÁLIDO, con los mensajes de Andrea
-        if c_email_cp is not None and _v(row, c_email_cp) == '':
-            errores.append((fila, 'Email contacto principal', 'formato', f'❌ {_MSG_T_EMAIL_CP_VACIO}', 'Email contacto principal obligatorio.'))
+        # 21-dic-2026 (Andrea): el Email contacto principal NO es obligatorio en SINCO ERP (se retiró la alerta «Email del contacto principal obligatorio»); vacío es válido,
+        # y si viene diligenciado se valida su estructura más arriba («Email contacto principal inválido.»).
         if c_email_tes is not None and len(_v(row, c_email_tes)) > 100:
             errores.append((fila, 'Email Tesorería', 'formato', f'❌ {_MSG_T_EMAIL_TES_LARGO} Longitud encontrada: {len(_v(row, c_email_tes))} caracteres.', 'Email Tesorería con más de 100 caracteres.'))
         if c_contacto is not None and len(_v(row, c_contacto)) > 100:
@@ -8065,6 +8151,10 @@ _RECURSOS = {
     'movimientos': ('Plantilla_Movimientos.xlsx', 'Ejemplo_Movimientos.xlsx'),
 }
 # Recomendaciones de diligenciamiento (pedido de Andrea, 21-dic-2026): se muestran en el cuadro de las Etapas 2 y 3 como primera sección, antes de la plantilla en blanco y el ejemplo.
+_CSS_ICONOS_FINANZAS_E23 = """<style>
+section[role="dialog"]:has(.st-key-videos_e1) h2 p::before { content:"💰"; }
+.st-key-videos_e1 .rec-lista li::before { content:"$"; font-size:12px; }
+</style>"""
 _INTRO_RECOMENDACIONES = 'Antes de diligenciar la plantilla, ten en cuenta las siguientes recomendaciones:'
 _RECOMENDACIONES_RECURSOS = {
     'saldos_cxp': (
@@ -8209,6 +8299,8 @@ def _modal_recursos(etapa=1, clave_inicial=None):
         sin_seccion_video = etapa in (2, 3) and not info.get('url')          # Etapas 2 y 3 no tienen videos: recomendaciones, plantilla y ejemplo (numerados 1, 2 y 3)
         recomendaciones = _RECOMENDACIONES_RECURSOS.get(clave) if etapa in (2, 3) else None
         paso_actual = 0
+        if etapa in (2, 3):                    # Etapas 2 y 3: ventana de recomendaciones, con íconos de finanzas (pedido de Andrea, 21-dic-2026); la Etapa 1 conserva el 🎬 de sus videos
+            st.markdown(_CSS_ICONOS_FINANZAS_E23, unsafe_allow_html=True)
         if recomendaciones:
             paso_actual += 1
             st.markdown(f'<div class="v1-sec"><span class="v1-n">{paso_actual}</span><span><b>Recomendaciones de diligenciamiento</b></span></div>'
