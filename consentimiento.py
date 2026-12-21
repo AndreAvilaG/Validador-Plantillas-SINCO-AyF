@@ -217,8 +217,8 @@ def _dar_acceso(datos, correo, registrada=False):
 _CSS = """<style>
 [data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"], [data-testid="stSidebarNav"], [data-testid="stAppSkeleton"] { display: none !important; }
 .stApp { background: #F1F4F9 !important; }
-[data-testid="stMain"] { display: flex !important; flex-direction: column !important; justify-content: center !important; }
-[data-testid="stMainBlockContainer"] { max-width: 880px !important; width: 100% !important; margin: 0 auto !important; padding: 40px 56px 36px !important;
+[data-testid="stMain"] { display: flex !important; flex-direction: column !important; padding: 64px 0 24px !important; }
+[data-testid="stMainBlockContainer"] { max-width: 880px !important; width: 100% !important; margin: auto !important; padding: 40px 56px 36px !important;
     background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 18px; box-shadow: 0 10px 34px rgba(27, 58, 107, .13); }
 [data-testid="stMainBlockContainer"] [data-testid="stVerticalBlock"] { gap: .8rem !important; }
 .cs-cab { background: #2A426E; color: #fff; border-radius: 14px; padding: 34px 20px 30px; text-align: center; margin-bottom: 12px; }
@@ -235,6 +235,20 @@ _CSS = """<style>
 [data-testid="stDialog"] [data-testid="stExpander"] summary { padding: 14px 16px !important; }
 [data-testid="stDialog"] [data-testid="stExpander"] summary p, [data-testid="stDialog"] [data-testid="stExpander"] summary span { color: #1D5FB8 !important; font-weight: 800 !important; font-size: 1.05rem !important; }
 [data-testid="stDialog"] [data-testid="stExpander"] summary:hover { background: #DCEAFB !important; }
+.cs-prog { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 0 0 16px; }
+.cs-prog .ps { display: flex; align-items: center; gap: 8px; color: #94A3B8; font-size: .85rem; font-weight: 600; }
+.cs-prog .ps .c { width: 28px; height: 28px; border-radius: 50%; border: 2px solid #CBD5E1; display: inline-flex; align-items: center; justify-content: center; font-size: .85rem; font-weight: 700; color: #94A3B8; background: #fff; }
+.cs-prog .ps.act { color: #1B3A6B; }
+.cs-prog .ps.act .c { border-color: #1B3A6B; background: #1B3A6B; color: #fff; }
+.cs-prog .ps.ok { color: #1B3A6B; }
+.cs-prog .ps.ok .c { border-color: #1B3A6B; background: #fff; color: #1B3A6B; }
+.cs-prog .ln { flex: 0 1 70px; height: 3px; border-radius: 2px; background: #CBD5E1; }
+.cs-prog .ln.ok { background: #1B3A6B; }
+@media (max-width: 640px) { .cs-prog { gap: 6px; } .cs-prog .ps { font-size: .75rem; } .cs-prog .ln { flex-basis: 24px; } }
+[data-testid="stMainBlockContainer"] [data-testid="stExpander"] { border: 2px solid #1D5FB8 !important; background: #EAF2FD !important; border-radius: 12px !important; box-shadow: 0 2px 8px rgba(29,95,184,.18); }
+[data-testid="stMainBlockContainer"] [data-testid="stExpander"] summary { padding: 14px 16px !important; }
+[data-testid="stMainBlockContainer"] [data-testid="stExpander"] summary p, [data-testid="stMainBlockContainer"] [data-testid="stExpander"] summary span { color: #1D5FB8 !important; font-weight: 800 !important; font-size: 1.05rem !important; }
+[data-testid="stMainBlockContainer"] [data-testid="stExpander"] summary:hover { background: #DCEAFB !important; }
 .cs-lec-tit { font-size: 1.1rem; font-weight: 700; color: #0F172A; margin: 6px 0 2px; }
 .cs-lec-sub { font-size: .68rem; color: #64748B; text-transform: uppercase; margin-bottom: 8px; }
 .cs-info2 { background: #F1F1F2; border-radius: 10px; padding: 12px 14px; margin-bottom: 8px; }
@@ -296,9 +310,18 @@ _ESCUDO = ('<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="
 _LOGO = {"b64": ""}          # logo de SINCO que la app le pasa a exigir(); sin logo, la pantalla sale igual (solo con texto)
 
 
-def _cabecera():
+def _progreso(paso):
+    """Indicador de progreso del ingreso (parte superior): «Datos de acceso» (paso 1) → «Protección de datos personales» (paso 2). El paso hecho lleva ✓ y el actual va resaltado."""
+    def _p(n, texto):
+        estado = "act" if n == paso else ("ok" if n < paso else "")
+        return f'<div class="ps {estado}"><span class="c">{"✓" if n < paso else n}</span><span>{texto}</span></div>'
+    return (f'<div class="cs-prog" role="group" aria-label="Paso {int(paso)} de 2">' + _p(1, "Datos de acceso") + f'<div class="ln{" ok" if paso > 1 else ""}"></div>'
+            + _p(2, "Protección de datos personales") + '</div>')
+
+
+def _cabecera(progreso=""):
     logo = (f'<img class="cs-logo" src="data:image/png;base64,{_LOGO["b64"]}" alt="SINCO ERP">' if _LOGO["b64"] else "")
-    st.markdown(_CSS + '<div class="cs-cab">' + logo + '<div class="t2">Bienvenido a nuestra plataforma</div><div class="t3">Asistente y Validador de Migración</div></div>', unsafe_allow_html=True)
+    st.markdown(_CSS + progreso + '<div class="cs-cab">' + logo + '<div class="t2">Bienvenido a nuestra plataforma</div><div class="t3">Asistente y Validador de Migración</div></div>', unsafe_allow_html=True)
 
 
 def _documentos(datos, con_texto=True):
@@ -331,8 +354,8 @@ def _dialogo_consulta(datos):
 
 
 def _volver():
-    """«Volver» del modal: cierra el modal, deja la pantalla de datos para corregirlos y desmarca las casillas."""
-    for k in ("_consent_error", "_consent_msgs"):
+    """«Volver» de la pantalla de protección de datos: regresa al formulario (nombre y empresa se restauran desde «_consent_identidad») y desmarca las casillas."""
+    for k in ("_consent_error", "_consent_msgs", "_consent_paso"):
         st.session_state.pop(k, None)
     st.session_state["_consent_chk_aviso"] = False
     st.session_state["_consent_chk_decl"] = False
@@ -356,7 +379,7 @@ def _registrar_todo(datos, version_app, con_decl):
     except Exception:
         st.session_state["_consent_error"] = True
         st.session_state["_consent_msgs"] = ["No pudimos guardar tu aceptación, por eso todavía no puedes ingresar. Verifica tu conexión e inténtalo de nuevo con el botón."]
-        st.rerun(scope="fragment")
+        st.rerun()
 
 
 _ICONO_ESCUDO = ('<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
@@ -366,9 +389,9 @@ _ICONO_DOC = ('<svg width="16" height="16" viewBox="0 0 24 24" fill="none" strok
 
 
 def _cabecera_lectura():
-    """Cabecera de la ventana de lectura: logo de SINCO ERP, ícono de protección y «Paso 2 de 2»; título y subtítulo del aviso."""
+    """Cabecera de la pantalla de lectura: indicador «Paso 2 de 2» arriba, logo de SINCO ERP y protección de datos; título y subtítulo del aviso."""
     logo = (f'<img src="data:image/png;base64,{_LOGO["b64"]}" alt="SINCO ERP">' if _LOGO["b64"] else '<b>SINCO ERP</b>')
-    st.markdown('<div class="cs-lec-cab"><div class="l">' + logo + '<div class="s">Protección de datos personales</div></div><div class="pp">Paso 2 de 2</div></div>'
+    st.markdown(_CSS + _progreso(2) + '<div class="cs-lec-cab"><div class="l">' + logo + '<div class="s">Protección de datos personales</div></div></div>'
                 f'<div class="cs-lec-tit">Aviso de privacidad y tratamiento de datos personales</div><div class="cs-lec-sub">{html.escape(AVISO_PLATAFORMA)}</div>', unsafe_allow_html=True)
 
 
@@ -480,9 +503,8 @@ def _info_lectura(datos):
         st.markdown(f'<a href="{html.escape(datos["aviso_url"])}" target="_blank" rel="noopener noreferrer">Consultar documento completo ↗</a>', unsafe_allow_html=True)
 
 
-@st.dialog("Protección de datos personales", width="medium")
 def _paso_completo(datos, version_app):
-    """Ventana modal: aviso (con desplazamiento interno), las dos casillas obligatorias, «Aceptar y continuar» y «Volver»."""
+    """Pantalla de protección de datos (paso 2 de 2; reemplaza al formulario, ya no es ventana emergente): aviso, las dos casillas obligatorias, «Aceptar y continuar» y «Volver»."""
     correo = st.session_state.get("_consent_correo", "")
     _cabecera_lectura()
     st.markdown(f'<div class="cs-correo">Correo: <b>{html.escape(correo)}</b></div>', unsafe_allow_html=True)
@@ -522,8 +544,11 @@ def _limpiar_fase():
 def _fase_correo(datos, version_app):
     """Ingreso: correo, nombre y nombre de la empresa en la misma ventana. El nombre se pide siempre: si esa persona (correo + nombre) ya aceptó el aviso vigente pasa a la bienvenida;
     si es nueva (también si el correo ya existe con otro nombre) debe completar la empresa y «Continuar» abre el modal de aceptación."""
-    _cabecera()
+    _cabecera(_progreso(1))
     err = st.session_state.get("_consent_campo_err") or {}
+    ident = st.session_state.get("_consent_identidad") or {}          # al volver desde la pantalla de protección de datos, los campos reaparecen con lo que se había escrito
+    st.session_state.setdefault("_consent_nombre", ident.get("nombre", ""))
+    st.session_state.setdefault("_consent_empresa", ident.get("empresa", ""))
     st.markdown('<div class="cs-sec">Datos de acceso</div>', unsafe_allow_html=True)
     correo = st.text_input("Correo electrónico", value=st.session_state.get("_consent_correo", ""), key="_consent_correo_in", placeholder="usuario@empresa.com")
     if err.get("correo") and not correo_valido(correo):          # el error se quita en cuanto el campo deja de estar mal (no queda un aviso viejo junto a un dato ya correcto)
@@ -568,7 +593,8 @@ def _fase_correo(datos, version_app):
         st.session_state["_consent_identidad"] = {"nombre": str(nombre).strip(), "empresa": str(empresa).strip()}
         st.session_state["_consent_chk_aviso"] = False         # el modal siempre abre con las casillas SIN marcar
         st.session_state["_consent_chk_decl"] = False
-        _paso_completo(datos, version_app)
+        st.session_state["_consent_paso"] = "aviso"            # el formulario se oculta y se muestra solo la pantalla de protección de datos personales
+        st.rerun()
 
 
 _ICONO_USUARIO_OK = ('<svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
@@ -601,8 +627,11 @@ def _fase_bienvenida(datos):
 
 def _paso_correo(datos, version_app):
     """Pantalla de ingreso: la ventana de datos o, si el correo ya aceptó, la bienvenida."""
-    if st.session_state.get("_consent_paso") == "bienvenida":
+    paso = st.session_state.get("_consent_paso")
+    if paso == "bienvenida":
         _fase_bienvenida(datos)
+    elif paso == "aviso" and st.session_state.get("_consent_identidad"):
+        _paso_completo(datos, version_app)
     else:
         _fase_correo(datos, version_app)
 
