@@ -2266,21 +2266,18 @@ RUTA_CRUCE   = 'A&F > Contabilidad > Configuración > Cuentas Contables > Cuenta
 FRASES_AMIGABLES = {
     'IVA mayor costo sin %': {
         'titulo': 'IVA mayor valor del costo sin porcentaje',
-        'ocurre': 'Las siguientes cuentas están configuradas como IVA mayor valor del costo, por lo que es '
-                  'necesario diligenciar el porcentaje (%) de IVA correspondiente.',
-        'accion': 'Diligencia el porcentaje (%) de IVA en cada una de las siguientes cuentas:',
+        'ocurre': 'Observación: Las siguientes cuentas contables están configuradas como IVA mayor valor del costo; sin embargo, el campo «%» no está diligenciado.',
+        'accion': 'Recomendación: Registra en la plantilla el porcentaje de IVA que corresponde a cada cuenta contable.',
         'rutas': []},
     'IVA mayor costo sin Base Mínima': {
-        'titulo': 'IVA mayor costo sin base mínima',
-        'ocurre': 'Las siguientes cuentas requieren que se diligencie la Base Mínima, ya que este dato es '
-                  'necesario para realizar correctamente el cálculo del IVA.',
-        'accion': 'Diligencia la Base Mínima en cada una de las siguientes cuentas:',
+        'titulo': 'IVA mayor valor del costo sin base mínima',
+        'ocurre': 'Observación: Las siguientes cuentas contables están configuradas como IVA mayor valor del costo; sin embargo, el campo «Base Mínima» no está diligenciado y es necesario para calcular correctamente el IVA.',
+        'accion': 'Recomendación: Registra en la plantilla la Base Mínima de cada cuenta contable.',
         'rutas': []},
     'IVA mayor costo sin Requiere Base S': {
-        'titulo': 'IVA mayor costo sin "Requiere Base"',
-        'ocurre': 'Las siguientes cuentas deben tener el campo "Requiere Base" configurado con el valor "S" '
-                  'para garantizar la correcta parametrización del IVA.',
-        'accion': 'Configura "Requiere Base" = S en cada una de las siguientes cuentas:',
+        'titulo': 'IVA mayor valor del costo sin requerimiento de base',
+        'ocurre': 'Observación: Las siguientes cuentas contables están configuradas como IVA mayor valor del costo; sin embargo, el campo «Requiere base» no está configurado con el valor «S».',
+        'accion': 'Recomendación: Registra el valor «S» en el campo «Requiere base» de estas cuentas contables para parametrizar correctamente el IVA.',
         'rutas': []},
     'Cuenta cruce no configurada.': {
         'titulo': 'Cuentas cruce no configuradas',
@@ -2618,33 +2615,33 @@ FRASES_AMIGABLES = {
         'rutas': [],
     },
     'Cuenta que salta un nivel': {
-        'titulo': 'Cuentas que saltan un nivel',
-        'ocurre': 'Estas cuentas cuelgan de una maestra a la que le falta un nivel intermedio del plan (1, 2, 4, 6, 8, 10, 12 dígitos).',
-        'accion': 'Verifica si es intencional: algunos planes usan niveles intermedios. Si no, agrega la maestra que falta.',
+        'titulo': 'Cuenta contable sin cuenta maestra de nivel intermedio',
+        'ocurre': 'Observación: Las siguientes cuentas contables no tienen registrada una cuenta maestra en el nivel inmediatamente anterior, de acuerdo con la estructura jerárquica del plan de cuentas (1, 2, 4, 6, 8, 10 o 12 dígitos).',
+        'accion': 'Recomendación: Verifica si la ausencia del nivel intermedio corresponde a la estructura definida en tu plan de cuentas. Si es intencional, no es necesario realizar ajustes. De lo contrario, incluye en la plantilla la cuenta maestra del nivel correspondiente.',
         'rutas': [],
     },
     'Auxiliar en nivel de clase o grupo': {
-        'titulo': 'Auxiliar en nivel de clase o grupo',
-        'ocurre': 'Estas cuentas son de nivel Clase (1 dígito) o Grupo (2 dígitos) y están marcadas como auxiliares. SINCO lo rechaza: «El nivel de la cuenta no está definido de forma correcta».',
-        'accion': 'Cámbialas a Maestra (M) y agrega sus cuentas hijas debajo, o elimínalas del PUC si no las vas a usar.',
+        'titulo': 'Clasificación incorrecta de cuentas de clase o grupo',
+        'ocurre': 'Observación: Las siguientes cuentas contables corresponden al nivel de clase (1 dígito) o grupo (2 dígitos), pero están clasificadas como auxiliares (A). Estos niveles deben clasificarse como cuentas maestras (M) para que el sistema permita su migración.',
+        'accion': 'Recomendación: Cambia el tipo de cuenta de Auxiliar (A) a Maestra (M) e incluye en la plantilla las cuentas que agrupa. Si no necesitas utilizar estas cuentas, elimínalas de la plantilla.',
         'rutas': [],
     },
     'Tarifa de ICA en por mil.': {
-        'titulo': 'Tarifa de ICA escrita por mil',
-        'ocurre': 'La tarifa de retención de ICA normalmente se expresa en los municipios en miles. Por favor convertirle a porcentaje.',
-        'accion': 'Por ejemplo: 11.04 por mil equivale a 1.104.',
+        'titulo': 'Tarifa de ICA registrada en por mil',
+        'ocurre': 'Observación: La tarifa de retención de ICA se encuentra registrada en «por mil» (como la publican los municipios), pero en la columna «%» debe diligenciarse como porcentaje.',
+        'accion': 'Recomendación: Convierte la tarifa a porcentaje. Por ejemplo: 11,04 por mil equivale a 1,104 %.',
         'rutas': [],
     },
     'Tarifa 0 no permitida en impuestos.': {
-        'titulo': 'Tarifa 0 no permitida en impuestos',
-        'ocurre': 'Se encontró una configuración de impuesto con Tarifa 0, la cual no está permitida.',
-        'accion': 'Corrige la tarifa del impuesto en la plantilla correspondiente y vuelve a cargarla.',
+        'titulo': 'Cuentas de impuestos con tarifa igual a cero',
+        'ocurre': 'Observación: Las siguientes cuentas contables de impuestos tienen registrada una tarifa igual a cero (0 %). Se recomienda verificar si este valor corresponde a la tarifa del impuesto que se desea configurar.',
+        'accion': 'Recomendación: Valida la tarifa aplicable al impuesto asociado a cada cuenta contable y, si es necesario, actualiza el valor en la columna «%». Si la cuenta no requiere una tarifa asociada, deja este campo vacío.',
         'rutas': [],
     },
     'Descripción con caracteres no permitidos.': {
-        'titulo': 'Descripción con caracteres no permitidos',
-        'ocurre': 'La descripción de la cuenta contiene caracteres que SINCO no admite: tabulación (TAB), caracteres de control invisibles (STX, DC3) o los símbolos «µ» y «¶».',
-        'accion': 'Borra la descripción de esa celda y escríbela de nuevo a mano (no copies y pegues desde otro programa).',
+        'titulo': 'Descripción de la cuenta con caracteres no permitidos',
+        'ocurre': 'Observación: La descripción de las siguientes cuentas contables contiene caracteres que el sistema no admite: tabulación (TAB), caracteres de control invisibles (STX, DC3) o los símbolos «µ» y «¶».',
+        'accion': 'Recomendación: Borra la descripción de la celda y escríbela de nuevo manualmente, sin copiar y pegar desde otro programa.',
         'rutas': [],
     },
     'Nombre de persona en la descripción.': {
@@ -5143,6 +5140,10 @@ _GRUPOS_RECOMENDACION = {
         'en el submódulo de Activos Fijos.',
         'Valida si esta clasificación debe manejarse de forma general en el maestro contable, dejando el detalle individual del bien para su administración '
         'en el submódulo de Activos Fijos.'),
+    'Cuenta que salta un nivel': (
+        'Cuenta contable sin cuenta maestra de nivel intermedio',
+        'Observación: Las siguientes cuentas contables no tienen registrada una cuenta maestra en el nivel inmediatamente anterior, de acuerdo con la estructura jerárquica del plan de cuentas (1, 2, 4, 6, 8, 10 o 12 dígitos).',
+        'Recomendación: Verifica si la ausencia del nivel intermedio corresponde a la estructura definida en tu plan de cuentas. Si es intencional, no es necesario realizar ajustes. De lo contrario, incluye en la plantilla la cuenta maestra del nivel correspondiente.'),
     'Retención de salarios sin Requiere Base en S': (
         'Cuenta de retención de salarios sin Requiere Base = S',
         'Recomendación: la cuenta de retención en la fuente por salarios (pagos laborales) debe llevar Requiere Base = S, porque la retención se calcula sobre una base. En estas cuentas aparece en N o vacío.',
@@ -6461,7 +6462,7 @@ def _motivo_detalle_activo(desc, tipo='', desc_padre=''):
 _TARIFA_MAXIMA_ICA = 1.4        # % máximo de una tarifa de ICA (14 por mil)
 _TARIFA_MINIMA_ICA = 0.1        # % mínimo razonable (1 por mil): por debajo es casi seguro una FRACCIÓN (11,04 por mil escrito como 0,01104)
 # Texto aprobado por Andrea para el aviso de la tarifa de ICA (se muestra tal cual en pantalla, PDF y Excel)
-_MSG_TARIFA_ICA = 'La tarifa de retención de ICA normalmente se expresa en los municipios en miles. Por favor convertirle a porcentaje. Por ejemplo: 11.04 por mil equivale a 1.104.'
+_MSG_TARIFA_ICA = 'Observación: La tarifa de retención de ICA se encuentra registrada en «por mil» (como la publican los municipios), pero en la columna «%» debe diligenciarse como porcentaje. Recomendación: Convierte la tarifa a porcentaje. Por ejemplo: 11,04 por mil equivale a 1,104 %.'
 _RE_DEVOLUCION = re.compile(r'\b(?:devoluciones?|devol\w*|devuelt\w*|dev)\b')
 _RE_POR_PAGAR = re.compile(r'\b(?:por|x|a)\s+pagar\b')
 _RE_TARIFA_EN_DESCRIPCION = re.compile(r'\d+(?:[.,]\d+)?\s*%')
@@ -6866,8 +6867,8 @@ def validar_puc(df, es_fiscal=False, df_principal=None):
         _car_malos = [c for c in _nombres_car if c in _raw_desc]
         if _car_malos:
             errores.append((fila, 'Descripción', 'formato',
-                f'❌ La descripción de la cuenta "{cod}" contiene caracteres no permitidos: {", ".join(_nombres_car[c] for c in _car_malos)}. '
-                f'Elimínalos y escribe la descripción de nuevo; suelen aparecer al copiar y pegar desde otro programa y algunos no se ven en pantalla.',
+                f'Observación: La descripción de la cuenta "{cod}" contiene caracteres que el sistema no admite: {", ".join(_nombres_car[c] for c in _car_malos)}. '
+                f'Recomendación: Borra la descripción de la celda y escríbela de nuevo manualmente, sin copiar y pegar desde otro programa.',
                 'Descripción con caracteres no permitidos.'))
 
         # ── Descripción extensa: recomendación (nunca error). Más de 50 caracteres puede quedar cortada en los desplegables del sistema. No se modifica nada. ──
@@ -7046,7 +7047,8 @@ def validar_puc(df, es_fiscal=False, df_principal=None):
                     _pct_txt = str(pct).strip()
                     _pct_txt = _pct_txt[:-2] if _pct_txt.endswith('.0') else _pct_txt
                     errores.append((fila, '%', 'formato',
-                        f'❌ Se encontró una configuración de impuesto con Tarifa 0, la cual no está permitida. Cuenta {cod} ({desc}). Valor encontrado: "{_pct_txt}".',
+                        f'Observación: La cuenta {cod} ({desc}) es una cuenta de impuesto y tiene registrada una tarifa igual a cero (0 %); valor encontrado: "{_pct_txt}". Se recomienda verificar si este valor corresponde a la tarifa del impuesto que se desea configurar. '
+                        f'Recomendación: Valida la tarifa aplicable al impuesto asociado a la cuenta contable y, si es necesario, actualiza el valor en la columna «%». Si la cuenta no requiere una tarifa asociada, deja este campo vacío.',
                         'Tarifa 0 no permitida en impuestos.'))
             # Retención de ICA (incluye devoluciones): la tarifa se expresa POR MIL (11,04 por mil) pero en la columna «%» va como PORCENTAJE (1,104). Un % mayor a 1,4 (el ICA no pasa de 14 por mil)
             # es el valor por mil sin convertir, y uno menor a 0,1 es el valor ya dividido entre 1.000 (0,01104): en los dos casos se muestra la sugerencia de conversión.
@@ -7060,7 +7062,7 @@ def validar_puc(df, es_fiscal=False, df_principal=None):
                     _pct_ica = None
                 if _pct_ica is not None and _pct_ica > 0 and (_pct_ica > _TARIFA_MAXIMA_ICA or _pct_ica < _TARIFA_MINIMA_ICA):
                     errores.append((fila, '%', 'logica',
-                        f'❌ La cuenta "{cod}" ({desc}) tiene el % en {str(pct).strip()}. ' + _MSG_TARIFA_ICA,
+                        f'La cuenta "{cod}" ({desc}) tiene el % en {str(pct).strip()}. ' + _MSG_TARIFA_ICA,
                         'Tarifa de ICA en por mil.'))
             # Cuenta de retención por SALARIOS (pagos laborales): normalmente «Salarios y pagos laborales» dentro de la 2365, pero cada cliente puede nombrarla distinto
             # o tenerla en otro código; por eso se reconoce por descripción (y por estar en 2365 o nombrar la retención). Si Requiere Base no es S, se pide revisar. (17-dic-2026)
@@ -7291,15 +7293,18 @@ def validar_puc(df, es_fiscal=False, df_principal=None):
         for fila_i, cod_i, desc_i, req_base_i, pct_i, base_min_i in iva_mayor_filas:
             if req_base_i != 'S':
                 errores.append((fila_i, 'Requiere Base', 'logica',
-                    f'La cuenta "{cod_i}" ({desc_i}) de IVA mayor valor del costo debe tener Requiere Base = S.',
+                    f'Observación: La cuenta "{cod_i}" ({desc_i}) está configurada como IVA mayor valor del costo; sin embargo, el campo «Requiere base» no está configurado con el valor «S». '
+                    f'Recomendación: Registra el valor «S» en el campo «Requiere base» de esta cuenta contable para parametrizar correctamente el IVA.',
                     'IVA mayor costo sin Requiere Base S'))
             if vacia(pct_i):
                 errores.append((fila_i, '%', 'logica',
-                    f'La cuenta "{cod_i}" ({desc_i}) de IVA mayor valor del costo debe tener el % diligenciado.',
+                    f'Observación: La cuenta "{cod_i}" ({desc_i}) está configurada como IVA mayor valor del costo; sin embargo, el campo «%» no está diligenciado. '
+                    f'Recomendación: Registra en la plantilla el porcentaje de IVA que corresponde a la cuenta contable.',
                     'IVA mayor costo sin %'))
             if vacia(base_min_i):
                 errores.append((fila_i, 'Base Mínima', 'logica',
-                    f'La cuenta "{cod_i}" ({desc_i}) de IVA mayor valor del costo debe tener la Base Mínima diligenciada.',
+                    f'Observación: La cuenta "{cod_i}" ({desc_i}) está configurada como IVA mayor valor del costo; sin embargo, el campo «Base Mínima» no está diligenciado y es necesario para calcular correctamente el IVA. '
+                    f'Recomendación: Registra en la plantilla la Base Mínima de la cuenta contable.',
                     'IVA mayor costo sin Base Mínima'))
     # ── Estructura de árbol del PUC ──
     # Reglas universales (no dependen de longitudes fijas, para no generar falsos
@@ -7395,8 +7400,8 @@ def validar_puc(df, es_fiscal=False, df_principal=None):
         _esperado = 2 if len(_padre) == 1 else len(_padre) + 2
         if len(_c) > _esperado and len(_c) != _largo_habitual[len(_padre)]:
             errores.append((_fila_c, 'Código', 'advertencia',
-                f'💡 La cuenta "{_c}" ({_desc_cod[_c]}) tiene {len(_c)} dígitos, pero su maestra más cercana tiene {len(_padre)}: falta el nivel intermedio de {_esperado} dígitos '
-                f'(su maestra más cercana es "{_padre}" — {_desc_cod[_padre]}). Algunos planes usan niveles intermedios a propósito; verifica si es intencional.',
+                f'Observación: La cuenta "{_c}" ({_desc_cod[_c]}) no tiene registrada una cuenta maestra en el nivel inmediatamente anterior: tiene {len(_c)} dígitos, su maestra más cercana es "{_padre}" — {_desc_cod[_padre]} ({len(_padre)} dígitos) y falta el nivel intermedio de {_esperado} dígitos. '
+                f'Recomendación: Verifica si la ausencia del nivel intermedio corresponde a la estructura definida en tu plan de cuentas. Si es intencional, no es necesario realizar ajustes. De lo contrario, incluye en la plantilla la cuenta maestra del nivel correspondiente.',
                 'Cuenta que salta un nivel'))
 
     # ── Una cuenta de nivel Clase (1 dígito) o Grupo (2 dígitos) no puede ser auxiliar ──
@@ -7407,8 +7412,9 @@ def validar_puc(df, es_fiscal=False, df_principal=None):
         if cod and len(cod) <= 2 and str(row.get('Tipo', '')).strip().upper() == 'A':
             _nivel = 'Clase' if len(cod) == 1 else 'Grupo'
             errores.append((idx + 2, 'Tipo', 'logica',
-                f'❌ La cuenta "{cod}" ({str(row.get("Descripción", "")).strip()}) es de nivel {_nivel} ({len(cod)} {"dígito" if len(cod) == 1 else "dígitos"}) y no puede ser '
-                f'auxiliar: las clases y los grupos deben ser Maestras (M), con sus cuentas hijas debajo. Si no vas a usarla, elimínala del PUC.',
+                f'Observación: La cuenta "{cod}" ({str(row.get("Descripción", "")).strip()}) corresponde al nivel de {_nivel.lower()} ({len(cod)} {"dígito" if len(cod) == 1 else "dígitos"}), pero está clasificada como auxiliar (A). '
+                f'Estos niveles deben clasificarse como cuentas maestras (M) para que el sistema permita su migración. '
+                f'Recomendación: Cambia el tipo de cuenta de Auxiliar (A) a Maestra (M) e incluye en la plantilla las cuentas que agrupa. Si no necesitas utilizar esta cuenta, elimínala de la plantilla.',
                 'Auxiliar en nivel de clase o grupo'))
 
     # ── Uniformidad de dígitos en cuentas auxiliares ──
