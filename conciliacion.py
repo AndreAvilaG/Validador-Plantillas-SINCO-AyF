@@ -2855,10 +2855,6 @@ html,body,[class*="css"]{{font-family:'Inter','Segoe UI',sans-serif;font-size:15
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzone"] button{{
     display:none!important;
 }}
-/* Botón para quitar el archivo cargado (la X): la regla anterior oculta TODOS los botones de la zona de carga y, desde Streamlit 1.66, el archivo vive dentro de esa zona; sin esto la X no se veía y la gente recargaba la página para cambiar de archivo (21-dic-2026) */
-[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzone"] [data-testid="stFileChipDeleteBtn"] button{{display:inline-flex!important;align-items:center;justify-content:center;width:24px!important;height:24px!important;min-width:24px!important;padding:0!important;border-radius:50%!important;background:#FEE2E2!important;border:1px solid #DC2626!important;cursor:pointer!important;}}
-[data-testid="stSidebar"] .stFileUploader [data-testid="stFileChipDeleteBtn"] button:hover{{background:#FCA5A5!important;}}
-[data-testid="stSidebar"] .stFileUploader [data-testid="stFileChipDeleteBtn"] button svg{{fill:#DC2626!important;color:#DC2626!important;width:16px!important;height:16px!important;}}
 [data-testid="stSidebar"] .stFileUploader [data-testid="fileDeleteBtn"]{{
     background:transparent!important;
     color:{C_RED}!important;
@@ -2878,6 +2874,24 @@ html,body,[class*="css"]{{font-family:'Inter','Segoe UI',sans-serif;font-size:15
 /* Streamlit 1.66: el archivo cargado ahora es stFileChip; sin esto el nombre salía blanco sobre gris claro */
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileChip"]{{background:#F0FDF4!important;border:1.5px solid #16A34A!important;border-radius:10px!important;}}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileChip"] div,[data-testid="stSidebar"] .stFileUploader [data-testid="stFileChip"] span,[data-testid="stSidebar"] .stFileUploader [data-testid="stFileChip"] small,[data-testid="stSidebar"] .stFileUploader [data-testid="stFileChipName"]{{color:#14532D!important;font-weight:600!important;}}
+/* Archivo cargado (21-dic-2026): tarjeta limpia a todo el ancho, sin borde verde ni recuadros internos. Ícono verde sobre fondo verde suave a la izquierda, nombre en peso medio con «Archivo cargado · tamaño» debajo, y X gris (roja al pasar el mouse) a la derecha. Solo estilos: la carga, la eliminación y la validación no cambian. */
+[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzone"]:has([data-testid="stFileChip"]){{max-height:none!important;padding:8px 10px!important;justify-content:flex-start!important;cursor:default!important;}}
+[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzone"]:has([data-testid="stFileChip"]) > div{{width:100%!important;min-width:0!important;box-sizing:border-box!important;}}
+[data-testid="stSidebar"] .stFileUploader [data-testid="stFileChips"],[data-testid="stSidebar"] .stFileUploader [data-testid="stFileChips"] > div,[data-testid="stSidebar"] .stFileUploader [data-testid="stFileChips"] > div > div{{width:100%!important;min-width:0!important;background:transparent!important;border:none!important;padding:0!important;margin:0!important;}}
+[data-testid="stSidebar"] .stFileUploader [data-testid="stFileChip"]{{display:flex!important;align-items:center!important;gap:10px!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;background:transparent!important;border:none!important;box-shadow:none!important;border-radius:0!important;padding:0!important;margin:0!important;}}
+[data-testid="stSidebar"] .stFileUploader [data-testid="stFileChip"] > div:first-child{{flex:0 0 36px!important;width:36px!important;height:36px!important;display:flex!important;align-items:center!important;justify-content:center!important;background:#E8F5EC!important;border:none!important;border-radius:9px!important;padding:0!important;}}
+[data-testid="stSidebar"] .stFileUploader [data-testid="stFileChip"] > div:first-child svg{{width:20px!important;height:20px!important;fill:#16A34A!important;color:#16A34A!important;}}
+[data-testid="stSidebar"] .stFileUploader [data-testid="stFileChip"] > div:nth-child(2){{flex:1 1 auto!important;min-width:0!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:1px!important;background:transparent!important;border:none!important;padding:0!important;}}
+[data-testid="stSidebar"] .stFileUploader [data-testid="stFileChip"] [data-testid="stFileChipName"]{{max-width:100%!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:13px!important;font-weight:500!important;line-height:1.25!important;color:#1F2937!important;background:transparent!important;}}
+[data-testid="stSidebar"] .stFileUploader [data-testid="stFileChip"] > div:nth-child(2) > div:last-child{{display:flex!important;align-items:center!important;gap:4px!important;font-size:11.5px!important;font-weight:400!important;line-height:1.2!important;color:#6B7280!important;background:transparent!important;white-space:nowrap!important;}}
+[data-testid="stSidebar"] .stFileUploader [data-testid="stFileChip"] > div:nth-child(2) > div:last-child::before{{content:"✔ Archivo cargado ·";color:#15803D!important;font-weight:500;}}
+[data-testid="stSidebar"] .stFileUploader [data-testid="stFileChipDeleteBtn"]{{flex:0 0 auto!important;margin-left:auto!important;display:flex!important;position:relative!important;}}
+[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzone"]:has([data-testid="stFileChip"]):hover{{background:white!important;border-color:#4A7FB5!important;}}
+[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzone"] [data-testid="stFileChipDeleteBtn"] button{{display:inline-flex!important;align-items:center;justify-content:center;position:relative;width:28px!important;height:28px!important;min-width:28px!important;padding:0!important;border-radius:8px!important;background:transparent!important;border:none!important;cursor:pointer!important;}}
+[data-testid="stSidebar"] .stFileUploader [data-testid="stFileChipDeleteBtn"] button svg{{fill:#9CA3AF!important;color:#9CA3AF!important;width:18px!important;height:18px!important;}}
+[data-testid="stSidebar"] .stFileUploader [data-testid="stFileChipDeleteBtn"] button:hover{{background:#FEE2E2!important;}}
+[data-testid="stSidebar"] .stFileUploader [data-testid="stFileChipDeleteBtn"] button:hover svg{{fill:#DC2626!important;color:#DC2626!important;}}
+[data-testid="stSidebar"] .stFileUploader [data-testid="stFileChipDeleteBtn"]:hover::after{{content:"Eliminar archivo";position:absolute;top:50%;right:calc(100% + 6px);transform:translateY(-50%);background:#1F2937;color:#fff;font-size:11px;font-weight:500;line-height:1;padding:5px 8px;border-radius:6px;white-space:nowrap;z-index:50;pointer-events:none;}}
     color:#14532D!important;
     font-size:12px!important;
     font-weight:600!important;
