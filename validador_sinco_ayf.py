@@ -264,6 +264,10 @@ div.st-key-nueva_consulta_sb button p{{color:white!important;}}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"] span::after{{content:"Subir archivo";font-size:14px;font-weight:700;color:{C_DARK};vertical-align:middle;}}
 [data-testid="stSidebar"] .stFileUploader svg{{fill:{C_MID}!important;color:{C_MID}!important;width:18px!important;height:18px!important;}}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzone"] button{{display:none!important;}}
+/* Botón para quitar el archivo cargado (la X): la regla anterior oculta TODOS los botones de la zona de carga y, desde Streamlit 1.66, el archivo vive dentro de esa zona; sin esto la X no se veía y la gente recargaba la página para cambiar de archivo (21-dic-2026) */
+[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzone"] [data-testid="stFileChipDeleteBtn"] button{{display:inline-flex!important;align-items:center;justify-content:center;width:24px!important;height:24px!important;min-width:24px!important;padding:0!important;border-radius:50%!important;background:#FEE2E2!important;border:1px solid #DC2626!important;cursor:pointer!important;}}
+[data-testid="stSidebar"] .stFileUploader [data-testid="stFileChipDeleteBtn"] button:hover{{background:#FCA5A5!important;}}
+[data-testid="stSidebar"] .stFileUploader [data-testid="stFileChipDeleteBtn"] button svg{{fill:#DC2626!important;color:#DC2626!important;width:16px!important;height:16px!important;}}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderFileData"]{{
     background:#F0FDF4!important;border:1.5px solid #16A34A!important;border-radius:10px!important;padding:8px 12px!important;}}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderFileData"] span{{color:#14532D!important;font-size:12px!important;font-weight:600!important;}}

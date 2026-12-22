@@ -2855,6 +2855,10 @@ html,body,[class*="css"]{{font-family:'Inter','Segoe UI',sans-serif;font-size:15
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzone"] button{{
     display:none!important;
 }}
+/* Botón para quitar el archivo cargado (la X): la regla anterior oculta TODOS los botones de la zona de carga y, desde Streamlit 1.66, el archivo vive dentro de esa zona; sin esto la X no se veía y la gente recargaba la página para cambiar de archivo (21-dic-2026) */
+[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzone"] [data-testid="stFileChipDeleteBtn"] button{{display:inline-flex!important;align-items:center;justify-content:center;width:24px!important;height:24px!important;min-width:24px!important;padding:0!important;border-radius:50%!important;background:#FEE2E2!important;border:1px solid #DC2626!important;cursor:pointer!important;}}
+[data-testid="stSidebar"] .stFileUploader [data-testid="stFileChipDeleteBtn"] button:hover{{background:#FCA5A5!important;}}
+[data-testid="stSidebar"] .stFileUploader [data-testid="stFileChipDeleteBtn"] button svg{{fill:#DC2626!important;color:#DC2626!important;width:16px!important;height:16px!important;}}
 [data-testid="stSidebar"] .stFileUploader [data-testid="fileDeleteBtn"]{{
     background:transparent!important;
     color:{C_RED}!important;
