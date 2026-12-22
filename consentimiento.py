@@ -293,7 +293,9 @@ _CSS = """<style>
 .cs-bien .s { font-size: .8rem; color: #475569; margin-top: 6px; }
 .cs-nota { font-size: .78rem; color: #64748B; margin: 2px 0 14px; padding-bottom: 12px; border-bottom: 1px solid #E2E8F0; }
 .cs-sec { font-size: 1.35rem; font-weight: 700; color: #1B3A6B; margin: 6px 0 2px; }
-.cs-correo { font-size: .85rem; color: #334155; margin-bottom: 4px; }
+.cs-correo { font-size: .85rem; color: #334155; margin: 6px 0 4px; }
+.cs-lec-intro { font-size: .86rem; color: #475569; margin: 2px 0 8px; line-height: 1.5; }
+.cs-lec-ver { font-size: .72rem; color: #64748B; margin: 0 0 10px; }
 [data-testid="stMainBlockContainer"] label p, [data-testid="stDialog"] label p { font-size: 1rem !important; }
 [data-testid="stMainBlockContainer"] input { font-size: 1rem !important; min-height: 54px !important; }
 [data-testid="stMainBlockContainer"] .stButton button { min-height: 54px !important; font-size: 1.1rem !important; }
@@ -392,7 +394,7 @@ def _cabecera_lectura():
     """Cabecera de la pantalla de lectura: indicador «Paso 2 de 2» arriba, logo de SINCO ERP y protección de datos; título y subtítulo del aviso."""
     logo = (f'<img src="data:image/png;base64,{_LOGO["b64"]}" alt="SINCO ERP">' if _LOGO["b64"] else '<b>SINCO ERP</b>')
     st.markdown(_CSS + _progreso(2) + '<div class="cs-lec-cab"><div class="l">' + logo + '<div class="s">Protección de datos personales</div></div></div>'
-                f'<div class="cs-lec-tit">Aviso de privacidad y tratamiento de datos personales</div><div class="cs-lec-sub">{html.escape(AVISO_PLATAFORMA)}</div>', unsafe_allow_html=True)
+                f'<div class="cs-lec-tit">Aviso de privacidad y tratamiento de datos personales</div>', unsafe_allow_html=True)
 
 
 def _md_inline(t):
@@ -487,13 +489,10 @@ def _boton_descarga_pdf(datos, key):
 
 
 def _info_lectura(datos):
-    """Cuadro gris con el resumen del aviso y acceso al documento completo (se despliega aquí mismo, antes de aceptar)."""
-    st.markdown('<div class="cs-info2"><div class="a">Información sobre el tratamiento de tus datos</div>'
-                '<div class="b">En este espacio se presenta el aviso de privacidad de SINCO A&amp;F, donde podrás consultar las condiciones relacionadas con la recolección, uso, almacenamiento '
-                'y tratamiento de tus datos personales.</div><div class="a">Responsable del tratamiento</div><div class="b">SINCOSOFT S.A.S.</div>'
-                '<div class="a">Documento legal</div><div class="b">Aviso de Privacidad y Tratamiento de Datos Personales.</div>'
-                f'<div class="o">Versión {html.escape(datos["aviso_version"])}' + (f' · {html.escape(datos["aviso_fecha"])}' if datos["aviso_fecha"] else "") +
-                f' · Consulta también la <a href="{POLITICA_URL}" target="_blank" rel="noopener noreferrer">{html.escape(POLITICA_NOMBRE)} ↗</a> (versión vigente {html.escape(POLITICA_VERSION_INFORMATIVA)}).</div></div>', unsafe_allow_html=True)
+    """Pantalla 2 simplificada (22-dic-2026): una frase, la versión y la política en una línea, y el acceso al documento completo (se despliega aquí mismo, antes de aceptar)."""
+    st.markdown('<div class="cs-lec-intro">Consulta la información relacionada con la recolección, uso, almacenamiento y tratamiento de tus datos personales.</div>'
+                f'<div class="cs-lec-ver">Versión {html.escape(datos["aviso_version"])}' + (f' · {html.escape(datos["aviso_fecha"])}' if datos["aviso_fecha"] else "") +
+                f' · Consulta también la <a href="{POLITICA_URL}" target="_blank" rel="noopener noreferrer">{html.escape(POLITICA_NOMBRE)} ↗</a> (versión vigente {html.escape(POLITICA_VERSION_INFORMATIVA)})</div>', unsafe_allow_html=True)
     if datos["aviso_texto"]:
         with st.expander("📄 Consultar documento completo ↗"):
             with st.container(height=210, border=False):
@@ -507,8 +506,8 @@ def _paso_completo(datos, version_app):
     """Pantalla de protección de datos (paso 2 de 2; reemplaza al formulario, ya no es ventana emergente): aviso, las dos casillas obligatorias, «Aceptar y continuar» y «Volver»."""
     correo = st.session_state.get("_consent_correo", "")
     _cabecera_lectura()
-    st.markdown(f'<div class="cs-correo">Correo: <b>{html.escape(correo)}</b></div>', unsafe_allow_html=True)
     _info_lectura(datos)
+    st.markdown(f'<div class="cs-correo">Aceptas con el correo: <b>{html.escape(correo)}</b></div>', unsafe_allow_html=True)
     st.markdown(f'<div class="cs-lee">{_ICONO_DOC}<span>Lee y confirma las siguientes autorizaciones</span></div>', unsafe_allow_html=True)
     st.markdown('<div class="cs-aut"><div class="h">1. Autorización de tratamiento de datos</div><div class="p">He leído el Aviso de Privacidad y autorizo a SINCOSOFT S.A.S. '
                 'para el tratamiento de mis datos personales conforme a las finalidades allí descritas.</div></div>', unsafe_allow_html=True)

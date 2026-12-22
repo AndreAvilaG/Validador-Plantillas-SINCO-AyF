@@ -3516,7 +3516,9 @@ def generar_pdf_inconsistencias(titulo_reporte, plantillas, nombre_cliente='', n
                         titulo, texto, accion = _GRUPOS_RECOMENDACION[clave]
                         msgs_unicos = list(dict.fromkeys(vistos[(campo, clave)]))
                         _prefijo = f'{_i}. ' if _numerar else ''
-                        filas = [] if clave in _RECOS_SIN_DETALLE else [_fila_resumen(m) for m in msgs_unicos]
+                        filas = [] if clave in _RECOS_SIN_DETALLE else (_filas_agrupadas_por_maestra(msgs_unicos) if clave == _CLAVE_SALTA_NIVEL else [_fila_resumen(m) for m in msgs_unicos])
+                        if clave == _CLAVE_EXTENSAS:
+                            texto = texto + _frase_total_extensas(_n_registros(filas))
                         if clave == _CLAVE_DIRECCION and _dir_pdf:
                             _l = _filas_direcciones(_dir_pdf)
                             if _l is None:
@@ -3587,12 +3589,18 @@ def generar_pdf_inconsistencias(titulo_reporte, plantillas, nombre_cliente='', n
         def _tarjeta_recomendacion_grupo(titulo, texto, accion, filas):
             _AMBAR_TILE_BG = _rc.HexColor('#FEF3C7')
             _MAX_FILAS_GRUPO = 60
-            mostrados = filas[:_MAX_FILAS_GRUPO]
+            mostrados = _recortar_items(filas, _MAX_FILAS_GRUPO)
             elems = []
 
             p_tit = Paragraph(_limpiar(titulo), ParagraphStyle('rgt', fontName='Helvetica-Bold', fontSize=9.5, textColor=_rc.HexColor('#78350F')))
-            p_txt = Paragraph(_limpiar(texto), ParagraphStyle('rgx', fontName='Helvetica', fontSize=8.5, leading=12, textColor=_rc.HexColor('#78350F')))
-            p_acc = Paragraph((_limpiar(accion) if str(accion).startswith('¿Qué debes hacer?') else f'<b>Acción recomendada:</b> {_limpiar(accion)}'), ParagraphStyle('rga', fontName='Helvetica', fontSize=8.5, leading=12, textColor=_rc.HexColor('#78350F')))
+            def _con_rotulo(t, rotulo):          # «Observación: …» / «Recomendación: …» con el rótulo en negrilla
+                t = _limpiar(t)
+                return f'<b>{rotulo}:</b>' + t[len(rotulo) + 1:] if t.startswith(rotulo + ':') else t
+            p_txt = Paragraph(_con_rotulo(texto, 'Observación'), ParagraphStyle('rgx', fontName='Helvetica', fontSize=8.5, leading=12, textColor=_rc.HexColor('#78350F')))
+            # Si el texto ya empieza con «Recomendación:» o «¿Qué debes hacer?» NO se antepone «Acción recomendada:» (salía repetido: «Acción recomendada: Recomendación: …»)
+            _acc_txt = (_limpiar(accion) if str(accion).startswith('¿Qué debes hacer?') else _con_rotulo(accion, 'Recomendación') if str(accion).startswith('Recomendación:')
+                        else f'<b>Acción recomendada:</b> {_limpiar(accion)}')
+            p_acc = Paragraph(_acc_txt, ParagraphStyle('rga', fontName='Helvetica', fontSize=8.5, leading=12, textColor=_rc.HexColor('#78350F')))
             inner_head = Table([[p_tit], [p_txt], [p_acc]], colWidths=[_ANCHO - 0.34*inch])
             inner_head.setStyle(TableStyle([('LEFTPADDING',(0,0),(-1,-1),0), ('RIGHTPADDING',(0,0),(-1,-1),0),
                                             ('TOPPADDING',(0,0),(-1,-1),1), ('BOTTOMPADDING',(0,0),(0,0),2),
@@ -3612,10 +3620,28 @@ def generar_pdf_inconsistencias(titulo_reporte, plantillas, nombre_cliente='', n
             ncols = 3
             val_style = ParagraphStyle('rgv', fontName='Helvetica', fontSize=7.8, leading=10, textColor=_rc.HexColor('#78350F'))
             rows = []
-            for i in range(0, len(mostrados), ncols):
-                chunk = [Paragraph(_limpiar(v), val_style) for v in mostrados[i:i+ncols]]
-                chunk += [''] * (ncols - len(chunk))
-                rows.append(chunk)
+            _spans, _encab_rows = [], []
+            if any(_es_encabezado_grupo(v) for v in mostrados):          # agrupado por maestra faltante: un renglón de encabezado por grupo y sus cuentas en 3 columnas
+                _grupos, _act = [], None
+                for v in mostrados:
+                    if _es_encabezado_grupo(v):
+                        _act = (str(v)[1:], [])
+                        _grupos.append(_act)
+                    else:
+                        _act[1].append(v)
+                head_style = ParagraphStyle('rgh', fontName='Helvetica-Bold', fontSize=8.2, leading=10.5, textColor=_rc.HexColor('#78350F'))
+                for _enc, _cuentas in _grupos:
+                    _encab_rows.append(len(rows)); _spans.append(len(rows))
+                    rows.append([Paragraph(_limpiar(_enc), head_style), '', ''])
+                    for i in range(0, len(_cuentas), ncols):
+                        chunk = [Paragraph(_limpiar(v), val_style) for v in _cuentas[i:i+ncols]]
+                        chunk += [''] * (ncols - len(chunk))
+                        rows.append(chunk)
+            else:
+                for i in range(0, len(mostrados), ncols):
+                    chunk = [Paragraph(_limpiar(v), val_style) for v in mostrados[i:i+ncols]]
+                    chunk += [''] * (ncols - len(chunk))
+                    rows.append(chunk)
             col_w = (_ANCHO - 0.18*inch) / ncols
             g = Table(rows, colWidths=[col_w]*ncols)
             est = [('BOX', (0,0), (-1,-1), 0.6, _AMBAR_LIN),
@@ -3624,13 +3650,17 @@ def generar_pdf_inconsistencias(titulo_reporte, plantillas, nombre_cliente='', n
                    ('LEFTPADDING', (0,0), (-1,-1), 7), ('RIGHTPADDING', (0,0), (-1,-1), 7),
                    ('VALIGN', (0,0), (-1,-1), 'TOP')]
             for i in range(len(rows)):
-                if i % 2 == 1:
+                if i in _encab_rows:
                     est.append(('BACKGROUND', (0,i), (-1,i), _AMBAR_TILE_BG))
+                elif i % 2 == 1 and not _encab_rows:
+                    est.append(('BACKGROUND', (0,i), (-1,i), _AMBAR_TILE_BG))
+            for i in _spans:
+                est.append(('SPAN', (0,i), (-1,i)))
             g.setStyle(TableStyle(est))
             elems.append(g)
-            if len(filas) > _MAX_FILAS_GRUPO:
+            if _n_registros(filas) > _MAX_FILAS_GRUPO:
                 elems.append(Paragraph(
-                    f"… y {len(filas) - _MAX_FILAS_GRUPO} cuenta(s) más. Descarga la plantilla marcada para verlas todas.",
+                    f"… y {_n_registros(filas) - _MAX_FILAS_GRUPO} cuenta(s) más. Descarga la plantilla marcada para verlas todas.",
                     ParagraphStyle('rgn', fontName='Helvetica-Oblique', fontSize=7.5, textColor=_rc.HexColor('#92400E'), spaceBefore=3)))
             return elems
 
@@ -4886,6 +4916,23 @@ def _valores_de_mensaje(clave, mensaje):
     return citados
 
 
+# Vista previa en pantalla (pedido de Andrea, 22-dic-2026): cuando una observación trae más de 20 registros, la tarjeta conserva título, observación y recomendación, dice cuántos registros
+# se identificaron, muestra solo los primeros 5 y avisa que el detalle completo está en los informes de Excel y PDF. Hasta 20 registros se comporta como antes.
+_LIMITE_PANTALLA = 20
+_VISTA_PREVIA = 5
+
+
+def _supera_limite_pantalla(n):
+    return n > _LIMITE_PANTALLA
+
+
+def _html_vista_previa(mostrados, total):
+    """Total de registros identificados + «Mostrando X de N» + aviso de dónde está el detalle completo."""
+    return (f'<div style="font-size:13px;font-weight:600;color:#1B3A6B;margin-top:8px">{_miles(total)} registros identificados</div>'
+            f'<div style="font-size:12px;color:#475569;margin-top:6px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:7px 10px">'
+            f'ℹ️ Mostrando <b>{_miles(mostrados)}</b> de <b>{_miles(total)}</b> registros. El detalle completo está disponible en los informes de Excel y PDF.</div>')
+
+
 def _render_tarjetas_inconsistencia(errs_col):
     """Agrupa los errores de una misma columna por tipo/clave y los muestra como
     tarjetas: título, descripción, mosaico de valores afectados (o filas si el
@@ -4931,8 +4978,12 @@ def _render_tarjetas_inconsistencia(errs_col):
         cuerpo = f'<div style="font-size:14px;font-weight:700;color:{C_DARK};margin-bottom:3px">{info_f["titulo"]}</div>'
         if info_f.get('ocurre'):
             cuerpo += f'<div style="font-size:13px;color:#374151">{info_f["ocurre"]}</div>'
+        _valores_total = len(valores)
+        _recortado = _supera_limite_pantalla(_valores_total)
+        if _recortado:
+            valores = valores[:_VISTA_PREVIA]
         if valores:
-            _n = len(valores)
+            _n = _valores_total
             _max_len = max(len(str(_v)) for _v in valores)
             _min_px = max(80, min(300, _max_len * 9 + 28))
             _tiles = ''.join(
@@ -4948,7 +4999,7 @@ def _render_tarjetas_inconsistencia(errs_col):
                 f'<span style="font-size:12px;color:#374151;font-weight:600">{_ETIQUETA_PAR_DEPARTAMENTO_CIUDAD if detalle in _CLAVES_DE_PAR_DEPARTAMENTO_CIUDAD else _col_label}</span>'
                 f'<span style="font-size:11px;color:#64748B">{_n} valores encontrados</span></div>'
                 f'<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax({_min_px}px,1fr));'
-                f'gap:5px 8px">{_tiles}</div></div>'
+                f'gap:5px 8px">{_tiles}</div>' + (_html_vista_previa(len(valores), _valores_total) if _recortado else '') + '</div>'
             )
         # Las filas se muestran SIEMPRE (también cuando la tarjeta trae el mosaico de valores): el reporte PDF y el Excel las traen, y la pantalla debe decir lo mismo.
         _filas_o = [e[0] for e in errs_col if (e[2], e[4]) == (tag_tipo, detalle) and e[0]]
@@ -5115,6 +5166,9 @@ def _fila_resumen(mensaje):
     afectadas (ver _GRUPOS_RECOMENDACION)."""
     mensaje = str(mensaje)
     detalle = ''
+    m_ext = re.search(r'Cuenta (\S+) — (.*?) \((\d+) caracteres\)', mensaje)
+    if m_ext:                                              # descripción extensa: código — descripción (N caracteres)
+        return f'{m_ext.group(1)} — {m_ext.group(2).strip()} ({m_ext.group(3)} caracteres)'
     m_falta = re.search(r'le falta diligenciar:\s*([^.]+)\.', mensaje)
     if m_falta:
         detalle = f' — falta: {m_falta.group(1).strip()}'
@@ -5135,10 +5189,66 @@ def _fila_resumen(mensaje):
     return mensaje
 
 
+_CLAVE_SALTA_NIVEL = 'Cuenta que salta un nivel'
+
+
+def _filas_agrupadas_por_maestra(mensajes):
+    """«Cuenta contable sin cuenta maestra de nivel intermedio»: agrupa las cuentas por la maestra que les falta (la de nivel inmediatamente anterior), para decir UNA vez cuál crear:
+    ['§Falta la cuenta maestra 744505 (6 dígitos)', '74450501 — Flota…', '74450502 — …', '§Falta …', …]. Las líneas que empiezan con § son encabezados de grupo (no cuentas).
+    Un mensaje que no se pueda leer queda al final, sin grupo (no se inventa una maestra)."""
+    grupos, sin_grupo = {}, []
+    for m in mensajes:
+        mc = re.search(r'La cuenta "([^"]+)"', str(m))
+        mn = re.search(r'falta el nivel intermedio de (\d+) d[ií]gitos', str(m))
+        if mc and mn and int(mn.group(1)) < len(mc.group(1)):
+            clave = (int(mn.group(1)), mc.group(1)[:int(mn.group(1))])
+            grupos.setdefault(clave, []).append(_fila_resumen(m))
+        else:
+            sin_grupo.append(_fila_resumen(m))
+    salida = []
+    for (nivel, maestra), cuentas in sorted(grupos.items(), key=lambda kv: (kv[0][1], kv[0][0])):
+        salida.append(f'§Falta la cuenta maestra {maestra} ({nivel} dígitos)')
+        salida.extend(sorted(cuentas))
+    if sin_grupo:
+        salida.append('§Otras cuentas')
+        salida.extend(sin_grupo)
+    return salida
+
+
+def _es_encabezado_grupo(item):
+    return str(item).startswith('§')
+
+
+def _n_registros(items):
+    """Cuántos son registros (cuentas) y no encabezados de grupo."""
+    return sum(1 for i in items if not _es_encabezado_grupo(i))
+
+
+def _recortar_items(items, k):
+    """Los primeros k registros conservando el encabezado de grupo de cada uno."""
+    salida, vistos = [], 0
+    for i in items:
+        if _es_encabezado_grupo(i):
+            salida.append(i)
+            continue
+        if vistos >= k:
+            break
+        salida.append(i)
+        vistos += 1
+    while salida and _es_encabezado_grupo(salida[-1]):
+        salida.pop()
+    return salida
+
+
 # Observaciones cuyo texto explicativo es igual para todas las cuentas afectadas.
 # clave interna -> (título, qué significa, acción recomendada)
 # Recomendaciones que en pantalla y PDF muestran solo el mensaje, sin la lista de terceros (el detalle por fila queda marcado en el Excel).
 _CLAVE_DIRECCION = 'Dirección sin estructura adecuada.'
+_CLAVE_EXTENSAS = 'Descripción de cuenta extensa.'
+
+
+def _frase_total_extensas(n):
+    return f' Se detectaron {_miles(n)} cuenta{"s" if n != 1 else ""} con descripciones de más de 50 caracteres.'
 _MAX_DIRECCIONES_CON_FILA = 10
 
 
@@ -5161,6 +5271,10 @@ def _nota_muchas_direcciones(n):
 _RECOS_SIN_DETALLE = {'Calidades tributarias sin diligenciar.', 'Email de Tesorería sin diligenciar.', 'Plantilla sin información bancaria.'}
 
 _GRUPOS_RECOMENDACION = {
+    'Descripción de cuenta extensa.': (
+        'Descripción de cuenta extensa',
+        'La descripción de la cuenta contable es demasiado extensa y puede dificultar su visualización completa en algunos campos del sistema.',
+        'Usa descripciones más cortas, claras y precisas. Es solo una recomendación: no es un error ni una inconsistencia contable.'),
     'Terceros con los mismos nombres.': (
         'Terceros con los mismos nombres',
         'Se identificaron terceros con nombres y apellidos coincidentes.',
@@ -5282,6 +5396,9 @@ def _html_cuentas_afectadas(items, es_mensaje, en_columnas=False):
     de 3-4 columnas (según el ancho disponible) en vez de un listado vertical
     interminable — se usa para las listas largas detrás de "Ver cuentas"."""
     def _linea(item):
+        if _es_encabezado_grupo(item):
+            return (f'<div style="font-size:12.5px;font-weight:700;color:#1B3A6B;padding:8px 0 3px 0;border-bottom:1px solid #CBD5E1;margin-top:4px">'
+                    f'{str(item)[1:]}</div>')
         if es_mensaje:
             # Mensaje completo (el contenido varía por cuenta, ej. una tarifa
             # distinta): se quita el emoji de aviso inicial (ya redundante con
@@ -5302,7 +5419,7 @@ def _html_cuentas_afectadas(items, es_mensaje, en_columnas=False):
                 f'<code style="background:#F1F5F9;color:#475569;padding:1px 5px;border-radius:4px;'
                 f'font-size:11.5px">{cod}</code>{resto_html}</div>')
     html_items = ''.join(_linea(i) for i in items)
-    if en_columnas:
+    if en_columnas and not any(_es_encabezado_grupo(i) for i in items):
         return (f'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));'
                 f'gap:0 18px">{html_items}</div>')
     return html_items
@@ -5341,6 +5458,13 @@ def _render_tarjeta_recomendacion(t, key_base):
         if n <= _UMBRAL:
             st.markdown(
                 f'<div style="margin-top:8px;padding-left:44px">{_html_cuentas_afectadas(items, es_mensaje)}</div>',
+                unsafe_allow_html=True
+            )
+            return
+        if _supera_limite_pantalla(n):                         # muchos registros: solo los 5 primeros + aviso (el detalle completo va en Excel y PDF)
+            st.markdown(
+                f'<div style="margin-top:8px;padding-left:44px">{_html_cuentas_afectadas(_recortar_items(list(items), _VISTA_PREVIA), es_mensaje)}'
+                f'{_html_vista_previa(_VISTA_PREVIA, n)}</div>',
                 unsafe_allow_html=True
             )
             return
@@ -5416,8 +5540,10 @@ def _render_recomendaciones(advertencias, titulo="Recomendaciones", intro=None):
         mensajes_unicos = list(dict.fromkeys(grupos[(campo, clave)]))
         if clave in _GRUPOS_RECOMENDACION:
             titulo_r, que_significa, accion = _GRUPOS_RECOMENDACION[clave]
-            filas = [_fila_resumen(m) for m in mensajes_unicos]
+            filas = _filas_agrupadas_por_maestra(mensajes_unicos) if clave == _CLAVE_SALTA_NIVEL else [_fila_resumen(m) for m in mensajes_unicos]
             _sin_det = clave in _RECOS_SIN_DETALLE
+            if clave == _CLAVE_EXTENSAS:
+                que_significa += _frase_total_extensas(_n_registros(filas))
             if clave == _CLAVE_DIRECCION and dir_errs:
                 _l = _filas_direcciones(dir_errs)
                 if _l is None:
@@ -5425,7 +5551,7 @@ def _render_recomendaciones(advertencias, titulo="Recomendaciones", intro=None):
                 else:
                     filas = _l
             tarjetas.append({'titulo': titulo_r, 'texto': que_significa, 'accion': accion,
-                             'filas': filas, 'mensajes': None, 'n': len(dir_errs) if clave == _CLAVE_DIRECCION and dir_errs else len(filas), 'sin_detalle': _sin_det})
+                             'filas': filas, 'mensajes': None, 'n': len(dir_errs) if clave == _CLAVE_DIRECCION and dir_errs else _n_registros(filas), 'sin_detalle': _sin_det})
         else:
             titulo_r = _TITULOS_RECOMENDACION_INDIVIDUAL.get(clave, str(clave).rstrip('.'))
             tarjetas.append({'titulo': titulo_r, 'texto': None, 'accion': None,
@@ -7505,7 +7631,7 @@ def validar_puc(df, es_fiscal=False, df_principal=None):
         _esperado = 2 if len(_padre) == 1 else len(_padre) + 2
         if len(_c) > _esperado and len(_c) != _largo_habitual[len(_padre)]:
             errores.append((_fila_c, 'Código', 'advertencia',
-                f'Observación: La cuenta "{_c}" ({_desc_cod[_c]}) no tiene registrada una cuenta maestra en el nivel inmediatamente anterior: tiene {len(_c)} dígitos, su maestra más cercana es "{_padre}" — {_desc_cod[_padre]} ({len(_padre)} dígitos) y falta el nivel intermedio de {_esperado} dígitos. '
+                f'Observación: La cuenta "{_c}" ({_desc_cod[_c]}) no tiene registrada una cuenta maestra en el nivel inmediatamente anterior: tiene {len(_c)} dígitos, su maestra más cercana es "{_padre}" — {_desc_cod[_padre]} ({len(_padre)} dígitos) y falta el nivel intermedio de {_esperado} dígitos: la cuenta maestra "{_c[:_esperado]}". '
                 f'Recomendación: Verifica si la ausencia del nivel intermedio corresponde a la estructura definida en tu plan de cuentas. Si es intencional, no es necesario realizar ajustes. De lo contrario, incluye en la plantilla la cuenta maestra del nivel correspondiente.',
                 'Cuenta que salta un nivel'))
 
@@ -7888,17 +8014,9 @@ _REGLAS_MULTICOLUMNA = {
 
 
 def _colapsar_descripciones_extensas(errores):
-    """Las descripciones extensas del PUC se muestran en pantalla y PDF como UN solo mensaje general, sin una línea por cuenta (pedido de Andrea). El Excel marcado usa la lista ORIGINAL
-    (una celda resaltada). No modifica la lista recibida; si ya vienen juntas (fila None) no hace nada."""
-    extensas = [e for e in errores if e[4] == 'Descripción de cuenta extensa.' and e[0]]
-    if not extensas:
-        return list(errores)
-    total = f'{len(extensas):,}'.replace(',', '.')
-    general = (None, 'Descripción', 'advertencia',
-               f'💡 La descripción de la cuenta contable es demasiado extensa y puede dificultar su visualización completa en algunos campos del sistema. '
-               f'Se detectaron {total} cuentas con descripciones de más de 50 caracteres. Se sugiere usar descripciones más cortas, claras y precisas. '
-               f'Es solo una recomendación: no es un error ni una inconsistencia contable.', 'Descripción de cuenta extensa.')
-    return [e for e in errores if not (e[4] == 'Descripción de cuenta extensa.' and e[0])] + [general]
+    """Antes juntaba las descripciones extensas en UN mensaje general (sin nombrar las cuentas). Andrea (22-dic-2026) pidió que la pantalla y el PDF digan CUÁLES son:
+    ahora se dejan una por cuenta y la tarjeta las lista («código — descripción (N caracteres)»; en pantalla, con vista previa si son más de 20). No modifica la lista recibida."""
+    return list(errores)
 
 
 def _consolidar_reglas_multicolumna(errores):
@@ -8396,6 +8514,20 @@ def _ayuda_video_plantilla(clave, key):
 if not _acceso_permitido():          # segunda comprobación: bloqueo también aquí, antes del menú y de las etapas (no solo en la pantalla de aceptación)
     st.stop()
 
+def _aviso_dato_empresa(valor, ok, pista):
+    """Texto bajo el campo del nombre / NIT de la empresa (menú lateral, Etapa 1). Streamlit solo toma el valor al pulsar Enter, y la gente escribía y daba clic en otro lado sin que quedara registrado:
+    mientras no esté registrado se explica cómo hacerlo (`pista`) y cuando ya está se confirma (`ok`). Solo texto: no cambia ninguna validación."""
+    if valor is not None and str(valor).strip() and ok:
+        return '<div class="aviso-empresa aviso-empresa-ok">✓ ' + ok + '</div>'
+    return '<div class="aviso-empresa">' + pista + '</div>'
+
+
+def _nit_valido_e1(texto):
+    """NIT de la empresa: de 5 a 12 dígitos antes del guion del dígito de verificación, con o sin puntos (901.652.178-8 o 901652178).
+    Es la misma regla con la que el seguimiento (seguimiento.normalizar_nit) decide si un NIT sirve para identificar al cliente."""
+    return 5 <= len(re.sub(r"\D", "", str(texto or "").strip().split("-")[0])) <= 12
+
+
 with st.sidebar:
 
     # ── Info cliente ──────────────────────────────────────────────
@@ -8411,7 +8543,10 @@ with st.sidebar:
         st.markdown('<div style="font-size:18px;color:white;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;margin-bottom:6px">👤 Tu empresa</div>', unsafe_allow_html=True)
         st.markdown('<div style="font-size:13px;color:#BFDBFE;margin-bottom:6px">Ingresa el nombre de tu empresa y su NIT. Son obligatorios para validar tus plantillas.</div>', unsafe_allow_html=True)
         nombre_cliente = st.text_input("Nombre de la empresa", placeholder="Ej: Empresa XYZ S.A.S.", label_visibility="collapsed", key=_kup('nombre_empresa'))
+        st.markdown('<style>.aviso-empresa{font-size:12px;color:#BFDBFE;margin:-8px 0 10px 2px;line-height:1.3}.aviso-empresa-ok{color:#86EFAC;font-weight:600}</style>', unsafe_allow_html=True)
+        st.markdown(_aviso_dato_empresa(nombre_cliente, 'Nombre de la empresa registrado', 'Escribe el nombre y pulsa <b>Enter</b> para registrarlo.'), unsafe_allow_html=True)
         nit_cliente    = st.text_input("NIT", placeholder="NIT de la empresa", label_visibility="collapsed", key=_kup('nit_empresa'))
+        st.markdown(_aviso_dato_empresa(nit_cliente, 'NIT registrado' if _nit_valido_e1(nit_cliente) else '', 'Escribe el NIT y pulsa <b>Enter</b> para registrarlo.'), unsafe_allow_html=True)
 
         st.markdown('<div style="margin-top:20px;margin-bottom:8px;border-top:1px solid rgba(255,255,255,0.15)"></div>', unsafe_allow_html=True)
         with st.expander("Guia rapida", expanded=False):
@@ -11027,12 +11162,6 @@ def _ayuda_diligenciar_plantillas_e1():
         )
         if st.button("📘 Ver videos y plantillas", key="btn_diligenciar_e1", width="stretch"):
             _modal_recursos(1)
-
-
-def _nit_valido_e1(texto):
-    """NIT de la empresa: de 5 a 12 dígitos antes del guion del dígito de verificación, con o sin puntos (901.652.178-8 o 901652178).
-    Es la misma regla con la que el seguimiento (seguimiento.normalizar_nit) decide si un NIT sirve para identificar al cliente."""
-    return 5 <= len(re.sub(r"\D", "", str(texto or "").strip().split("-")[0])) <= 12
 
 
 def _identificacion_pendiente_e1(nombre, nit):

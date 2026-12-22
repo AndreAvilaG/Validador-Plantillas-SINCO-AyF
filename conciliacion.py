@@ -2758,6 +2758,23 @@ def _carga_bloqueada_e4():
 VOLVER_EN_MENU = True        # el menú lateral de la Etapa 4 ya trae «Volver al inicio» (debajo de «Nueva Consulta»): el validador no lo repite arriba
 
 
+_LIMITE_PANTALLA = 20      # vista previa en pantalla (pedido de Andrea, 22-dic-2026): más de 20 registros -> solo los 5 primeros + aviso; hasta 20 se muestran todos
+_VISTA_PREVIA = 5
+
+
+def _lista_con_vista_previa(st_mod, observaciones):
+    """Lista de observaciones de una plantilla: hasta 20 completas; si hay más, total + primeras 5 + «Mostrando X de N» + dónde está el detalle completo."""
+    n = len(observaciones)
+    mostrar = observaciones if n <= _LIMITE_PANTALLA else observaciones[:_VISTA_PREVIA]
+    for e in mostrar:
+        st_mod.markdown(f'<div class="err-box">• {e}</div>', unsafe_allow_html=True)
+    if n > _LIMITE_PANTALLA:
+        total = f'{n:,}'.replace(',', '.')
+        st_mod.markdown(f'<div style="font-size:13px;font-weight:600;color:#1B3A6B;margin-top:8px">{total} registros identificados</div>'
+                        f'<div style="font-size:12px;color:#475569;margin-top:6px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:7px 10px">'
+                        f'ℹ️ Mostrando <b>{_VISTA_PREVIA}</b> de <b>{total}</b> registros. El detalle completo está disponible en los informes de Excel y PDF.</div>', unsafe_allow_html=True)
+
+
 def render_etapa4(reiniciar_consulta=None):
     _reiniciar = reiniciar_consulta or _reinicio_basico
     """Renderiza la Etapa 4 — Conciliación dentro del Asistente y Validador de Migración."""
@@ -3455,8 +3472,7 @@ html,body,[class*="css"]{{font-family:'Inter','Segoe UI',sans-serif;font-size:15
             elif err_si:
                 st.markdown(f'<div class="err-box">❌ <b>{len(err_si)} observación(es)</b> que deben corregirse antes de importar al sistema.</div>',unsafe_allow_html=True)
                 with st.expander(f"Ver {len(err_si)} observaciones",expanded=True):
-                    for e in err_si[:40]: st.markdown(f'<div class="err-box">• {e}</div>',unsafe_allow_html=True)
-                    if len(err_si)>40: st.info("Se muestran las primeras 40. Descarga el reporte para ver todas.")
+                    _lista_con_vista_previa(st, err_si)
             else:
                 st.markdown('<div class="ok-box">✅ ¡Tu Plantilla de Saldos Iniciales no presenta errores! Puedes continuar con la importación.</div>',unsafe_allow_html=True)
         with col_mov:
@@ -3466,7 +3482,7 @@ html,body,[class*="css"]{{font-family:'Inter','Segoe UI',sans-serif;font-size:15
             elif err_mov:
                 st.markdown(f'<div class="err-box">❌ <b>{len(err_mov)} observación(es)</b> en la Plantilla de Movimientos.</div>',unsafe_allow_html=True)
                 with st.expander(f"Ver {len(err_mov)} observaciones",expanded=True):
-                    for e in err_mov[:40]: st.markdown(f'<div class="err-box">• {e}</div>',unsafe_allow_html=True)
+                    _lista_con_vista_previa(st, err_mov)
             else:
                 st.markdown('<div class="ok-box">✅ ¡Tu Plantilla de Movimientos no presenta errores! Puedes continuar con la importación.</div>',unsafe_allow_html=True)
 
