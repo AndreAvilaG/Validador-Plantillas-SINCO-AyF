@@ -214,7 +214,20 @@ def _dar_acceso(datos, correo, registrada=False):
 # Pantalla inicial compacta: logo, títulos, correo, nombre, nombre de la empresa, aviso corto de «Protección de datos personales», botón secundario para
 # consultar el aviso y botón «Continuar». Al continuar, si el correo NO ha aceptado el aviso vigente, se abre una ventana modal con el aviso y las dos casillas
 # obligatorias (los textos legales no cambian). Si el correo ya había aceptado, entra directo (no se muestra el modal).
-_CSS = """<style>
+# Tipografía de toda la aplicación (23-dic-2026): UNA sola familia (Inter) y una escala con variables CSS. Los componentes usan var(--fs-…) y no definen tamaños propios.
+# Escala: página 24 px · sección y ventanas 18 px · tarjetas y observaciones 16 px · texto, instrucciones, botones y etiquetas 14 px · información complementaria 12 px (nada menor).
+# El validador define las MISMAS variables en su CSS global (la pantalla de consentimiento se dibuja ANTES de ese CSS); una prueba verifica que los valores coincidan.
+TIPOGRAFIA_CSS = ("@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');\n"
+                  ":root{--fuente:'Inter','Segoe UI',sans-serif;--fs-pagina:24px;--fs-seccion:18px;--fs-tarjeta:16px;--fs-texto:14px;--fs-aux:12px;--lh-lectura:1.5;--fw-titulo:600;--fw-boton:500;--fw-texto:400;}\n"
+                  "html,body,[class*=\"css\"],button,input,textarea,select{font-family:var(--fuente);}\n"
+                  "html,body,[class*=\"css\"]{font-size:var(--fs-texto);line-height:var(--lh-lectura);}\n"
+                  "/* Textos de Streamlit que traen su propia fuente («Source Sans») o tamaño: se llevan a la escala (Inter; 14 px; botones en peso Medium). Los íconos (Material) no se tocan. */\n"
+                  ".stApp [data-testid=\"stMarkdownContainer\"],.stApp [data-testid=\"stMarkdownContainer\"] *:not(code):not(pre),.stApp [data-testid=\"stExpander\"] summary *:not([data-testid=\"stIconMaterial\"]),.stApp [data-testid=\"stAlert\"] *:not(code),\n"
+                  ".stApp .stButton button *:not([data-testid=\"stIconMaterial\"]),.stApp [data-testid=\"stDownloadButton\"] button *:not([data-testid=\"stIconMaterial\"]),.stApp label *:not([data-testid=\"stIconMaterial\"]){font-family:var(--fuente)!important;}\n"
+                  ".stApp [data-testid=\"stExpander\"] summary p,.stApp .stButton button p,.stApp [data-testid=\"stDownloadButton\"] button p,.stApp [data-testid=\"stCheckbox\"] label p{font-size:var(--fs-texto);}\n"
+                  ".stApp .stButton button p,.stApp [data-testid=\"stDownloadButton\"] button p{font-weight:var(--fw-boton);}\n")
+
+_CSS = "<style>" + TIPOGRAFIA_CSS + """
 [data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"], [data-testid="stSidebarNav"], [data-testid="stAppSkeleton"] { display: none !important; }
 .stApp { background: #F1F4F9 !important; }
 [data-testid="stMain"] { display: flex !important; flex-direction: column !important; padding: 64px 0 24px !important; }
@@ -222,88 +235,88 @@ _CSS = """<style>
     background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 18px; box-shadow: 0 10px 34px rgba(27, 58, 107, .13); }
 [data-testid="stMainBlockContainer"] [data-testid="stVerticalBlock"] { gap: .8rem !important; }
 .cs-cab { background: #2A426E; color: #fff; border-radius: 14px; padding: 34px 20px 30px; text-align: center; margin-bottom: 12px; }
-.cs-cab .t1 { font-size: 1.3rem; font-weight: 800; letter-spacing: .2px; }
-.cs-cab .t2 { font-size: 1.7rem; font-weight: 700; margin-top: 2px; }
-.cs-cab .t3 { font-size: 1.15rem; font-weight: 500; margin-top: 2px; opacity: .9; }
+.cs-cab .t1 { font-size: var(--fs-seccion,18px); font-weight: 800; letter-spacing: .2px; }
+.cs-cab .t2 { font-size: var(--fs-pagina,24px); font-weight: 700; margin-top: 2px; }
+.cs-cab .t3 { font-size: var(--fs-seccion,18px); font-weight: 500; margin-top: 2px; opacity: .9; }
 .cs-logo { height: 76px; margin-bottom: 14px; }
 .cs-lec-cab { display: flex; justify-content: space-between; align-items: center; background: #2A426E; border-radius: 12px; padding: 10px 14px; margin-bottom: 8px; }
 .cs-lec-cab .l img { height: 30px; display: block; }
 .cs-lec-cab .l, .cs-lec-cab .l b { color: #fff; }
-.cs-lec-cab .s { color: #DCE6F5; font-size: .72rem; margin-top: 2px; }
-.cs-lec-cab .pp { background: #DBEAFE; color: #1D4ED8; border-radius: 999px; font-size: .72rem; font-weight: 700; padding: 3px 10px; white-space: nowrap; }
+.cs-lec-cab .s { color: #DCE6F5; font-size: var(--fs-aux,12px); margin-top: 2px; }
+.cs-lec-cab .pp { background: #DBEAFE; color: #1D4ED8; border-radius: 999px; font-size: var(--fs-aux,12px); font-weight: 700; padding: 3px 10px; white-space: nowrap; }
 [data-testid="stDialog"] [data-testid="stExpander"] { border: 2px solid #1D5FB8 !important; background: #EAF2FD !important; border-radius: 12px !important; box-shadow: 0 2px 8px rgba(29,95,184,.18); }
 [data-testid="stDialog"] [data-testid="stExpander"] summary { padding: 14px 16px !important; }
-[data-testid="stDialog"] [data-testid="stExpander"] summary p, [data-testid="stDialog"] [data-testid="stExpander"] summary span { color: #1D5FB8 !important; font-weight: 800 !important; font-size: 1.05rem !important; }
+[data-testid="stDialog"] [data-testid="stExpander"] summary p, [data-testid="stDialog"] [data-testid="stExpander"] summary span { color: #1D5FB8 !important; font-weight: 800 !important; font-size: var(--fs-tarjeta,16px) !important; }
 [data-testid="stDialog"] [data-testid="stExpander"] summary:hover { background: #DCEAFB !important; }
 .cs-prog { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 0 0 16px; }
-.cs-prog .ps { display: flex; align-items: center; gap: 8px; color: #94A3B8; font-size: .85rem; font-weight: 600; }
-.cs-prog .ps .c { width: 28px; height: 28px; border-radius: 50%; border: 2px solid #CBD5E1; display: inline-flex; align-items: center; justify-content: center; font-size: .85rem; font-weight: 700; color: #94A3B8; background: #fff; }
+.cs-prog .ps { display: flex; align-items: center; gap: 8px; color: #94A3B8; font-size: var(--fs-texto,14px); font-weight: 600; }
+.cs-prog .ps .c { width: 28px; height: 28px; border-radius: 50%; border: 2px solid #CBD5E1; display: inline-flex; align-items: center; justify-content: center; font-size: var(--fs-texto,14px); font-weight: 700; color: #94A3B8; background: #fff; }
 .cs-prog .ps.act { color: #1B3A6B; }
 .cs-prog .ps.act .c { border-color: #1B3A6B; background: #1B3A6B; color: #fff; }
 .cs-prog .ps.ok { color: #1B3A6B; }
 .cs-prog .ps.ok .c { border-color: #1B3A6B; background: #fff; color: #1B3A6B; }
 .cs-prog .ln { flex: 0 1 70px; height: 3px; border-radius: 2px; background: #CBD5E1; }
 .cs-prog .ln.ok { background: #1B3A6B; }
-@media (max-width: 640px) { .cs-prog { gap: 6px; } .cs-prog .ps { font-size: .75rem; } .cs-prog .ln { flex-basis: 24px; } }
+@media (max-width: 640px) { .cs-prog { gap: 6px; } .cs-prog .ps { font-size: var(--fs-aux,12px); } .cs-prog .ln { flex-basis: 24px; } }
 [data-testid="stMainBlockContainer"] [data-testid="stExpander"] { border: 2px solid #1D5FB8 !important; background: #EAF2FD !important; border-radius: 12px !important; box-shadow: 0 2px 8px rgba(29,95,184,.18); }
 [data-testid="stMainBlockContainer"] [data-testid="stExpander"] summary { padding: 14px 16px !important; }
-[data-testid="stMainBlockContainer"] [data-testid="stExpander"] summary p, [data-testid="stMainBlockContainer"] [data-testid="stExpander"] summary span { color: #1D5FB8 !important; font-weight: 800 !important; font-size: 1.05rem !important; }
+[data-testid="stMainBlockContainer"] [data-testid="stExpander"] summary p, [data-testid="stMainBlockContainer"] [data-testid="stExpander"] summary span { color: #1D5FB8 !important; font-weight: 800 !important; font-size: var(--fs-tarjeta,16px) !important; }
 [data-testid="stMainBlockContainer"] [data-testid="stExpander"] summary:hover { background: #DCEAFB !important; }
-.cs-lec-tit { font-size: 1.1rem; font-weight: 700; color: #0F172A; margin: 6px 0 2px; }
-.cs-lec-sub { font-size: .68rem; color: #64748B; text-transform: uppercase; margin-bottom: 8px; }
+.cs-lec-tit { font-size: var(--fs-seccion,18px); font-weight: 700; color: #0F172A; margin: 6px 0 2px; }
+.cs-lec-sub { font-size: var(--fs-aux,12px); color: #64748B; text-transform: uppercase; margin-bottom: 8px; }
 .cs-info2 { background: #F1F1F2; border-radius: 10px; padding: 12px 14px; margin-bottom: 8px; }
-.cs-info2 .a { font-weight: 700; color: #0F172A; font-size: .9rem; margin-top: 6px; }
+.cs-info2 .a { font-weight: 700; color: #0F172A; font-size: var(--fs-texto,14px); margin-top: 6px; }
 .cs-info2 .a:first-child { margin-top: 0; }
-.cs-info2 .b { color: #334155; font-size: .88rem; margin-top: 2px; }
-.cs-info2 .o { color: #64748B; font-size: .74rem; margin-top: 8px; }
-.cs-lee { display: flex; align-items: center; gap: 8px; font-weight: 700; color: #0F172A; font-size: .9rem; margin: 10px 0 6px; }
+.cs-info2 .b { color: #334155; font-size: var(--fs-texto,14px); margin-top: 2px; }
+.cs-info2 .o { color: #64748B; font-size: var(--fs-texto,14px); margin-top: 8px; }
+.cs-lee { display: flex; align-items: center; gap: 8px; font-weight: 700; color: #0F172A; font-size: var(--fs-texto,14px); margin: 10px 0 6px; }
 .cs-aut { margin-top: 6px; }
-.cs-aut .h { font-weight: 700; color: #0F172A; font-size: .92rem; }
-.cs-aut .p { color: #64748B; font-size: .78rem; margin: 2px 0 4px; }
-.cs-nota-lec { font-size: .78rem; color: #64748B; margin: 4px 0; }
+.cs-aut .h { font-weight: 700; color: #0F172A; font-size: var(--fs-texto,14px); }
+.cs-aut .p { color: #64748B; font-size: var(--fs-texto,14px); margin: 2px 0 4px; }
+.cs-nota-lec { font-size: var(--fs-texto,14px); color: #64748B; margin: 4px 0; }
 .cs-modal-logo { background: #2A426E; border-radius: 12px; padding: 10px 14px; text-align: center; margin-bottom: 8px; }
 .cs-modal-logo img { height: 34px; }
 .cs-info { display: flex; gap: 10px; align-items: flex-start; background: #EEF4FB; border: 1px solid #D5E2F3; border-radius: 12px; padding: 10px 12px; margin: 2px 0 10px; }
 .cs-info svg { flex: 0 0 auto; margin-top: 2px; }
-.cs-info .a { font-weight: 700; color: #1B3A6B; font-size: .9rem; }
-.cs-info .b { color: #475569; font-size: .8rem; line-height: 1.35; margin-top: 1px; }
+.cs-info .a { font-weight: 700; color: #1B3A6B; font-size: var(--fs-texto,14px); }
+.cs-info .b { color: #475569; font-size: var(--fs-texto,14px); line-height: 1.35; margin-top: 1px; }
 .cs-doc { border: 1px solid #D5DEEA; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; background: #F8FAFD; }
-.cs-doc .n { font-weight: 700; color: #0F172A; font-size: .92rem; }
-.cs-doc .d { font-size: .78rem; color: #64748B; margin: 2px 0 4px; }
-.cs-doc .o { font-size: .78rem; color: #64748B; margin-top: 4px; }
-.cs-doc a { font-size: .82rem; font-weight: 700; color: #1D5FB8 !important; text-decoration: none; }
-.cs-campo-err { color: #B91C1C; font-size: .82rem; font-weight: 600; margin: -4px 0 2px; }
-.cs-aviso { border: 1px solid #FCA5A5; background: #FEF2F2; color: #7F1D1D; border-radius: 10px; padding: 10px 12px; margin: 6px 0; font-size: .88rem; }
+.cs-doc .n { font-weight: 700; color: #0F172A; font-size: var(--fs-texto,14px); }
+.cs-doc .d { font-size: var(--fs-texto,14px); color: #64748B; margin: 2px 0 4px; }
+.cs-doc .o { font-size: var(--fs-texto,14px); color: #64748B; margin-top: 4px; }
+.cs-doc a { font-size: var(--fs-texto,14px); font-weight: 700; color: #1D5FB8 !important; text-decoration: none; }
+.cs-campo-err { color: #B91C1C; font-size: var(--fs-texto,14px); font-weight: 600; margin: -4px 0 2px; }
+.cs-aviso { border: 1px solid #FCA5A5; background: #FEF2F2; color: #7F1D1D; border-radius: 10px; padding: 10px 12px; margin: 6px 0; font-size: var(--fs-texto,14px); }
 [data-testid="stMainBlockContainer"] [data-baseweb="checkbox"]:has(input[aria-checked="true"]) > span:first-child, [data-testid="stDialog"] [data-baseweb="checkbox"]:has(input[aria-checked="true"]) > span:first-child { background-color: #1B3A6B !important; border-color: #1B3A6B !important; }
 [data-testid="stMainBlockContainer"] [data-testid="stCheckbox"] label[data-selected="true"] > div:nth-of-type(1), [data-testid="stDialog"] [data-testid="stCheckbox"] label[data-selected="true"] > div:nth-of-type(1) { background-color: #1B3A6B !important; border-color: #1B3A6B !important; }
 .cs-bien { background: #F0F7F1; border: 1px solid #BFE0C6; border-radius: 12px; padding: 14px 16px; text-align: center; margin: 4px 0 6px; }
-.cs-bien .t { font-size: 1.15rem; font-weight: 800; color: #14532D; margin-top: 4px; }
+.cs-bien .t { font-size: var(--fs-seccion,18px); font-weight: 800; color: #14532D; margin-top: 4px; }
 .st-key-cs_aviso_ok { background: #F0F7F1; border: 1px solid #BFE0C6; border-radius: 12px; padding: 14px 16px 6px; margin: 0 0 10px; }
 .cs-ok-t { display: flex; align-items: center; gap: 8px; }
-.cs-ok-t .n { font-weight: 700; color: #0F172A; font-size: 1rem; flex: 1; }
-.cs-ok-t .ins { background: #DCFCE7; color: #15803D; font-size: .75rem; font-weight: 700; border-radius: 999px; padding: 2px 10px; }
-.cs-ok-p { color: #334155; font-size: .9rem; margin: 8px 0 2px; }
+.cs-ok-t .n { font-weight: 700; color: #0F172A; font-size: var(--fs-tarjeta,16px); flex: 1; }
+.cs-ok-t .ins { background: #DCFCE7; color: #15803D; font-size: var(--fs-aux,12px); font-weight: 700; border-radius: 999px; padding: 2px 10px; }
+.cs-ok-p { color: #334155; font-size: var(--fs-texto,14px); margin: 8px 0 2px; }
 .st-key-_consent_btn_consultar_aviso button { padding: 0 !important; min-height: 0 !important; }
-.st-key-_consent_btn_consultar_aviso button, .st-key-_consent_btn_consultar_aviso button * { color: #1D5FB8 !important; font-weight: 700 !important; font-size: .85rem !important; }
+.st-key-_consent_btn_consultar_aviso button, .st-key-_consent_btn_consultar_aviso button * { color: #1D5FB8 !important; font-weight: 700 !important; font-size: var(--fs-texto,14px) !important; }
 .st-key-_consent_btn_pdf button, .st-key-_consent_btn_pdf_bienvenida button { background: #FFFFFF !important; border: 1px solid #1D5FB8 !important; border-radius: 10px !important; min-height: 44px !important; }
-.st-key-_consent_btn_pdf button, .st-key-_consent_btn_pdf button *, .st-key-_consent_btn_pdf_bienvenida button, .st-key-_consent_btn_pdf_bienvenida button * { color: #1D5FB8 !important; font-weight: 700 !important; font-size: .9rem !important; }
+.st-key-_consent_btn_pdf button, .st-key-_consent_btn_pdf button *, .st-key-_consent_btn_pdf_bienvenida button, .st-key-_consent_btn_pdf_bienvenida button * { color: #1D5FB8 !important; font-weight: 700 !important; font-size: var(--fs-texto,14px) !important; }
 .st-key-_consent_btn_pdf button:hover, .st-key-_consent_btn_pdf_bienvenida button:hover { background: #EFF6FF !important; }
-.cs-reg { display: flex; align-items: center; gap: 8px; color: #15803D; font-size: .9rem; font-weight: 600; padding: 8px 2px 0; }
-.cs-bien .e { font-size: .95rem; font-weight: 600; color: #334155; margin-top: 2px; }
-.cs-bien .s { font-size: .8rem; color: #475569; margin-top: 6px; }
-.cs-nota { font-size: .78rem; color: #64748B; margin: 2px 0 14px; padding-bottom: 12px; border-bottom: 1px solid #E2E8F0; }
-.cs-sec { font-size: 1.35rem; font-weight: 700; color: #1B3A6B; margin: 6px 0 2px; }
-.cs-correo { font-size: .85rem; color: #334155; margin: 6px 0 4px; }
-.cs-lec-intro { font-size: .86rem; color: #475569; margin: 2px 0 8px; line-height: 1.5; }
-.cs-lec-ver { font-size: .72rem; color: #64748B; margin: 0 0 10px; }
-[data-testid="stMainBlockContainer"] label p, [data-testid="stDialog"] label p { font-size: 1rem !important; }
-[data-testid="stMainBlockContainer"] input { font-size: 1rem !important; min-height: 54px !important; }
-[data-testid="stMainBlockContainer"] .stButton button { min-height: 54px !important; font-size: 1.1rem !important; }
+.cs-reg { display: flex; align-items: center; gap: 8px; color: #15803D; font-size: var(--fs-texto,14px); font-weight: 600; padding: 8px 2px 0; }
+.cs-bien .e { font-size: var(--fs-texto,14px); font-weight: 600; color: #334155; margin-top: 2px; }
+.cs-bien .s { font-size: var(--fs-texto,14px); color: #475569; margin-top: 6px; }
+.cs-nota { font-size: var(--fs-texto,14px); color: #64748B; margin: 2px 0 14px; padding-bottom: 12px; border-bottom: 1px solid #E2E8F0; }
+.cs-sec { font-size: var(--fs-pagina,24px); font-weight: 700; color: #1B3A6B; margin: 6px 0 2px; }
+.cs-correo { font-size: var(--fs-texto,14px); color: #334155; margin: 6px 0 4px; }
+.cs-lec-intro { font-size: var(--fs-texto,14px); color: #475569; margin: 2px 0 8px; line-height: 1.5; }
+.cs-lec-ver { font-size: var(--fs-aux,12px); color: #64748B; margin: 0 0 10px; }
+[data-testid="stMainBlockContainer"] label p, [data-testid="stDialog"] label p { font-size: var(--fs-tarjeta,16px) !important; }
+[data-testid="stMainBlockContainer"] input { font-size: var(--fs-tarjeta,16px) !important; min-height: 54px !important; }
+[data-testid="stMainBlockContainer"] .stButton button { min-height: 54px !important; font-size: var(--fs-seccion,18px) !important; }
 [data-testid="stMainBlockContainer"] button[kind="primary"], [data-testid="stDialog"] button[kind="primary"] { background: #1B3A6B !important; border-color: #1B3A6B !important; color: #fff !important; font-weight: 700 !important; border-radius: 10px !important; }
 [data-testid="stMainBlockContainer"] button[kind="primary"]:hover:not(:disabled), [data-testid="stDialog"] button[kind="primary"]:hover:not(:disabled) { background: #14305C !important; }
 [data-testid="stMainBlockContainer"] button[kind="primary"]:disabled, [data-testid="stDialog"] button[kind="primary"]:disabled { background: #CBD5E1 !important; border-color: #CBD5E1 !important; color: #64748B !important; }
 [data-testid="stMainBlockContainer"] button[kind="secondary"], [data-testid="stDialog"] button[kind="secondary"] { border-radius: 10px !important; border: 1px solid #BFCBDD !important; color: #1B3A6B !important; background: #fff !important; font-weight: 600 !important; }
-@media (max-width: 640px) { [data-testid="stMainBlockContainer"] { padding: 18px 16px 18px !important; border-radius: 14px; margin: 0 .35rem !important; width: auto !important; } .cs-cab .t1 { font-size: 1.15rem; } }
+@media (max-width: 640px) { [data-testid="stMainBlockContainer"] { padding: 18px 16px 18px !important; border-radius: 14px; margin: 0 .35rem !important; width: auto !important; } .cs-cab .t1 { font-size: var(--fs-seccion,18px); } }
 </style>"""
 
 _ESCUDO = ('<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1B3A6B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
@@ -676,7 +689,7 @@ def mostrar_declaracion(etapa, version_app=""):
     if faltantes or not correo:
         return                                          # sin configuración o sin ingreso aceptado no hay nada que registrar: los cargadores siguen bloqueados y la pantalla de ingreso ya avisa
     if _declarada(etapa):
-        st.markdown('<div style="font-size:12px;color:#86EFAC;margin:4px 0 8px 0">✅ Declaración del cliente registrada para esta etapa.</div>', unsafe_allow_html=True)
+        st.markdown('<div style="font-size:var(--fs-texto,14px);color:#86EFAC;margin:4px 0 8px 0">✅ Declaración del cliente registrada para esta etapa.</div>', unsafe_allow_html=True)
         return
     marcada = st.checkbox(TEXTO_DECLARACION, key=f"_decl_chk_{int(etapa)}", value=False)
     clave_error = f"_decl_err_{int(etapa)}"
@@ -692,10 +705,10 @@ def mostrar_declaracion(etapa, version_app=""):
             st.rerun()
         st.session_state[clave_error] = True
     if marcada and st.session_state.get(clave_error):
-        st.markdown('<div style="font-size:12px;color:#FCA5A5;margin:4px 0">No pudimos guardar tu declaración, por eso todavía no puedes cargar archivos con información de terceros. Inténtalo de nuevo.</div>', unsafe_allow_html=True)
+        st.markdown('<div style="font-size:var(--fs-texto,14px);color:#FCA5A5;margin:4px 0">No pudimos guardar tu declaración, por eso todavía no puedes cargar archivos con información de terceros. Inténtalo de nuevo.</div>', unsafe_allow_html=True)
         if st.button("Reintentar", key=f"_decl_btn_{int(etapa)}"):
             st.session_state.pop(clave_error, None)
             st.rerun()
     elif not marcada:
         st.session_state.pop(clave_error, None)
-        st.markdown('<div style="font-size:11px;color:#FDE68A;margin:2px 0 6px 0">Marca la declaración para habilitar la carga de archivos con información de terceros.</div>', unsafe_allow_html=True)
+        st.markdown('<div style="font-size:var(--fs-texto,14px);color:#FDE68A;margin:2px 0 6px 0">Marca la declaración para habilitar la carga de archivos con información de terceros.</div>', unsafe_allow_html=True)

@@ -1116,7 +1116,7 @@ def _alerta_plantilla_incorrecta(nombre_plantilla):
             break
     st.markdown(
         f'<div style="background:#FEF2F2;border-left:4px solid #DC2626;border-radius:8px;'
-        f'padding:12px 16px;font-size:13.5px;color:#7F1D1D;line-height:1.6">'
+        f'padding:12px 16px;font-size:var(--fs-texto,14px);color:#7F1D1D;line-height:1.6">'
         f'<b>❌ Revisa la plantilla {t}</b><br>'
         f'El archivo no cumple con la estructura requerida para realizar la carga.<br>'
         f'Verifica que la plantilla tenga las columnas y el formato definidos, realiza los ajustes '
@@ -2460,10 +2460,10 @@ def render_conciliacion(df_r, tipo, tipo_label, info_cliente=None, err_si=None, 
         col_ = 'red' if con_diff > 0 else 'green'
         lbl_ = '⚠️ Con diferencias' if con_diff > 0 else '✅ Sin diferencias'
         st.markdown(f'<div class="card {col_}"><div class="card-label">{lbl_}</div><div class="card-value">{con_diff:,}</div><div class="card-sub">Requieren revisión</div></div>',unsafe_allow_html=True)
-    with c4: st.markdown(f'<div class="card"><div class="card-label">💰 Total {tipo_label}</div><div class="card-value" style="font-size:16px">${tm:,.2f}</div><div class="card-sub">Saldo {tipo_label}</div></div>',unsafe_allow_html=True)
+    with c4: st.markdown(f'<div class="card"><div class="card-label">💰 Total {tipo_label}</div><div class="card-value" style="font-size:var(--fs-tarjeta,16px)">${tm:,.2f}</div><div class="card-sub">Saldo {tipo_label}</div></div>',unsafe_allow_html=True)
     with c5:
         col2_ = 'green' if abs(dn) < 1 else 'red'
-        st.markdown(f'<div class="card {col2_}"><div class="card-label">📊 Diferencia neta</div><div class="card-value" style="font-size:16px">${dn:,.2f}</div><div class="card-sub">Módulo vs. Contabilidad</div></div>',unsafe_allow_html=True)
+        st.markdown(f'<div class="card {col2_}"><div class="card-label">📊 Diferencia neta</div><div class="card-value" style="font-size:var(--fs-tarjeta,16px)">${dn:,.2f}</div><div class="card-sub">Módulo vs. Contabilidad</div></div>',unsafe_allow_html=True)
 
     col_sem, col_xls_rapido = st.columns([5, 1])
     with col_sem:
@@ -2475,7 +2475,7 @@ def render_conciliacion(df_r, tipo, tipo_label, info_cliente=None, err_si=None, 
                            file_name=f'Conciliación {tipo} - Contabilidad {_extraer_codigo_moneda(trm_info)} {datetime.today().strftime("%d%m%Y")}.xlsx',
                            mime='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
                            use_container_width=True, key=f'dl_{tipo}_sem{key_suffix}')
-    st.markdown(f'<div class="inst" style="font-size:12px;padding:10px 16px;margin:0 0 14px 0">📊 Los registros conciliados exitosamente (<b>{concil:,}</b>) se encuentran en el archivo Excel descargable, en la hoja <b>Conciliados {tipo_label}</b>.</div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="inst" style="font-size:var(--fs-aux,12px);padding:10px 16px;margin:0 0 14px 0">📊 Los registros conciliados exitosamente (<b>{concil:,}</b>) se encuentran en el archivo Excel descargable, en la hoja <b>Conciliados {tipo_label}</b>.</div>', unsafe_allow_html=True)
 
     # Tabla — solo muestra pendientes por conciliar (conciliados van solo en Excel)
     diffs = df_r[~df_r['Tipo_Diferencia'].str.startswith('✅')].copy()
@@ -2588,19 +2588,19 @@ def render_conciliacion(df_r, tipo, tipo_label, info_cliente=None, err_si=None, 
                     cell_bg = ''
                 celdas += (
                     f'<td style="padding:6px 10px;border-bottom:1px solid #E2E8F0;white-space:nowrap;'
-                    f'font-size:12px;text-align:{align};user-select:text;color:#1E293B;{cell_bg}">{val}</td>'
+                    f'font-size:var(--fs-aux,12px);text-align:{align};user-select:text;color:#1E293B;{cell_bg}">{val}</td>'
                 )
             filas_html += f'<tr style="background:{bg}">{celdas}</tr>\n'
 
         COLS_HEADER_DERECHA = COLS_NUM_IDX
         cabeceras_html = ''.join(
-            f'<th style="padding:8px 10px;background:#1B3A6B;color:white;font-size:11px;'
+            f'<th style="padding:8px 10px;background:#1B3A6B;color:white;font-size:var(--fs-aux,12px);'
             f'font-weight:700;text-align:{"right" if ci in COLS_HEADER_DERECHA else "left"};white-space:nowrap">{col}</th>'
             for ci, col in enumerate(df_tabla.columns)
         )
         tabla_html_str = f'''
         <div style="overflow-x:auto;border-radius:8px;border:1px solid #E2E8F0;margin-bottom:14px">
-          <table style="border-collapse:collapse;width:100%;font-family:Segoe UI,sans-serif">
+          <table style="border-collapse:collapse;width:100%;font-family:Inter,Segoe UI,sans-serif">
             <thead><tr>{cabeceras_html}</tr></thead>
             <tbody>{filas_html}</tbody>
           </table>
@@ -2717,8 +2717,8 @@ def render_conciliacion(df_r, tipo, tipo_label, info_cliente=None, err_si=None, 
                 padding:13px 17px;margin:6px 0;color:{cfg["texto"]};line-height:1.6;">
                 <b>{tipo_display}</b> &nbsp;—&nbsp;
                 <span style="background:{cfg["border"]};color:white;padding:2px 8px;
-                border-radius:12px;font-size:11px;font-weight:700">{len(grupo)} registro(s)</span><br>
-                {f'<span style="font-size:12px;opacity:0.8">{terceros_lista}</span>' if terceros_lista else ''}
+                border-radius:12px;font-size:var(--fs-aux,12px);font-weight:700">{len(grupo)} registro(s)</span><br>
+                {f'<span style="font-size:var(--fs-aux,12px);opacity:0.8">{terceros_lista}</span>' if terceros_lista else ''}
                 {detalle_extra}<br>
                 <br>📝 {msg}<br>
                 ✅ <b>Acción:</b> {accion}
@@ -2770,8 +2770,8 @@ def _lista_con_vista_previa(st_mod, observaciones):
         st_mod.markdown(f'<div class="err-box">• {e}</div>', unsafe_allow_html=True)
     if n > _LIMITE_PANTALLA:
         total = f'{n:,}'.replace(',', '.')
-        st_mod.markdown(f'<div style="font-size:13px;font-weight:600;color:#1B3A6B;margin-top:8px">{total} registros identificados</div>'
-                        f'<div style="font-size:12px;color:#475569;margin-top:6px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:7px 10px">'
+        st_mod.markdown(f'<div style="font-size:var(--fs-texto,14px);font-weight:600;color:#1B3A6B;margin-top:8px">{total} registros identificados</div>'
+                        f'<div style="font-size:var(--fs-aux,12px);color:#475569;margin-top:6px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:7px 10px">'
                         f'ℹ️ Mostrando <b>{_VISTA_PREVIA}</b> de <b>{total}</b> registros. El detalle completo está disponible en los informes de Excel y PDF.</div>', unsafe_allow_html=True)
 
 
@@ -2780,12 +2780,12 @@ def render_etapa4(reiniciar_consulta=None):
     """Renderiza la Etapa 4 — Conciliación dentro del Asistente y Validador de Migración."""
     st.markdown(f"""<style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-html,body,[class*="css"]{{font-family:'Inter','Segoe UI',sans-serif;font-size:15px;line-height:1.5;}}
+html,body,[class*="css"]{{font-family:'Inter','Segoe UI',sans-serif;font-size:var(--fs-texto,14px);line-height:1.5;}}
 .main{{background:{C_GRAY};}}
 [data-testid="stAppViewBlockContainer"]{{padding-top:1rem!important;}}
 [data-testid="stSidebar"]{{background:{C_DARK}!important;}}
 [data-testid="stSidebar"] *{{color:white!important;}}
-[data-testid="stSidebar"] label{{color:white!important;font-weight:600;font-size:13px;}}
+[data-testid="stSidebar"] label{{color:white!important;font-weight:600;font-size:var(--fs-texto,14px);}}
 [data-testid="stSidebar"] .stFileUploader{{background:transparent!important;border:none!important;padding:0!important;margin-bottom:12px!important;}}
 [data-testid="stSidebar"] .stFileUploader section{{background:transparent!important;border:none!important;padding:0!important;}}
 [data-testid="stSidebar"] .stButton button,
@@ -2853,7 +2853,7 @@ html,body,[class*="css"]{{font-family:'Inter','Segoe UI',sans-serif;font-size:15
 }}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"] span{{
     color:{C_DARK}!important;
-    font-size:13px!important;
+    font-size:var(--fs-texto,14px)!important;
     font-weight:700!important;
     letter-spacing:0.3px!important;
 }}
@@ -2862,7 +2862,7 @@ html,body,[class*="css"]{{font-family:'Inter','Segoe UI',sans-serif;font-size:15
 }}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"] span{{font-size:0!important;}}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"] span::before{{content:"";display:inline-block;width:20px;height:20px;margin-right:8px;vertical-align:middle;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%231B3A6B' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 16V4'/%3E%3Cpath d='m7 9 5-5 5 5'/%3E%3Cpath d='M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3'/%3E%3C/svg%3E") center/contain no-repeat;}}
-[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"] span::after{{content:"Subir archivo";font-size:14px;font-weight:700;color:{C_DARK};vertical-align:middle;}}
+[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"] span::after{{content:"Subir archivo";font-size:var(--fs-texto,14px);font-weight:700;color:{C_DARK};vertical-align:middle;}}
 [data-testid="stSidebar"] .stFileUploader svg{{
     fill:{C_MID}!important;
     color:{C_MID}!important;
@@ -2879,7 +2879,7 @@ html,body,[class*="css"]{{font-family:'Inter','Segoe UI',sans-serif;font-size:15
 [data-testid="stSidebar"] .stFileUploader .uploadedFileName{{
     color:{C_DARK}!important;
     font-weight:600!important;
-    font-size:12px!important;
+    font-size:var(--fs-aux,12px)!important;
 }}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderFileData"]{{
     background:#F0FDF4!important;
@@ -2899,8 +2899,8 @@ html,body,[class*="css"]{{font-family:'Inter','Segoe UI',sans-serif;font-size:15
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileChip"] > div:first-child{{flex:0 0 36px!important;width:36px!important;height:36px!important;display:flex!important;align-items:center!important;justify-content:center!important;background:#E8F5EC!important;border:none!important;border-radius:9px!important;padding:0!important;}}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileChip"] > div:first-child svg{{width:20px!important;height:20px!important;fill:#16A34A!important;color:#16A34A!important;}}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileChip"] > div:nth-child(2){{flex:1 1 auto!important;min-width:0!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:1px!important;background:transparent!important;border:none!important;padding:0!important;}}
-[data-testid="stSidebar"] .stFileUploader [data-testid="stFileChip"] [data-testid="stFileChipName"]{{max-width:100%!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:13px!important;font-weight:500!important;line-height:1.25!important;color:#1F2937!important;background:transparent!important;}}
-[data-testid="stSidebar"] .stFileUploader [data-testid="stFileChip"] > div:nth-child(2) > div:last-child{{display:flex!important;align-items:center!important;gap:4px!important;font-size:11.5px!important;font-weight:400!important;line-height:1.2!important;color:#6B7280!important;background:transparent!important;white-space:nowrap!important;}}
+[data-testid="stSidebar"] .stFileUploader [data-testid="stFileChip"] [data-testid="stFileChipName"]{{max-width:100%!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:var(--fs-texto,14px)!important;font-weight:500!important;line-height:1.25!important;color:#1F2937!important;background:transparent!important;}}
+[data-testid="stSidebar"] .stFileUploader [data-testid="stFileChip"] > div:nth-child(2) > div:last-child{{display:flex!important;align-items:center!important;gap:4px!important;font-size:var(--fs-aux,12px)!important;font-weight:400!important;line-height:1.2!important;color:#6B7280!important;background:transparent!important;white-space:nowrap!important;}}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileChip"] > div:nth-child(2) > div:last-child::before{{content:"✔ Archivo cargado ·";color:#15803D!important;font-weight:500;}}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileChipDeleteBtn"]{{flex:0 0 auto!important;margin-left:auto!important;display:flex!important;position:relative!important;}}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzone"]:has([data-testid="stFileChip"]):hover{{background:white!important;border-color:#4A7FB5!important;}}
@@ -2908,36 +2908,36 @@ html,body,[class*="css"]{{font-family:'Inter','Segoe UI',sans-serif;font-size:15
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileChipDeleteBtn"] button svg{{fill:#9CA3AF!important;color:#9CA3AF!important;width:18px!important;height:18px!important;}}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileChipDeleteBtn"] button:hover{{background:#FEE2E2!important;}}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileChipDeleteBtn"] button:hover svg{{fill:#DC2626!important;color:#DC2626!important;}}
-[data-testid="stSidebar"] .stFileUploader [data-testid="stFileChipDeleteBtn"]:hover::after{{content:"Eliminar archivo";position:absolute;top:50%;right:calc(100% + 6px);transform:translateY(-50%);background:#1F2937;color:#fff;font-size:11px;font-weight:500;line-height:1;padding:5px 8px;border-radius:6px;white-space:nowrap;z-index:50;pointer-events:none;}}
+[data-testid="stSidebar"] .stFileUploader [data-testid="stFileChipDeleteBtn"]:hover::after{{content:"Eliminar archivo";position:absolute;top:50%;right:calc(100% + 6px);transform:translateY(-50%);background:#1F2937;color:#fff;font-size:var(--fs-aux,12px);font-weight:500;line-height:1;padding:5px 8px;border-radius:6px;white-space:nowrap;z-index:50;pointer-events:none;}}
     color:#14532D!important;
-    font-size:12px!important;
+    font-size:var(--fs-aux,12px)!important;
     font-weight:600!important;
 }}
 [data-testid="stSidebar"] hr{{border-color:rgba(255,255,255,0.15)!important;}}
-[data-testid="stSidebar"] h3{{color:#93C5FD!important;font-size:11px!important;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:6px!important;}}
+[data-testid="stSidebar"] h3{{color:#93C5FD!important;font-size:var(--fs-aux,12px)!important;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:6px!important;}}
 .header-box{{background:linear-gradient(135deg,{C_DARK} 0%,{C_MID} 100%);padding:14px 28px;border-radius:14px;margin-bottom:18px;display:flex;align-items:center;gap:28px;box-shadow:0 4px 18px rgba(27,58,107,0.25);}}
-.header-box h1{{color:white;font-size:28px;font-weight:700;margin:0;font-family:Inter,Segoe UI,sans-serif;letter-spacing:-0.3px;}}
-.header-box p{{color:#BFDBFE;font-size:14px;margin:5px 0 0 0;font-family:Inter,Segoe UI,sans-serif;}}
+.header-box h1{{color:white;font-size:var(--fs-pagina,24px);font-weight:700;margin:0;font-family:Inter,Segoe UI,sans-serif;letter-spacing:-0.3px;}}
+.header-box p{{color:#BFDBFE;font-size:var(--fs-texto,14px);margin:5px 0 0 0;font-family:Inter,Segoe UI,sans-serif;}}
 .logo-divider{{width:1px;height:44px;background:rgba(255,255,255,0.25);margin:0 4px;}}
 .cliente-badge{{background:white;border-radius:12px;padding:16px 22px;margin-bottom:22px;border-left:5px solid {C_MID};box-shadow:0 2px 10px rgba(0,0,0,0.06);}}
-.cliente-nombre{{font-size:19px;font-weight:700;color:{C_DARK};}}
-.cliente-tag{{background:{C_MID};color:white;padding:4px 12px;border-radius:20px;font-size:11px;font-weight:600;margin-left:8px;}}
-.seccion{{font-size:18px;font-weight:700;color:{C_DARK};border-left:6px solid {C_MID};padding:12px 18px;background:{C_BG};border-radius:0 10px 10px 0;margin:28px 0 16px 0;box-shadow:0 2px 8px rgba(74,127,181,0.12);}}
+.cliente-nombre{{font-size:var(--fs-seccion,18px);font-weight:700;color:{C_DARK};}}
+.cliente-tag{{background:{C_MID};color:white;padding:4px 12px;border-radius:20px;font-size:var(--fs-aux,12px);font-weight:600;margin-left:8px;}}
+.seccion{{font-size:var(--fs-seccion,18px);font-weight:700;color:{C_DARK};border-left:6px solid {C_MID};padding:12px 18px;background:{C_BG};border-radius:0 10px 10px 0;margin:28px 0 16px 0;box-shadow:0 2px 8px rgba(74,127,181,0.12);}}
 .card{{background:white;border-radius:12px;padding:18px 16px;box-shadow:0 2px 10px rgba(0,0,0,0.06);border-top:4px solid {C_MID};margin-bottom:12px;}}
 .card.green{{border-top-color:{C_GREEN};}} .card.red{{border-top-color:{C_RED};}}
 .card.orange{{border-top-color:{C_ORANGE};}} .card.blue{{border-top-color:{C_MID};}}
-.card-label{{font-size:10px;color:#64748B;font-weight:700;text-transform:uppercase;letter-spacing:.8px;}}
-.card-value{{font-size:24px;font-weight:700;color:#1E293B;margin:6px 0 2px 0;}}
-.card-sub{{font-size:11px;color:#94A3B8;}}
-.sem-verde{{background:linear-gradient(135deg,#DCFCE7,#BBF7D0);color:#15803D;border:2px solid {C_GREEN};border-radius:50px;padding:12px 32px;font-size:15px;font-weight:700;display:inline-block;box-shadow:0 4px 12px rgba(22,163,74,0.25);}}
-.sem-rojo{{background:linear-gradient(135deg,#FEE2E2,#FECACA);color:{C_RED};border:2px solid {C_RED};border-radius:50px;padding:12px 32px;font-size:15px;font-weight:700;display:inline-block;box-shadow:0 4px 12px rgba(220,38,38,0.25);}}
-.sem-parcial{{background:linear-gradient(135deg,#FEF3C7,#FDE68A);color:{C_ORANGE};border:2px solid {C_ORANGE};border-radius:50px;padding:12px 32px;font-size:15px;font-weight:700;display:inline-block;box-shadow:0 4px 12px rgba(217,119,6,0.25);}}
-.err-box{{background:#FEF2F2;border:1px solid #FECACA;border-left:4px solid {C_RED};border-radius:8px;padding:10px 14px;margin:4px 0;font-size:13px;color:#7F1D1D;}}
-.ok-box{{background:#F0FDF4;border:1px solid #BBF7D0;border-left:4px solid {C_GREEN};border-radius:8px;padding:13px 16px;margin:5px 0;font-size:13px;color:#14532D;line-height:1.5;}}
-.warn-box{{background:#FFFBEB;border:1px solid #FDE68A;border-left:4px solid {C_ORANGE};border-radius:8px;padding:11px 15px;margin:5px 0;font-size:13px;color:#78350F;}}
-.diff-box{{background:#FFF7ED;border:1px solid #FED7AA;border-left:4px solid {C_ORANGE};border-radius:8px;padding:13px 17px;margin:6px 0;font-size:13px;color:#92400E;line-height:1.6;}}
-.inst{{background:{C_BG};border-left:4px solid {C_MID};border-radius:8px;padding:15px 18px;margin:14px 0;color:{C_DARK};font-size:13px;line-height:1.7;}}
-.stDownloadButton>button{{background:linear-gradient(135deg,{C_DARK},{C_MID})!important;color:white!important;border:none!important;border-radius:10px!important;padding:12px 24px!important;font-weight:600!important;width:100%!important;font-size:14px!important;box-shadow:0 4px 14px rgba(27,58,107,0.3)!important;}}
+.card-label{{font-size:var(--fs-aux,12px);color:#64748B;font-weight:700;text-transform:uppercase;letter-spacing:.8px;}}
+.card-value{{font-size:var(--fs-pagina,24px);font-weight:700;color:#1E293B;margin:6px 0 2px 0;}}
+.card-sub{{font-size:var(--fs-aux,12px);color:#94A3B8;}}
+.sem-verde{{background:linear-gradient(135deg,#DCFCE7,#BBF7D0);color:#15803D;border:2px solid {C_GREEN};border-radius:50px;padding:12px 32px;font-size:var(--fs-texto,14px);font-weight:700;display:inline-block;box-shadow:0 4px 12px rgba(22,163,74,0.25);}}
+.sem-rojo{{background:linear-gradient(135deg,#FEE2E2,#FECACA);color:{C_RED};border:2px solid {C_RED};border-radius:50px;padding:12px 32px;font-size:var(--fs-texto,14px);font-weight:700;display:inline-block;box-shadow:0 4px 12px rgba(220,38,38,0.25);}}
+.sem-parcial{{background:linear-gradient(135deg,#FEF3C7,#FDE68A);color:{C_ORANGE};border:2px solid {C_ORANGE};border-radius:50px;padding:12px 32px;font-size:var(--fs-texto,14px);font-weight:700;display:inline-block;box-shadow:0 4px 12px rgba(217,119,6,0.25);}}
+.err-box{{background:#FEF2F2;border:1px solid #FECACA;border-left:4px solid {C_RED};border-radius:8px;padding:10px 14px;margin:4px 0;font-size:var(--fs-texto,14px);color:#7F1D1D;}}
+.ok-box{{background:#F0FDF4;border:1px solid #BBF7D0;border-left:4px solid {C_GREEN};border-radius:8px;padding:13px 16px;margin:5px 0;font-size:var(--fs-texto,14px);color:#14532D;line-height:1.5;}}
+.warn-box{{background:#FFFBEB;border:1px solid #FDE68A;border-left:4px solid {C_ORANGE};border-radius:8px;padding:11px 15px;margin:5px 0;font-size:var(--fs-texto,14px);color:#78350F;}}
+.diff-box{{background:#FFF7ED;border:1px solid #FED7AA;border-left:4px solid {C_ORANGE};border-radius:8px;padding:13px 17px;margin:6px 0;font-size:var(--fs-texto,14px);color:#92400E;line-height:1.6;}}
+.inst{{background:{C_BG};border-left:4px solid {C_MID};border-radius:8px;padding:15px 18px;margin:14px 0;color:{C_DARK};font-size:var(--fs-texto,14px);line-height:1.7;}}
+.stDownloadButton>button{{background:linear-gradient(135deg,{C_DARK},{C_MID})!important;color:white!important;border:none!important;border-radius:10px!important;padding:12px 24px!important;font-weight:600!important;width:100%!important;font-size:var(--fs-texto,14px)!important;box-shadow:0 4px 14px rgba(27,58,107,0.3)!important;}}
 </style>""", unsafe_allow_html=True)
 
     # ─────────────────────────────────────────────────────────────────────────────
@@ -2960,43 +2960,43 @@ html,body,[class*="css"]{{font-family:'Inter','Segoe UI',sans-serif;font-size:15
         except ImportError:
             pass
         st.markdown("### 📁 Módulos Operativos")
-        st.markdown('<p style="font-size:13px;color:#BFDBFE;margin:-8px 0 4px 0">Descarga estos informes desde SINCO ERP</p>', unsafe_allow_html=True)
-        st.markdown('<p style="font-size:12px;color:#94A3B8;margin:6px 0 2px 0">📄 <b style="color:white">Informe Cuentas por Cobrar</b></p>', unsafe_allow_html=True)
-        st.markdown('<p style="font-size:11px;color:#64748B;margin:-4px 0 4px 0">📍 A&F / Cuentas por Pagar / Informes / Informe de Cuentas por Pagar</p>', unsafe_allow_html=True)
+        st.markdown('<p style="font-size:var(--fs-texto,14px);color:#BFDBFE;margin:-8px 0 4px 0">Descarga estos informes desde SINCO ERP</p>', unsafe_allow_html=True)
+        st.markdown('<p style="font-size:var(--fs-aux,12px);color:#94A3B8;margin:6px 0 2px 0">📄 <b style="color:white">Informe Cuentas por Cobrar</b></p>', unsafe_allow_html=True)
+        st.markdown('<p style="font-size:var(--fs-aux,12px);color:#64748B;margin:-4px 0 4px 0">📍 A&F / Cuentas por Pagar / Informes / Informe de Cuentas por Pagar</p>', unsafe_allow_html=True)
         archivo_cxc=st.file_uploader("📂 Cargar archivo (.xlsx)", type=['xlsx'], key=f'up_cxc_{_uc}', disabled=_carga_bloqueada_e4())
-        st.markdown('<p style="font-size:12px;color:#94A3B8;margin:8px 0 2px 0">📄 <b style="color:white">Informe Cuentas por Pagar</b></p>', unsafe_allow_html=True)
-        st.markdown('<p style="font-size:11px;color:#64748B;margin:-4px 0 4px 0">📍 A&F / Cuentas por Pagar / Informes / Informe de Cuentas por Pagar</p>', unsafe_allow_html=True)
+        st.markdown('<p style="font-size:var(--fs-aux,12px);color:#94A3B8;margin:8px 0 2px 0">📄 <b style="color:white">Informe Cuentas por Pagar</b></p>', unsafe_allow_html=True)
+        st.markdown('<p style="font-size:var(--fs-aux,12px);color:#64748B;margin:-4px 0 4px 0">📍 A&F / Cuentas por Pagar / Informes / Informe de Cuentas por Pagar</p>', unsafe_allow_html=True)
         archivo_cxp=st.file_uploader("📂 Cargar archivo (.xlsx)", type=['xlsx'], key=f'up_cxp_{_uc}', disabled=_carga_bloqueada_e4())
         st.markdown("### 📁 Plantillas Contables")
-        st.markdown('<p style="font-size:13px;color:#BFDBFE;margin:-8px 0 4px 0">Plantillas para cargar en SINCO ERP</p>', unsafe_allow_html=True)
-        st.markdown('<p style="font-size:12px;color:#94A3B8;margin:6px 0 2px 0">📄 <b style="color:white">Plantilla Saldos Iniciales</b> <span style="color:#94A3B8;font-size:11px">(opcional)</span></p>', unsafe_allow_html=True)
+        st.markdown('<p style="font-size:var(--fs-texto,14px);color:#BFDBFE;margin:-8px 0 4px 0">Plantillas para cargar en SINCO ERP</p>', unsafe_allow_html=True)
+        st.markdown('<p style="font-size:var(--fs-aux,12px);color:#94A3B8;margin:6px 0 2px 0">📄 <b style="color:white">Plantilla Saldos Iniciales</b> <span style="color:#94A3B8;font-size:var(--fs-aux,12px)">(opcional)</span></p>', unsafe_allow_html=True)
         archivo_si=st.file_uploader("📂 Cargar archivo (.xlsx)", type=['xlsx'], key=f'up_si_{_uc}', disabled=_carga_bloqueada_e4())
-        st.markdown('<p style="font-size:12px;color:#94A3B8;margin:6px 0 2px 0">📄 <b style="color:white">Plantilla de Movimientos</b> <span style="color:#94A3B8;font-size:11px">(opcional)</span></p>', unsafe_allow_html=True)
+        st.markdown('<p style="font-size:var(--fs-aux,12px);color:#94A3B8;margin:6px 0 2px 0">📄 <b style="color:white">Plantilla de Movimientos</b> <span style="color:#94A3B8;font-size:var(--fs-aux,12px)">(opcional)</span></p>', unsafe_allow_html=True)
         archivo_mov=st.file_uploader("📂 Cargar archivo (.xlsx)", type=['xlsx'], key=f'up_mov_{_uc}', disabled=_carga_bloqueada_e4())
         st.markdown("---")
         st.markdown("### 👥 Maestro de Terceros")
-        st.markdown('<p style="font-size:13px;color:#BFDBFE;margin:-8px 0 4px 0">Opcional — enriquece nombres de terceros</p>', unsafe_allow_html=True)
-        st.markdown('<p style="font-size:12px;color:#94A3B8;margin:6px 0 2px 0">📄 <b style="color:white">Maestro de Terceros</b></p>', unsafe_allow_html=True)
-        st.markdown('<p style="font-size:11px;color:#64748B;margin:-4px 0 4px 0">📍 A&F / Cuentas por Pagar / Informes / Informe de Terceros</p>', unsafe_allow_html=True)
+        st.markdown('<p style="font-size:var(--fs-texto,14px);color:#BFDBFE;margin:-8px 0 4px 0">Opcional — enriquece nombres de terceros</p>', unsafe_allow_html=True)
+        st.markdown('<p style="font-size:var(--fs-aux,12px);color:#94A3B8;margin:6px 0 2px 0">📄 <b style="color:white">Maestro de Terceros</b></p>', unsafe_allow_html=True)
+        st.markdown('<p style="font-size:var(--fs-aux,12px);color:#64748B;margin:-4px 0 4px 0">📍 A&F / Cuentas por Pagar / Informes / Informe de Terceros</p>', unsafe_allow_html=True)
         archivo_maestro=st.file_uploader("📂 Cargar archivo (.xlsx)", type=['xlsx'], key=f'up_maestro_{_uc}', disabled=_carga_bloqueada_e4())
         st.markdown("---")
         aplica_me = st.checkbox("¿Aplica moneda extranjera?", value=False, key=f'chk_me_{_uc}')
         if aplica_me:
-            st.markdown('<div style="background:linear-gradient(90deg,#1B3A6B,#4A7FB5);border-radius:8px;padding:8px 14px;margin:6px 0 12px 0"><span style="font-size:15px;font-weight:700;color:white">💱 Bloque 2 — Moneda Extranjera</span></div>', unsafe_allow_html=True)
-            st.markdown('<p style="font-size:13px;color:#BFDBFE;margin:-4px 0 8px 0">Completa los archivos correspondientes a la moneda extranjera</p>', unsafe_allow_html=True)
+            st.markdown('<div style="background:linear-gradient(90deg,#1B3A6B,#4A7FB5);border-radius:8px;padding:8px 14px;margin:6px 0 12px 0"><span style="font-size:var(--fs-texto,14px);font-weight:700;color:white">💱 Bloque 2 — Moneda Extranjera</span></div>', unsafe_allow_html=True)
+            st.markdown('<p style="font-size:var(--fs-texto,14px);color:#BFDBFE;margin:-4px 0 8px 0">Completa los archivos correspondientes a la moneda extranjera</p>', unsafe_allow_html=True)
             st.markdown("### 📁 Módulos Operativos")
-            st.markdown('<p style="font-size:13px;color:#BFDBFE;margin:-8px 0 4px 0">Descarga estos informes desde SINCO ERP</p>', unsafe_allow_html=True)
-            st.markdown('<p style="font-size:12px;color:#94A3B8;margin:6px 0 2px 0">📄 <b style="color:white">Informe Cuentas por Cobrar</b></p>', unsafe_allow_html=True)
-            st.markdown('<p style="font-size:11px;color:#64748B;margin:-4px 0 4px 0">📍 A&F / Cuentas por Pagar / Informes / Informe de Cuentas por Pagar</p>', unsafe_allow_html=True)
+            st.markdown('<p style="font-size:var(--fs-texto,14px);color:#BFDBFE;margin:-8px 0 4px 0">Descarga estos informes desde SINCO ERP</p>', unsafe_allow_html=True)
+            st.markdown('<p style="font-size:var(--fs-aux,12px);color:#94A3B8;margin:6px 0 2px 0">📄 <b style="color:white">Informe Cuentas por Cobrar</b></p>', unsafe_allow_html=True)
+            st.markdown('<p style="font-size:var(--fs-aux,12px);color:#64748B;margin:-4px 0 4px 0">📍 A&F / Cuentas por Pagar / Informes / Informe de Cuentas por Pagar</p>', unsafe_allow_html=True)
             archivo_cxc_me=st.file_uploader("📂 Cargar archivo (.xlsx)", type=['xlsx'], key=f'up_cxc_me_{_uc}', disabled=_carga_bloqueada_e4())
-            st.markdown('<p style="font-size:12px;color:#94A3B8;margin:8px 0 2px 0">📄 <b style="color:white">Informe Cuentas por Pagar</b></p>', unsafe_allow_html=True)
-            st.markdown('<p style="font-size:11px;color:#64748B;margin:-4px 0 4px 0">📍 A&F / Cuentas por Pagar / Informes / Informe de Cuentas por Pagar</p>', unsafe_allow_html=True)
+            st.markdown('<p style="font-size:var(--fs-aux,12px);color:#94A3B8;margin:8px 0 2px 0">📄 <b style="color:white">Informe Cuentas por Pagar</b></p>', unsafe_allow_html=True)
+            st.markdown('<p style="font-size:var(--fs-aux,12px);color:#64748B;margin:-4px 0 4px 0">📍 A&F / Cuentas por Pagar / Informes / Informe de Cuentas por Pagar</p>', unsafe_allow_html=True)
             archivo_cxp_me=st.file_uploader("📂 Cargar archivo (.xlsx)", type=['xlsx'], key=f'up_cxp_me_{_uc}', disabled=_carga_bloqueada_e4())
             st.markdown("### 📁 Plantillas Contables")
-            st.markdown('<p style="font-size:13px;color:#BFDBFE;margin:-8px 0 4px 0">Plantillas para cargar en SINCO ERP</p>', unsafe_allow_html=True)
-            st.markdown('<p style="font-size:12px;color:#94A3B8;margin:6px 0 2px 0">📄 <b style="color:white">Plantilla de Movimientos</b> <span style="color:#94A3B8;font-size:11px">(opcional)</span></p>', unsafe_allow_html=True)
+            st.markdown('<p style="font-size:var(--fs-texto,14px);color:#BFDBFE;margin:-8px 0 4px 0">Plantillas para cargar en SINCO ERP</p>', unsafe_allow_html=True)
+            st.markdown('<p style="font-size:var(--fs-aux,12px);color:#94A3B8;margin:6px 0 2px 0">📄 <b style="color:white">Plantilla de Movimientos</b> <span style="color:#94A3B8;font-size:var(--fs-aux,12px)">(opcional)</span></p>', unsafe_allow_html=True)
             archivo_mov_me=st.file_uploader("📂 Cargar archivo (.xlsx)", type=['xlsx'], key=f'up_mov_me_{_uc}', disabled=_carga_bloqueada_e4())
-            st.markdown('<p style="font-size:12px;color:#94A3B8;margin:6px 0 2px 0">📄 <b style="color:white">Plantilla Saldos Iniciales</b> <span style="color:#94A3B8;font-size:11px">(opcional)</span></p>', unsafe_allow_html=True)
+            st.markdown('<p style="font-size:var(--fs-aux,12px);color:#94A3B8;margin:6px 0 2px 0">📄 <b style="color:white">Plantilla Saldos Iniciales</b> <span style="color:#94A3B8;font-size:var(--fs-aux,12px)">(opcional)</span></p>', unsafe_allow_html=True)
             archivo_si_me=st.file_uploader("📂 Cargar archivo (.xlsx)", type=['xlsx'], key=f'up_si_me_{_uc}', disabled=_carga_bloqueada_e4())
             hay_trm=True
             # Moneda se detecta automáticamente del encabezado del informe
@@ -3026,22 +3026,22 @@ html,body,[class*="css"]{{font-family:'Inter','Segoe UI',sans-serif;font-size:15
             '<div style="background:linear-gradient(135deg,#EFF6FF,#DBEAFE);border-radius:14px;'
             'padding:24px 28px;margin-bottom:12px;border-left:6px solid #1B3A6B;'
             'box-shadow:0 4px 16px rgba(27,58,107,0.10);font-family:Inter,Segoe UI,sans-serif;">'
-            '<div style="font-size:24px;font-weight:600;color:#1B3A6B;margin-bottom:8px;">'
+            '<div style="font-size:var(--fs-pagina,24px);font-weight:600;color:#1B3A6B;margin-bottom:8px;">'
             '🔗 Etapa 4 — Conciliación CxC / CxP vs. Contabilidad</div>'
-            '<div style="font-size:15px;color:#374151;margin-bottom:18px;line-height:1.6">'
+            '<div style="font-size:var(--fs-texto,14px);color:#374151;margin-bottom:18px;line-height:1.6">'
             'Esta herramienta compara los saldos de tus cuentas por cobrar y por pagar '
             '<b>contra el módulo contable del sistema SINCO</b>. '
             'Detecta diferencias, documentos sin cuadre y genera un informe de diagnóstico completo.'
             '</div>'
-            '<div style="font-size:16px;font-weight:600;color:#1B3A6B;margin-bottom:10px;">📋 ¿Cómo usarlo?</div>'
-            '<div style="display:flex;flex-direction:column;gap:8px;font-size:15px;color:#1E293B;line-height:1.5">'
+            '<div style="font-size:var(--fs-tarjeta,16px);font-weight:600;color:#1B3A6B;margin-bottom:10px;">📋 ¿Cómo usarlo?</div>'
+            '<div style="display:flex;flex-direction:column;gap:8px;font-size:var(--fs-texto,14px);color:#1E293B;line-height:1.5">'
             '<div>📄 <b>Paso 1:</b> Carga el informe de <b>Cuentas por Cobrar</b> y/o <b>Cuentas por Pagar</b> exportado desde SINCO ERP, generarlo con la fecha de corte de la migración. Para CxC, en el filtro "Tipo documento" no seleccionar ninguno.</div>'
             '<div>📂 <b>Paso 2:</b> Carga la <b>Plantilla de Saldos Iniciales</b> y/o la <b>Plantilla de Movimientos</b> (al menos una es obligatoria).</div>'
             '<div>👥 <b>Paso 3:</b> Opcionalmente carga el <b>Maestro de Terceros</b> para enriquecer nombres en el informe.</div>'
             '<div>🔍 <b>Paso 4:</b> La plataforma validará tus plantillas y te presentará el diagnóstico completo.</div>'
             '<div>📤 <b>Paso 5:</b> Descarga el informe en <b>PDF</b> o <b>Excel</b> para compartirlo con tu equipo.</div>'
             '</div>'
-            '<div style="margin-top:14px;padding-top:12px;border-top:1px solid #BFDBFE;font-size:12px;color:#4A7FB5;">'
+            '<div style="margin-top:14px;padding-top:12px;border-top:1px solid #BFDBFE;font-size:var(--fs-aux,12px);color:#4A7FB5;">'
             'ℹ️ <b>Fecha de corte:</b> Fecha del envío de saldos para la puesta en marcha &nbsp;·&nbsp; '
             '<b>Llave de cruce:</b> Cuenta Contable + NIT/RNC + Centro de Costos'
             '</div></div>',
@@ -3062,7 +3062,7 @@ html,body,[class*="css"]{{font-family:'Inter','Segoe UI',sans-serif;font-size:15
             (archivo_maestro is not None, 'Maestro de Terceros <span style="color:#94A3B8">(opcional)</span>'),
         ]
         _filas_chk_e4 = ''.join(
-            f'<div style="display:flex;align-items:center;gap:10px;font-size:14px;color:#1E293B;padding:3px 0">'
+            f'<div style="display:flex;align-items:center;gap:10px;font-size:var(--fs-texto,14px);color:#1E293B;padding:3px 0">'
             f'<span>{"✅" if ok else "⬜"}</span><span>{texto}</span></div>'
             for ok, texto in _items_chk_e4
         )
@@ -3075,9 +3075,9 @@ html,body,[class*="css"]{{font-family:'Inter','Segoe UI',sans-serif;font-size:15
         st.markdown(
             '<div style="background:linear-gradient(135deg,#EFF6FF,#DBEAFE);border:1px solid #BFDBFE;'
             'border-left:6px solid #4A7FB5;border-radius:12px;padding:18px 22px;margin:12px 0">'
-            '<div style="font-size:15px;font-weight:700;color:#1B3A6B;margin-bottom:6px">'
+            '<div style="font-size:var(--fs-texto,14px);font-weight:700;color:#1B3A6B;margin-bottom:6px">'
             '📥 ¡Vas muy bien! Sigue cargando tus archivos</div>'
-            f'<div style="font-size:13.5px;color:#374151;line-height:1.6;margin-bottom:10px">{_msg_inst} '
+            f'<div style="font-size:var(--fs-texto,14px);color:#374151;line-height:1.6;margin-bottom:10px">{_msg_inst} '
             'Este es tu avance:</div>'
             + _filas_chk_e4 +
             '</div>',
@@ -3232,7 +3232,7 @@ html,body,[class*="css"]{{font-family:'Inter','Segoe UI',sans-serif;font-size:15
     </div>"""),unsafe_allow_html=True)
             st.markdown(
                 '<div style="background:#EFF6FF;border-left:4px solid #1B3A6B;border-radius:6px;'
-                'padding:10px 16px;margin:8px 0 12px 0;font-size:13px;color:#1E293B">'
+                'padding:10px 16px;margin:8px 0 12px 0;font-size:var(--fs-texto,14px);color:#1E293B">'
                 f'💡 <b>Recuerda:</b> No debe presentarse ninguna diferencia a nivel de Cuenta Contable, '
                 f'Tercero ({_nit_lbl_hdr}) y Centro de Costo entre el submódulo correspondiente y la contabilidad.'
                 '</div>', unsafe_allow_html=True)
@@ -3251,10 +3251,10 @@ html,body,[class*="css"]{{font-family:'Inter','Segoe UI',sans-serif;font-size:15
                 ctas_cxc_todas = sorted(set(ctas_cxc) | set(_add_cxc))
                 ctas_cxp_todas = sorted(set(ctas_cxp) | set(_add_cxp))
                 if ctas_cxc_todas:
-                    st.markdown(f'<div style="font-size:12px;color:#1E40AF;font-weight:600;margin-bottom:2px">📘 Cuentas por Cobrar ({len(ctas_cxc_todas)})</div>', unsafe_allow_html=True)
+                    st.markdown(f'<div style="font-size:var(--fs-aux,12px);color:#1E40AF;font-weight:600;margin-bottom:2px">📘 Cuentas por Cobrar ({len(ctas_cxc_todas)})</div>', unsafe_allow_html=True)
                     st.success(', '.join(ctas_cxc_todas))
                 if ctas_cxp_todas:
-                    st.markdown(f'<div style="font-size:12px;color:#166534;font-weight:600;margin:6px 0 2px 0">📗 Cuentas por Pagar ({len(ctas_cxp_todas)})</div>', unsafe_allow_html=True)
+                    st.markdown(f'<div style="font-size:var(--fs-aux,12px);color:#166534;font-weight:600;margin:6px 0 2px 0">📗 Cuentas por Pagar ({len(ctas_cxp_todas)})</div>', unsafe_allow_html=True)
                     st.success(', '.join(ctas_cxp_todas))
                 if not ctas_cxc_todas and not ctas_cxp_todas:
                     st.warning('No se detectaron cuentas cruce.')
@@ -3265,7 +3265,7 @@ html,body,[class*="css"]{{font-family:'Inter','Segoe UI',sans-serif;font-size:15
                 st.markdown('**Agregar cuentas adicionales**')
                 # Opción 1: Cargar desde Excel de SINCO ERP
                 with st.expander("📄 Cargar desde Excel de Cuentas Cruce (SINCO ERP)", expanded=False):
-                    st.markdown('<p style="font-size:12px;color:#64748B">📍 Financiero / Contabilidad / Configuración / Cuentas Contables / Cuentas Cruce</p>', unsafe_allow_html=True)
+                    st.markdown('<p style="font-size:var(--fs-aux,12px);color:#64748B">📍 Financiero / Contabilidad / Configuración / Cuentas Contables / Cuentas Cruce</p>', unsafe_allow_html=True)
                     archivo_excel_cruce = st.file_uploader("Selecciona el Excel", type=['xlsx'], key=f'up_excel_cruce_{_uc}')
                     if archivo_excel_cruce is not None:
                         _cuentas_excel, _error_excel = leer_cuentas_cruce_excel(archivo_excel_cruce)
@@ -3582,10 +3582,10 @@ html,body,[class*="css"]{{font-family:'Inter','Segoe UI',sans-serif;font-size:15
                     ctas_cxc_todas_me = sorted(set(ctas_cxc_me) | set(_add_cxc_me))
                     ctas_cxp_todas_me = sorted(set(ctas_cxp_me) | set(_add_cxp_me))
                     if ctas_cxc_todas_me:
-                        st.markdown(f'<div style="font-size:12px;color:#1E40AF;font-weight:600;margin-bottom:2px">📘 Cuentas por Cobrar ({len(ctas_cxc_todas_me)})</div>', unsafe_allow_html=True)
+                        st.markdown(f'<div style="font-size:var(--fs-aux,12px);color:#1E40AF;font-weight:600;margin-bottom:2px">📘 Cuentas por Cobrar ({len(ctas_cxc_todas_me)})</div>', unsafe_allow_html=True)
                         st.success(', '.join(ctas_cxc_todas_me))
                     if ctas_cxp_todas_me:
-                        st.markdown(f'<div style="font-size:12px;color:#166534;font-weight:600;margin:6px 0 2px 0">📗 Cuentas por Pagar ({len(ctas_cxp_todas_me)})</div>', unsafe_allow_html=True)
+                        st.markdown(f'<div style="font-size:var(--fs-aux,12px);color:#166534;font-weight:600;margin:6px 0 2px 0">📗 Cuentas por Pagar ({len(ctas_cxp_todas_me)})</div>', unsafe_allow_html=True)
                         st.success(', '.join(ctas_cxp_todas_me))
                     if not ctas_cxc_todas_me and not ctas_cxp_todas_me:
                         st.warning('No se detectaron cuentas cruce.')
@@ -3595,7 +3595,7 @@ html,body,[class*="css"]{{font-family:'Inter','Segoe UI',sans-serif;font-size:15
                 with col_add_me:
                     st.markdown('**Agregar cuentas adicionales**')
                     with st.expander("📄 Cargar desde Excel de Cuentas Cruce (SINCO ERP)", expanded=False, key='exp_cruce_me'):
-                        st.markdown('<p style="font-size:12px;color:#64748B">📍 Financiero / Contabilidad / Configuración / Cuentas Contables / Cuentas Cruce</p>', unsafe_allow_html=True)
+                        st.markdown('<p style="font-size:var(--fs-aux,12px);color:#64748B">📍 Financiero / Contabilidad / Configuración / Cuentas Contables / Cuentas Cruce</p>', unsafe_allow_html=True)
                         archivo_excel_cruce_me = st.file_uploader("Selecciona el Excel", type=['xlsx'], key=f'up_excel_cruce_me_{_uc}')
                         if archivo_excel_cruce_me is not None:
                             _cuentas_excel_me, _error_excel_me = leer_cuentas_cruce_excel(archivo_excel_cruce_me)
