@@ -226,6 +226,11 @@ _TIPOGRAFIA_CSS = '@import url(\'https://fonts.googleapis.com/css2?family=Inter:
 st.markdown(f"""<style>
 {_TIPOGRAFIA_CSS}
 .main{{background:{C_GRAY};}}
+/* Aviso al RECARGAR una plantilla (28-dic-2026): el script pone la marca .aviso-recarga solo cuando un archivo ya cargado se reemplaza; mientras Streamlit procesa (elementos viejos atenuados = data-stale) se ve el mensaje; al terminar desaparece solo. */
+.stApp:has(.aviso-recarga):has([data-stale="true"])::before{{content:"⏳ Procesando… un momento, por favor";position:fixed;top:56px;left:50%;transform:translateX(-50%);z-index:999999;
+background:{C_DARK};color:#FFFFFF;padding:12px 22px;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,0.25);font-family:var(--fuente,Inter,sans-serif);font-size:var(--fs-texto,14px);font-weight:var(--fw-boton,500);
+max-width:min(92vw,640px);text-align:center;line-height:var(--lh-lectura,1.5);animation:aviso-carga-pulso 1.4s ease-in-out infinite;pointer-events:none;}}
+@keyframes aviso-carga-pulso{{0%,100%{{opacity:1;}}50%{{opacity:.88;}}}}
 .header-box-wrap{{position:relative!important;}}
 [data-testid="stAppViewBlockContainer"]{{padding-top:1rem!important;}}
 [data-testid="stSidebar"]{{background:{C_DARK}!important;}}
@@ -341,6 +346,26 @@ div.st-key-nueva_consulta_sb button p{{color:white!important;}}
 button[kind="secondary"]{{background:white!important;}}
 [data-testid="stButton"] button[kind="secondary"]{{transition:all 0.2s!important;}}
 </style>""", unsafe_allow_html=True)
+
+def _hay_recarga_de_plantilla():
+    """True si, en esta pasada, aparece un archivo distinto en un cargador que YA había recibido otro antes (el usuario volvió a subir una plantilla).
+    Streamlit, al reemplazar un archivo, primero lo quita (una pasada con el cargador vacío) y luego sube el nuevo: por eso se recuerda el último archivo de cada
+    cargador aunque pase por vacío. La primera carga de cada cargador no cuenta; «Nueva consulta» cambia las llaves, así que empieza de cero."""
+    ultimos, recarga = st.session_state.setdefault('_ultimo_archivo_por_cargador', {}), False
+    for _k, _v in list(st.session_state.items()):
+        _lista = _v if isinstance(_v, (list, tuple)) else [_v]
+        _ids = tuple(sorted(str(getattr(_a, 'file_id', '')) for _a in _lista if hasattr(_a, 'file_id') and hasattr(_a, 'getvalue')))
+        if not _ids:
+            continue
+        if ultimos.get(_k) and ultimos[_k] != _ids:
+            recarga = True
+        ultimos[_k] = _ids
+    return recarga
+
+
+if _hay_recarga_de_plantilla():
+    st.markdown('<div class="aviso-recarga" style="display:none">.</div>', unsafe_allow_html=True)
+
 
 # (El CSS que oculta sidebar y contenido en la pantalla de inicio se emite
 #  arriba, justo después de set_page_config, como primer envío al navegador.)
@@ -8901,7 +8926,7 @@ if etapa_sel == "Etapa 4 — Conciliación":
 # ─────────────────────────────────────────────────────────────────────────────
 # HEADER
 # ─────────────────────────────────────────────────────────────────────────────
-st.markdown(f'''<div class="header-box"> <div style="margin-right:8px">{logo_html(LOGO_ERP,110)}</div> <div class="logo-divider"></div> <div style="margin-left:8px"> <h1>Asistente y Validador de Migración — SINCO A&F</h1> <p>Validación previa a la importación en SINCO ERP · Módulo A&F</p> </div> <div style="margin-left:auto">{logo_html(LOGO_PS2,52)}</div> </div>''', unsafe_allow_html=True)
+st.markdown(f'''<div class="header-box"> <div style="margin-right:8px">{logo_html(LOGO_ERP,140)}</div> <div class="logo-divider"></div> <div style="margin-left:8px"> <h1>Asistente y Validador de Migración — SINCO A&F</h1> <p>Validación previa a la importación en SINCO ERP · Módulo A&F</p> </div> <div style="margin-left:auto">{logo_html(LOGO_PS2,52)}</div> </div>''', unsafe_allow_html=True)
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -9032,8 +9057,7 @@ if not etapa_sel:
         letter-spacing:0.2px!important;font-family:var(--fuente,Inter,Segoe UI,sans-serif)!important;transition:filter .15s ease!important; }
     div[class*="st-key-btn_ingresar_e"] button p { color:white!important;font-weight:var(--fw-boton,500)!important;font-size:var(--fs-tarjeta,16px)!important; }
     div[class*="st-key-btn_ingresar_e"] button:hover { filter:brightness(0.92)!important; }
-    div.st-key-btn_ingresar_e1 button { background-color:#1D4ED8!important; } div.st-key-btn_ingresar_e2 button { background-color:#16A34A!important; }
-    div.st-key-btn_ingresar_e3 button { background-color:#F59E0B!important; } div.st-key-btn_ingresar_e4 button { background-color:#7C3AED!important; }
+    div[class*="st-key-btn_ingresar_e"] button { background-color:#82A2B7!important; }            /* azul del distintivo «A&F» (muestreado de la imagen del distintivo); igual en las 4 etapas */
     @media (min-width:1101px) { .etapa-titulo { min-height:2.6em; } }                                  /* títulos de 1 o 2 líneas: la descripción arranca a la misma altura (se mide en líneas, no en px) */
     @media (max-width:1100px) {                                                                         /* tablet: 2 × 2 */
         div[data-testid="stHorizontalBlock"] { flex-wrap:wrap!important; }

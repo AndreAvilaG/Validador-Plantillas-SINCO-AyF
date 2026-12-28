@@ -3019,7 +3019,7 @@ html,body,[class*="css"]{{font-family:'Inter','Segoe UI',sans-serif;font-size:va
     # ─────────────────────────────────────────────────────────────────────────────
     # HEADER
     # ─────────────────────────────────────────────────────────────────────────────
-    st.markdown(f'''<div class="header-box"> <div style="margin-right:8px">{logo_html(LOGO_ERP,110)}</div> <div class="logo-divider"></div> <div style="margin-left:8px"> <h1>Asistente y Validador de Migración — SINCO A&F</h1> <p>Validación previa a la importación en SINCO ERP · Módulo A&F</p> </div> <div style="margin-left:auto">{logo_html(LOGO_PS2,52)}</div> </div>''',unsafe_allow_html=True)
+    st.markdown(f'''<div class="header-box"> <div style="margin-right:8px">{logo_html(LOGO_ERP,140)}</div> <div class="logo-divider"></div> <div style="margin-left:8px"> <h1>Asistente y Validador de Migración — SINCO A&F</h1> <p>Validación previa a la importación en SINCO ERP · Módulo A&F</p> </div> <div style="margin-left:auto">{logo_html(LOGO_PS2,52)}</div> </div>''',unsafe_allow_html=True)
 
     # Requiere al menos un módulo operativo Y al menos una plantilla contable
     # (cuentan tanto los archivos de moneda local como los del Bloque 2 —
