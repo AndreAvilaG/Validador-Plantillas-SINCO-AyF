@@ -235,7 +235,7 @@ st.markdown(f"""<style>
 /* Botón «Nueva Consulta» del menú (Etapas 1 a 3): mismo aspecto que el de la Etapa 4 (azul oscuro, borde azul medio, letra blanca en negrita).
    Sin esto Streamlit lo dibuja con fondo blanco y la letra blanca del menú, y el texto no se ve. Solo este botón: "Volver al inicio" sigue rojo. */
 div.st-key-nueva_consulta_sb button,div.st-key-nueva_consulta_sb button:link,div.st-key-nueva_consulta_sb button:visited,div.st-key-nueva_consulta_sb button:active{{
-  background-color:#1B3A6B!important;color:white!important;border:2px solid #4A7FB5!important;font-weight:700!important;box-shadow:none!important;}}
+  background-color:#4A7FB5!important;color:white!important;border:2px solid white!important;font-weight:700!important;box-shadow:none!important;}}
 div.st-key-nueva_consulta_sb button:hover{{background-color:#4A7FB5!important;border-color:white!important;color:white!important;}}
 div.st-key-nueva_consulta_sb button p{{color:white!important;}}
 /* Barra de desplazamiento del menú azul: indicador azul grisáceo sobre un riel un poco más oscuro que el fondo (#1B3A6B). Discreta pero visible (contraste 4,6:1 contra el riel); el color por defecto del navegador casi no se ve sobre este fondo */
@@ -8582,6 +8582,9 @@ with st.sidebar:
     else:
         st.markdown('<div style="font-size:var(--fs-seccion,18px);color:white;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;margin-bottom:6px">👤 Tu empresa</div>', unsafe_allow_html=True)
         st.markdown('<div style="font-size:var(--fs-texto,14px);color:#BFDBFE;margin-bottom:6px">Ingresa el nombre de tu empresa y su NIT. Son obligatorios para validar tus plantillas.</div>', unsafe_allow_html=True)
+        _k_emp = _kup('nombre_empresa')
+        if _k_emp not in st.session_state and not st.session_state.get('_upload_counter', 0) and st.session_state.get('_empresa_cliente_consentimiento'):
+            st.session_state[_k_emp] = st.session_state['_empresa_cliente_consentimiento']        # la escribió en el aviso de tratamiento de datos: no se vuelve a digitar (solo al abrir; «Nueva Consulta» deja el campo vacío)
         nombre_cliente = st.text_input("Nombre de la empresa", placeholder="Ej: Empresa XYZ S.A.S.", label_visibility="collapsed", key=_kup('nombre_empresa'))
         st.markdown('<style>.aviso-empresa{font-size:var(--fs-texto,14px);color:#BFDBFE;margin:-8px 0 10px 2px;line-height:1.3}.aviso-empresa-ok{color:#86EFAC;font-weight:600}</style>', unsafe_allow_html=True)
         st.markdown(_aviso_dato_empresa(nombre_cliente, 'Nombre de la empresa registrado', 'Escribe el nombre y pulsa <b>Enter</b> para registrarlo.'), unsafe_allow_html=True)
@@ -8996,59 +8999,79 @@ if not etapa_sel:
         unsafe_allow_html=True
     )
 
-    # CSS botones de etapas — paleta premium
+    # ── Tarjetas de acceso a las cuatro etapas (rediseño 28-dic-2026) ──
+    # Cada tarjeta es UN contenedor (st.container con llave card_eN) que lleva adentro título, descripción, el campo de código (Etapas 2 a 4) y el botón «Ingresar a la etapa»
+    # en un formulario: Enter también ingresa. Sin alturas fijas: la descripción se estira (flex) para que etiquetas, campos y botones queden alineados entre tarjetas.
+    # Colores por etapa: borde superior y botón (azul, verde, ámbar, violeta). Las llaves de los campos (codigo_e2…) y de los formularios (form_eN) no cambian.
     st.markdown("""<style>
-    button[aria-label="➡️ Iniciar validación"] { background-color:#1D4ED8!important;color:white!important;border:none!important;font-weight:600!important;font-size:var(--fs-tarjeta,16px)!important;min-height:44px!important;border-radius:12px!important;letter-spacing:0.2px!important;font-family:'Inter','Segoe UI',sans-serif!important; }
-    button[aria-label="➡️ Validar CxC / CxP"] { background-color:#16A34A!important;color:white!important;border:none!important;font-weight:600!important;font-size:var(--fs-tarjeta,16px)!important;min-height:44px!important;border-radius:12px!important;letter-spacing:0.2px!important;font-family:'Inter','Segoe UI',sans-serif!important; }
-    button[aria-label="➡️ Validar Saldos"] { background-color:#F59E0B!important;color:white!important;border:none!important;font-weight:600!important;font-size:var(--fs-tarjeta,16px)!important;min-height:44px!important;border-radius:12px!important;letter-spacing:0.2px!important;font-family:'Inter','Segoe UI',sans-serif!important; }
-    button[aria-label="➡️ Iniciar Conciliación"] { background-color:#7C3AED!important;color:white!important;border:none!important;font-weight:600!important;font-size:var(--fs-tarjeta,16px)!important;min-height:44px!important;border-radius:12px!important;letter-spacing:0.2px!important;font-family:'Inter','Segoe UI',sans-serif!important; }
-    button[aria-label="🔒 No disponible aún"] { background-color:#F1F5F9!important;color:#94A3B8!important;border:1px solid #E2E8F0!important;font-weight:600!important;font-size:var(--fs-texto,14px)!important;min-height:44px!important;border-radius:12px!important;cursor:not-allowed!important; }
     div[data-testid="stHorizontalBlock"] { align-items:stretch!important;gap:16px!important; }
     div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] { display:flex!important;flex-direction:column!important;min-width:0!important;flex:1 1 0%!important; }
-    div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] > div[data-testid="stVerticalBlock"] { flex:1!important;display:flex!important;flex-direction:column!important; }
-    div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] > div[data-testid="stVerticalBlock"] > div[data-testid="stMarkdownContainer"] { flex:1!important;display:flex!important;flex-direction:column!important; }
-    div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] > div[data-testid="stVerticalBlock"] > div[data-testid="stMarkdownContainer"] > div { flex:1!important;height:100%!important; }
-    div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] > div[data-testid="stVerticalBlock"] > div[data-testid="stMarkdownContainer"] > div > div { height:100%!important;display:flex!important;flex-direction:column!important; }
+    div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] > div[data-testid="stVerticalBlock"] { flex:1!important; }
+    div[class*="st-key-card_e"] { background:#FFFFFF!important;border:1px solid #E2E8F0!important;border-radius:16px!important;box-shadow:0 2px 12px rgba(0,0,0,0.06)!important;
+        padding:20px 22px 22px 22px!important;flex:1 1 auto!important;display:flex!important;flex-direction:column!important;gap:14px!important;font-family:var(--fuente,Inter,Segoe UI,sans-serif); }
+    div.st-key-card_e1 { border-top:3px solid #1D4ED8!important; } div.st-key-card_e2 { border-top:3px solid #16A34A!important; }
+    div.st-key-card_e3 { border-top:3px solid #F59E0B!important; } div.st-key-card_e4 { border-top:3px solid #7C3AED!important; }
+    div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] > div[data-testid="stVerticalBlock"] > div[data-testid="stLayoutWrapper"]:has([class*="st-key-card_e"]) { flex:1 1 auto!important;display:flex!important;flex-direction:column!important; }
+    div[class*="st-key-card_e"] [data-testid="stElementContainer"]:has(.etapa-cuerpo) { flex:1 1 auto!important; }
+    div[class*="st-key-card_e"] .etapa-cuerpo { height:100%;display:flex;flex-direction:column; }
+    .etapa-cab { display:flex;align-items:center;gap:10px;margin-bottom:12px; }
+    .etapa-ico { width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:var(--fs-seccion,18px);flex-shrink:0; }
+    .etapa-num { font-size:var(--fs-aux,12px);font-weight:700;text-transform:uppercase;letter-spacing:1.2px; }
+    .etapa-acc { font-size:var(--fs-aux,12px);color:#64748B;margin-top:2px; }
+    .etapa-titulo { font-size:var(--fs-seccion,18px);font-weight:var(--fw-titulo,600);color:#1E293B;line-height:1.3;margin-bottom:8px; }
+    .etapa-desc { font-size:var(--fs-tarjeta,16px);color:#64748B;line-height:1.55;margin-bottom:14px;flex:1 1 auto; }
+    .etapa-chips { display:flex;flex-wrap:wrap;gap:6px; }
+    .etapa-chips span { font-size:var(--fs-aux,12px);padding:4px 12px;border-radius:20px;font-weight:600; }
+    div[class*="st-key-card_e"] [data-testid="stWidgetLabel"] p { font-size:var(--fs-texto,14px)!important;font-weight:600!important;color:#334155!important; }
+    div[class*="st-key-card_e"] div[data-baseweb="input"] { min-height:44px!important;border-radius:10px!important;background:#FFFFFF!important;border:1px solid #CBD5E1!important; }
+    div[class*="st-key-card_e"] div[data-baseweb="base-input"] { background:#FFFFFF!important; }
+    div[class*="st-key-card_e"] input { min-height:44px!important;font-size:var(--fs-tarjeta,16px)!important;background:#FFFFFF!important; }
+    div[class*="st-key-card_e"] div[data-baseweb="input"]:focus-within { border-color:#4A7FB5!important;box-shadow:0 0 0 3px rgba(74,127,181,0.2)!important; }
+    div[class*="st-key-card_e"] [data-testid="stForm"] { border:none!important;padding:0!important; }
+    div[class*="st-key-btn_ingresar_e"] button { color:white!important;border:none!important;font-weight:var(--fw-boton,500)!important;font-size:var(--fs-tarjeta,16px)!important;min-height:44px!important;border-radius:12px!important;
+        letter-spacing:0.2px!important;font-family:var(--fuente,Inter,Segoe UI,sans-serif)!important;transition:filter .15s ease!important; }
+    div[class*="st-key-btn_ingresar_e"] button p { color:white!important;font-weight:var(--fw-boton,500)!important;font-size:var(--fs-tarjeta,16px)!important; }
+    div[class*="st-key-btn_ingresar_e"] button:hover { filter:brightness(0.92)!important; }
+    div.st-key-btn_ingresar_e1 button { background-color:#1D4ED8!important; } div.st-key-btn_ingresar_e2 button { background-color:#16A34A!important; }
+    div.st-key-btn_ingresar_e3 button { background-color:#F59E0B!important; } div.st-key-btn_ingresar_e4 button { background-color:#7C3AED!important; }
+    @media (min-width:1101px) { .etapa-titulo { min-height:2.6em; } }                                  /* títulos de 1 o 2 líneas: la descripción arranca a la misma altura (se mide en líneas, no en px) */
+    @media (max-width:1100px) {                                                                         /* tablet: 2 × 2 */
+        div[data-testid="stHorizontalBlock"] { flex-wrap:wrap!important; }
+        div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] { flex:1 1 calc(50% - 16px)!important;min-width:calc(50% - 16px)!important; } }
+    @media (max-width:640px) {                                                                          /* celular: una columna */
+        div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] { flex:1 1 100%!important;min-width:100%!important; } }
     </style>""", unsafe_allow_html=True)
-    col1, col2, col3, col4 = st.columns([1,1,1,1], gap="medium")
-
-    with col1:
-        st.markdown('''<div style="background:#FFFFFF;border:1px solid #E2E8F0;border-top:3px solid #1D4ED8;border-radius:16px;padding:20px 22px 16px 22px;min-height:350px;height:100%;display:flex;flex-direction:column;box-shadow:0 2px 12px rgba(0,0,0,0.06);font-family:Inter,Segoe UI,sans-serif"> <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"> <div style="width:36px;height:36px;border-radius:10px;background:#EFF6FF;display:flex;align-items:center;justify-content:center;font-size:var(--fs-seccion,18px);flex-shrink:0">📋</div> <div> <div style="font-size:var(--fs-aux,12px);color:#1D4ED8;font-weight:700;text-transform:uppercase;letter-spacing:1.2px">Etapa 1</div> <div style="font-size:var(--fs-aux,12px);color:#64748B;margin-top:2px">🔓 Libre · Sin código</div> </div> </div> <div style="font-size:var(--fs-tarjeta,16px);font-weight:600;color:#1E293B;line-height:1.3;margin-bottom:7px">Maestros Contables</div> <div style="font-size:var(--fs-texto,14px);color:#64748B;line-height:1.5;margin-bottom:12px;flex:1">Prepara y valida tus plantillas maestras de plan de cuentas, terceros y centros de costos. Tener esta información lista te permitirá avanzar con las capacitaciones de tu compañía.</div> <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:2px"> <span style="font-size:var(--fs-aux,12px);background:#EFF6FF;color:#1D4ED8;padding:4px 12px;border-radius:20px;font-weight:600">PUC Principal</span> <span style="font-size:var(--fs-aux,12px);background:#EFF6FF;color:#1D4ED8;padding:4px 12px;border-radius:20px;font-weight:600">PUC Fiscal</span> <span style="font-size:var(--fs-aux,12px);background:#EFF6FF;color:#1D4ED8;padding:4px 12px;border-radius:20px;font-weight:600">Terceros</span> <span style="font-size:var(--fs-aux,12px);background:#EFF6FF;color:#1D4ED8;padding:4px 12px;border-radius:20px;font-weight:600">C. Costos</span> </div> </div>''', unsafe_allow_html=True)
-        st.text_input("Acceso", key="acceso_e1_home", placeholder="🔓 Acceso libre · Sin código requerido", label_visibility="collapsed", disabled=True)
-        with st.form(key='form_e1'):
-            st.form_submit_button("➡️ Iniciar validación", use_container_width=True,
-                                  on_click=_cambiar_etapa,
-                                  args=("Etapa 1 — Maestro de Cuentas, Terceros y C. Costos",))
-
-    with col2:
-        st.markdown('''<div style="background:#FFFFFF;border:1px solid #E2E8F0;border-top:3px solid #16A34A;border-radius:16px;padding:20px 22px 16px 22px;min-height:350px;height:100%;display:flex;flex-direction:column;box-shadow:0 2px 12px rgba(0,0,0,0.06);font-family:Inter,Segoe UI,sans-serif"> <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"> <div style="width:36px;height:36px;border-radius:10px;background:#F0FDF4;display:flex;align-items:center;justify-content:center;font-size:var(--fs-seccion,18px);flex-shrink:0">🏦</div> <div> <div style="font-size:var(--fs-aux,12px);color:#16A34A;font-weight:700;text-transform:uppercase;letter-spacing:1.2px">Etapa 2</div> <div style="font-size:var(--fs-aux,12px);color:#64748B;margin-top:2px">🔑 Requiere código</div> </div> </div> <div style="font-size:var(--fs-tarjeta,16px);font-weight:600;color:#1E293B;line-height:1.3;margin-bottom:7px">Cuentas por cobrar y cuentas por pagar</div> <div style="font-size:var(--fs-texto,14px);color:#64748B;line-height:1.5;margin-bottom:12px;flex:1">Revisa y valida los saldos pendientes de tus clientes y proveedores antes de importarlos al sistema.</div> <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:2px"> <span style="font-size:var(--fs-aux,12px);background:#F0FDF4;color:#16A34A;padding:4px 12px;border-radius:20px;font-weight:600">Saldos CxC</span> <span style="font-size:var(--fs-aux,12px);background:#F0FDF4;color:#16A34A;padding:4px 12px;border-radius:20px;font-weight:600">Saldos CxP</span> </div> </div>''', unsafe_allow_html=True)
-        codigo_e2 = st.text_input("Código de acceso", key="codigo_e2", placeholder="🔐 Ingresa el código de acceso", label_visibility="collapsed")
-        with st.form(key='form_e2'):
-            st.form_submit_button("➡️ Validar CxC / CxP", use_container_width=True,
-                                  on_click=_cambiar_etapa,
-                                  args=("Etapa 2 — Saldos CxC / CxP", "codigo_e2", _codigo_acceso("codigo_e2", "SINCO2")))
-        if st.session_state.get('_codigo_error') == "codigo_e2":
-            st.error("Código incorrecto. Solicítalo a tu director de proyecto.")
-
-    with col3:
-        st.markdown('''<div style="background:#FFFFFF;border:1px solid #E2E8F0;border-top:3px solid #F59E0B;border-radius:16px;padding:20px 22px 16px 22px;min-height:350px;height:100%;display:flex;flex-direction:column;box-shadow:0 2px 12px rgba(0,0,0,0.06);font-family:Inter,Segoe UI,sans-serif"> <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"> <div style="width:36px;height:36px;border-radius:10px;background:#FFFBEB;display:flex;align-items:center;justify-content:center;font-size:var(--fs-seccion,18px);flex-shrink:0">📊</div> <div> <div style="font-size:var(--fs-aux,12px);color:#D97706;font-weight:700;text-transform:uppercase;letter-spacing:1.2px">Etapa 3</div> <div style="font-size:var(--fs-aux,12px);color:#64748B;margin-top:2px">🔑 Requiere código</div> </div> </div> <div style="font-size:var(--fs-tarjeta,16px);font-weight:600;color:#1E293B;line-height:1.3;margin-bottom:7px">Saldos y Movimientos</div> <div style="font-size:var(--fs-texto,14px);color:#64748B;line-height:1.5;margin-bottom:12px;flex:1">Carga los saldos iniciales y movimientos contables de cada libro antes de la puesta en marcha.</div> <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:2px"> <span style="font-size:var(--fs-aux,12px);background:#FFFBEB;color:#D97706;padding:4px 12px;border-radius:20px;font-weight:600">Saldos Iniciales</span> <span style="font-size:var(--fs-aux,12px);background:#FFFBEB;color:#D97706;padding:4px 12px;border-radius:20px;font-weight:600">Movimientos</span> </div> </div>''', unsafe_allow_html=True)
-        codigo_e3 = st.text_input("Código de acceso", key="codigo_e3", placeholder="🔐 Ingresa el código de acceso", label_visibility="collapsed")
-        with st.form(key='form_e3'):
-            st.form_submit_button("➡️ Validar Saldos", use_container_width=True,
-                                  on_click=_cambiar_etapa,
-                                  args=("Etapa 3 — SI y Movimientos", "codigo_e3", _codigo_acceso("codigo_e3", "SINCO3")))
-        if st.session_state.get('_codigo_error') == "codigo_e3":
-            st.error("Código incorrecto. Solicítalo a tu director de proyecto.")
-
-    with col4:
-        st.markdown('''<div style="background:#FFFFFF;border:1px solid #E2E8F0;border-top:3px solid #7C3AED;border-radius:16px;padding:20px 22px 16px 22px;min-height:350px;height:100%;display:flex;flex-direction:column;box-shadow:0 2px 12px rgba(0,0,0,0.06);font-family:Inter,Segoe UI,sans-serif"> <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"> <div style="width:36px;height:36px;border-radius:10px;background:#F5F3FF;display:flex;align-items:center;justify-content:center;font-size:var(--fs-seccion,18px);flex-shrink:0">🔗</div> <div> <div style="font-size:var(--fs-aux,12px);color:#7C3AED;font-weight:700;text-transform:uppercase;letter-spacing:1.2px">Etapa 4</div> <div style="font-size:var(--fs-aux,12px);color:#64748B;margin-top:2px">🔑 Requiere código</div> </div> </div> <div style="font-size:var(--fs-tarjeta,16px);font-weight:600;color:#1E293B;line-height:1.3;margin-bottom:7px">Conciliación</div> <div style="font-size:var(--fs-texto,14px);color:#64748B;line-height:1.5;margin-bottom:12px;flex:1">Diagnóstico de conciliación de saldos CxC y CxP versus el módulo contable del sistema.</div> <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:2px"> <span style="font-size:var(--fs-aux,12px);background:#F5F3FF;color:#7C3AED;padding:4px 12px;border-radius:20px;font-weight:600">Conciliación CxP</span> <span style="font-size:var(--fs-aux,12px);background:#F5F3FF;color:#7C3AED;padding:4px 12px;border-radius:20px;font-weight:600">Conciliación CxC</span> </div> </div>''', unsafe_allow_html=True)
-        codigo_e4 = st.text_input("Código de acceso", key="codigo_e4", placeholder="🔐 Ingresa el código de acceso", label_visibility="collapsed")
-        with st.form(key='form_e4'):
-            st.form_submit_button("➡️ Iniciar Conciliación", use_container_width=True,
-                                  on_click=_cambiar_etapa,
-                                  args=("Etapa 4 — Conciliación", "codigo_e4", _codigo_acceso("codigo_e4", "SINCO4")))
-        if st.session_state.get('_codigo_error') == "codigo_e4":
-            st.error("Código incorrecto. Solicítalo a tu director de proyecto.")
+    # (n, color de acento, texto del acento, fondo suave, ícono, línea de acceso, título, descripción, chips, nombre interno de la etapa, llave del código, código por defecto)
+    _ETAPAS_HOME = (
+        (1, "#1D4ED8", "#1D4ED8", "#EFF6FF", "📋", "🔓 Libre · Sin código", "Maestros Contables",
+         "Prepara y valida tus plantillas maestras de plan de cuentas, terceros y centros de costos. Tener esta información lista te permitirá avanzar con las capacitaciones de tu compañía.",
+         ("PUC Principal", "PUC Fiscal", "Terceros", "C. Costos"), "Etapa 1 — Maestro de Cuentas, Terceros y C. Costos", None, None),
+        (2, "#16A34A", "#16A34A", "#F0FDF4", "🏦", "🔑 Requiere código", "Cuentas por cobrar y cuentas por pagar",
+         "Revisa y valida los saldos pendientes de tus clientes y proveedores antes de importarlos al sistema.",
+         ("Saldos CxC", "Saldos CxP"), "Etapa 2 — Saldos CxC / CxP", "codigo_e2", "SINCO2"),
+        (3, "#F59E0B", "#D97706", "#FFFBEB", "📊", "🔑 Requiere código", "Saldos y Movimientos",
+         "Carga los saldos iniciales y movimientos contables de cada libro antes de la puesta en marcha.",
+         ("Saldos Iniciales", "Movimientos"), "Etapa 3 — SI y Movimientos", "codigo_e3", "SINCO3"),
+        (4, "#7C3AED", "#7C3AED", "#F5F3FF", "🔗", "🔑 Requiere código", "Conciliación",
+         "Diagnóstico de conciliación de saldos CxC y CxP versus el módulo contable del sistema.",
+         ("Conciliación CxP", "Conciliación CxC"), "Etapa 4 — Conciliación", "codigo_e4", "SINCO4"),
+    )
+    for _col, (_n, _acento, _txt, _suave, _ico, _acc, _tit, _desc, _chips, _nombre_etapa, _llave_cod, _cod_def) in zip(st.columns(4, gap="medium"), _ETAPAS_HOME):
+        with _col:
+            with st.container(border=True, key=f"card_e{_n}"):
+                st.markdown(
+                    f'<div class="etapa-cuerpo"><div class="etapa-cab"><div class="etapa-ico" style="background:{_suave}">{_ico}</div>'
+                    f'<div><div class="etapa-num" style="color:{_txt}">Etapa {_n}</div><div class="etapa-acc">{_acc}</div></div></div>'
+                    f'<div class="etapa-titulo">{_tit}</div><div class="etapa-desc">{_desc}</div>'
+                    f'<div class="etapa-chips">' + ''.join(f'<span style="background:{_suave};color:{_txt}">{c}</span>' for c in _chips) + '</div></div>',
+                    unsafe_allow_html=True)
+                if _llave_cod and st.session_state.get('_codigo_error') == _llave_cod:                  # el aviso va ANTES del formulario: así campo y botón siguen alineados entre tarjetas
+                    st.error("Código incorrecto. Solicítalo a tu director de proyecto.")
+                with st.form(key=f"form_e{_n}", border=False):
+                    if _llave_cod:
+                        st.text_input("Código de acceso", key=_llave_cod, placeholder="Ingresa tu código")
+                    st.form_submit_button("Ingresar a la etapa", key=f"btn_ingresar_e{_n}", use_container_width=True, on_click=_cambiar_etapa,
+                                          args=(_nombre_etapa,) if not _llave_cod else (_nombre_etapa, _llave_cod, _codigo_acceso(_llave_cod, _cod_def)))
 
     st.markdown('''<div style="background:#EFF6FF;border-radius:10px;padding:12px 16px;border:0.5px solid #BFDBFE;font-size:var(--fs-texto,14px);color:#1B3A6B;text-align:center;margin-top:8px"> 💡 Tu director de proyecto te indicará cuándo acceder a cada etapa <span style="color:#94A3B8;font-size:var(--fs-aux,12px)"> · v2026.07.06-5</span></div>''', unsafe_allow_html=True)
     # ── Revelar el panel completo de una sola vez (con fade suave) ──

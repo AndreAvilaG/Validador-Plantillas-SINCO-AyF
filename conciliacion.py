@@ -2803,6 +2803,14 @@ html,body,[class*="css"]{{font-family:'Inter','Segoe UI',sans-serif;font-size:va
     border-color: white !important;
     color: white !important;
 }}
+/* «Nueva Consulta» del menú: siempre con el azul que antes solo aparecía al pasar el mouse (23-dic-2026); igual que en las Etapas 1 a 3 */
+[data-testid="stSidebar"] div.st-key-btn_reiniciar_sidebar_e4 button,
+[data-testid="stSidebar"] div.st-key-btn_reiniciar_sidebar_e4 button:link,
+[data-testid="stSidebar"] div.st-key-btn_reiniciar_sidebar_e4 button:visited,
+[data-testid="stSidebar"] div.st-key-btn_reiniciar_sidebar_e4 button:active {{
+    background-color: #4A7FB5 !important;
+    border: 2px solid white !important;
+}}
 /* «Volver al inicio» del menú: rojo como en las Etapas 1 a 3 (los demás botones del menú de la Etapa 4 son azul oscuro) */
 [data-testid="stSidebar"] div.st-key-btn_volver_sidebar_e4 .stButton button,
 [data-testid="stSidebar"] div.st-key-btn_volver_sidebar_e4 .stButton button:link,

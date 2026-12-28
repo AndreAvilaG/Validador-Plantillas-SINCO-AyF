@@ -184,6 +184,22 @@ def nombre_valido(texto):
     return len(t) >= 3 and len(re.findall(r"[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]", t)) >= 3
 
 
+_PARTICULAS_NOMBRE = {"de", "del", "la", "las", "los", "y", "e", "da", "do", "dos", "van", "von"}
+
+
+def formatear_nombre(texto):
+    """«yuri  ANDREA avila» → «Yuri Andrea Avila»: primera letra de cada nombre y apellido en mayúscula (de, del, la, y… quedan en minúscula si no abren el nombre)."""
+    palabras = re.sub(r"\s+", " ", str(texto or "").strip()).split(" ")
+    def _cap(p):
+        return "".join(t[:1].upper() + t[1:] for t in re.split(r"(?<=[-'’])", p.lower()))
+    return " ".join(p.lower() if (i > 0 and p.lower() in _PARTICULAS_NOMBRE) else _cap(p) for i, p in enumerate(palabras) if p)
+
+
+def formatear_empresa(texto):
+    """El nombre de la empresa se guarda en MAYÚSCULAS, tal como lo digitó el cliente (espacios sobrantes quitados)."""
+    return re.sub(r"\s+", " ", str(texto or "").strip()).upper()
+
+
 def empresa_valida(texto):
     return len(str(texto or "").strip()) >= 3
 
@@ -374,6 +390,8 @@ def _volver():
         st.session_state.pop(k, None)
     st.session_state["_consent_chk_aviso"] = False
     st.session_state["_consent_chk_decl"] = False
+    st.session_state["_consent_doc_abierto"] = False
+    st.session_state["_consent_exp_doc"] = False
 
 
 def _registrar_todo(datos, version_app, con_decl):
@@ -389,6 +407,8 @@ def _registrar_todo(datos, version_app, con_decl):
                 ok = dict(st.session_state.get("_decl_ok") or {})
                 ok.update({e: version_declaracion() for e in (1, 2, 3, 4)})
                 st.session_state["_decl_ok"] = ok
+            if ident.get("empresa"):                       # la Etapa 1 toma de aquí el nombre de la empresa para que el cliente no lo digite otra vez
+                st.session_state["_empresa_cliente_consentimiento"] = str(ident["empresa"]).strip()
             _dar_acceso(datos, correo, registrada=True)
         raise RuntimeError("Supabase no confirmó el registro")
     except Exception:
@@ -507,12 +527,21 @@ def _info_lectura(datos):
                 f'<div class="cs-lec-ver">Versión {html.escape(datos["aviso_version"])}' + (f' · {html.escape(datos["aviso_fecha"])}' if datos["aviso_fecha"] else "") +
                 f' · Consulta también la <a href="{POLITICA_URL}" target="_blank" rel="noopener noreferrer">{html.escape(POLITICA_NOMBRE)} ↗</a> (versión vigente {html.escape(POLITICA_VERSION_INFORMATIVA)})</div>', unsafe_allow_html=True)
     if datos["aviso_texto"]:
-        with st.expander("📄 Consultar documento completo ↗"):
+        # 28-dic-2026: el botón «Aceptar y continuar» exige que el cliente haya ABIERTO este documento (solo prueba que lo abrió, no que lo leyó); la marca queda aunque luego lo cierre.
+        exp = st.expander("📄 Consultar documento completo ↗", key="_consent_exp_doc", on_change="rerun")
+        with exp:
             with st.container(height=210, border=False):
                 st.markdown(datos["aviso_texto"])
+        if exp.open:
+            st.session_state["_consent_doc_abierto"] = True
         _boton_descarga_pdf(datos, "_consent_btn_pdf")                  # debajo de «Consultar documento completo»
     elif datos["aviso_url"]:
         st.markdown(f'<a href="{html.escape(datos["aviso_url"])}" target="_blank" rel="noopener noreferrer">Consultar documento completo ↗</a>', unsafe_allow_html=True)
+
+
+def documento_abierto(datos):
+    """True si el cliente ya abrió «Consultar documento completo». Si no hay texto del aviso para mostrar aquí (solo un enlace externo) no se puede saber y no se bloquea."""
+    return bool(st.session_state.get("_consent_doc_abierto")) or not datos["aviso_texto"]
 
 
 def _paso_completo(datos, version_app):
@@ -525,11 +554,14 @@ def _paso_completo(datos, version_app):
     st.markdown('<div class="cs-aut"><div class="h">1. Autorización de tratamiento de datos</div><div class="p">He leído el Aviso de Privacidad y autorizo a SINCOSOFT S.A.S. '
                 'para el tratamiento de mis datos personales conforme a las finalidades allí descritas.</div></div>', unsafe_allow_html=True)
     acepta_aviso = st.checkbox(TEXTO_AVISO, key="_consent_chk_aviso", value=False)
+    doc_abierto = documento_abierto(datos)
     con_decl = declaracion_activa()
     if con_decl:
         st.markdown('<div class="cs-aut"><div class="h">2. Declaración de responsabilidad de la empresa</div><div class="p">Declaro que la empresa que represento cuenta con las autorizaciones '
                     'necesarias para suministrar los datos personales contenidos en el archivo.</div></div>', unsafe_allow_html=True)
     acepta_decl = st.checkbox(TEXTO_DECLARACION, key="_consent_chk_decl", value=False) if con_decl else True
+    if not doc_abierto:
+        st.markdown('<div class="cs-nota-lec">Abre «Consultar documento completo» para poder continuar.</div>', unsafe_allow_html=True)
     if not (acepta_aviso and acepta_decl):
         st.markdown('<div class="cs-nota-lec">Debes completar ambas autorizaciones.</div>', unsafe_allow_html=True)
     for m in st.session_state.get("_consent_msgs") or []:
@@ -541,7 +573,7 @@ def _paso_completo(datos, version_app):
     if volver:
         st.rerun()                                              # rerun completo: cierra el modal y deja la pantalla inicial
     with c1:
-        pulsado = st.button("REINTENTAR" if hubo_fallo else "Aceptar y continuar", key="_consent_btn_aceptar", type="primary", use_container_width=True, disabled=not (acepta_aviso and acepta_decl))
+        pulsado = st.button("REINTENTAR" if hubo_fallo else "Aceptar y continuar", key="_consent_btn_aceptar", type="primary", use_container_width=True, disabled=not (acepta_aviso and acepta_decl and doc_abierto))
     if pulsado:
         st.session_state.pop("_consent_msgs", None)
         st.session_state.pop("_consent_error", None)
@@ -549,7 +581,7 @@ def _paso_completo(datos, version_app):
 
 
 def _limpiar_fase():
-    for k in ("_consent_paso", "_consent_error", "_consent_msgs", "_consent_campo_err", "_consent_bienvenida", "_consent_identidad"):
+    for k in ("_consent_doc_abierto", "_consent_exp_doc", "_consent_paso", "_consent_error", "_consent_msgs", "_consent_campo_err", "_consent_bienvenida", "_consent_identidad"):
         st.session_state.pop(k, None)
 
 
@@ -578,6 +610,7 @@ def _fase_correo(datos, version_app):
     hubo_fallo = bool(st.session_state.get("_consent_error"))
     if st.button("Reintentar" if hubo_fallo else "Continuar", key="_consent_btn_correo", type="primary", use_container_width=True):
         c = str(correo or "").strip().lower()
+        nombre, empresa = formatear_nombre(nombre), formatear_empresa(empresa)         # 28-dic-2026: nombre con iniciales en mayúscula y empresa en MAYÚSCULAS
         for k in ("_consent_msgs", "_consent_error", "_consent_campo_err"):
             st.session_state.pop(k, None)
         if not correo_valido(c):
@@ -605,6 +638,8 @@ def _fase_correo(datos, version_app):
         st.session_state["_consent_identidad"] = {"nombre": str(nombre).strip(), "empresa": str(empresa).strip()}
         st.session_state["_consent_chk_aviso"] = False         # el modal siempre abre con las casillas SIN marcar
         st.session_state["_consent_chk_decl"] = False
+        st.session_state["_consent_doc_abierto"] = False       # y el documento sin abrir: hay que abrirlo para poder aceptar
+        st.session_state["_consent_exp_doc"] = False
         st.session_state["_consent_paso"] = "aviso"            # el formulario se oculta y se muestra solo la pantalla de protección de datos personales
         st.rerun()
 
