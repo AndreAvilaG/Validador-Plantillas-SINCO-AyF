@@ -8979,7 +8979,7 @@ if not etapa_sel:
     <style>
     /* Selector por key: Streamlit añade la clase st-key-<key> al contenedor */
     div.st-key-btn_guia_modal {
-        position:fixed!important; top:64px!important; right:40px!important;
+        position:fixed!important; top:68px!important; right:48px!important;
         width:auto!important; height:auto!important; min-height:0!important;
         z-index:999999!important;
     }
@@ -8987,8 +8987,8 @@ if not etapa_sel:
         background:#FFFFFF!important;
         border:1px solid #1B3A6B!important;
         color:#1B3A6B!important; font-size:var(--fs-texto,14px)!important; font-weight:600!important;
-        padding:6px 14px!important; min-height:34px!important; height:34px!important;
-        border-radius:10px!important; line-height:1.4!important;
+        padding:8px 18px!important; min-height:40px!important; height:40px!important;
+        border-radius:12px!important; line-height:1.4!important;
         white-space:nowrap!important;
         box-shadow:0 1px 2px rgba(27,58,107,0.08)!important;
         transition:background-color 0.15s ease!important;
@@ -9042,22 +9042,26 @@ if not etapa_sel:
     .etapa-cab { display:flex;align-items:center;gap:10px;margin-bottom:12px; }
     .etapa-ico { width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:var(--fs-seccion,18px);flex-shrink:0; }
     .etapa-num { font-size:var(--fs-aux,12px);font-weight:700;text-transform:uppercase;letter-spacing:1.2px; }
-    .etapa-acc { font-size:var(--fs-aux,12px);color:#64748B;margin-top:2px; }
+    .etapa-acc { font-size:var(--fs-aux,12px);color:#475569;margin-top:2px; }
     .etapa-titulo { font-size:var(--fs-seccion,18px);font-weight:var(--fw-titulo,600);color:#1E293B;line-height:1.3;margin-bottom:8px; }
-    .etapa-desc { font-size:var(--fs-tarjeta,16px);color:#64748B;line-height:1.55;margin-bottom:14px;flex:1 1 auto; }
-    .etapa-chips { display:flex;flex-wrap:wrap;gap:6px; }
+    .etapa-desc { font-size:var(--fs-texto,14px);color:#475569;line-height:1.6;margin-bottom:14px;flex:1 1 auto; }
+    .etapa-chips { display:flex;flex-wrap:wrap;align-content:flex-start;gap:6px; }
+    @media (min-width:1101px) { .etapa-chips { min-height:58px; } }                                       /* hasta 2 filas de etiquetas: empiezan a la misma altura en las 4 tarjetas */
     .etapa-chips span { font-size:var(--fs-aux,12px);padding:4px 12px;border-radius:20px;font-weight:600; }
     div[class*="st-key-card_e"] [data-testid="stWidgetLabel"] p { font-size:var(--fs-texto,14px)!important;font-weight:600!important;color:#334155!important; }
     div[class*="st-key-card_e"] div[data-baseweb="input"] { min-height:44px!important;border-radius:10px!important;background:#FFFFFF!important;border:1px solid #CBD5E1!important; }
     div[class*="st-key-card_e"] div[data-baseweb="base-input"] { background:#FFFFFF!important; }
-    div[class*="st-key-card_e"] input { min-height:44px!important;font-size:var(--fs-tarjeta,16px)!important;background:#FFFFFF!important; }
+    div[class*="st-key-card_e"] input { font-family:var(--fuente,Inter,Segoe UI,sans-serif)!important;min-height:44px!important;font-size:var(--fs-tarjeta,16px)!important;background:#FFFFFF!important; }
     div[class*="st-key-card_e"] div[data-baseweb="input"]:focus-within { border-color:#4A7FB5!important;box-shadow:0 0 0 3px rgba(74,127,181,0.2)!important; }
     div[class*="st-key-card_e"] [data-testid="stForm"] { border:none!important;padding:0!important; }
     div[class*="st-key-btn_ingresar_e"] button { color:white!important;border:none!important;font-weight:var(--fw-boton,500)!important;font-size:var(--fs-tarjeta,16px)!important;min-height:44px!important;border-radius:12px!important;
-        letter-spacing:0.2px!important;font-family:var(--fuente,Inter,Segoe UI,sans-serif)!important;transition:filter .15s ease!important; }
+        letter-spacing:0.2px!important;font-family:var(--fuente,Inter,Segoe UI,sans-serif)!important;transition:filter .15s ease,box-shadow .15s ease!important;background-color:#82A2B7!important; }   /* habilitado: azul del distintivo A&F */
+    div.st-key-btn_ingresar_e1 button { background-color:#1B3A6B!important; }                                                     /* Etapa 1 (sin código): color primario de la app */
     div[class*="st-key-btn_ingresar_e"] button p { color:white!important;font-weight:var(--fw-boton,500)!important;font-size:var(--fs-tarjeta,16px)!important; }
-    div[class*="st-key-btn_ingresar_e"] button:hover { filter:brightness(0.92)!important; }
-    div[class*="st-key-btn_ingresar_e"] button { background-color:#82A2B7!important; }            /* azul del distintivo «A&F» (muestreado de la imagen del distintivo); igual en las 4 etapas */
+    div[class*="st-key-btn_ingresar_e"] button:hover { filter:brightness(0.9)!important;box-shadow:0 4px 12px rgba(27,58,107,0.25)!important; }
+    div[class*="st-key-btn_ingresar_e"] button:focus-visible { outline:3px solid #4A7FB5!important;outline-offset:2px!important; }
+    div[class*="st-key-card_e"]:has(input:placeholder-shown) button { background-color:#E2E8F0!important;box-shadow:none!important;filter:none!important; }          /* campo vacío: aspecto deshabilitado (gris claro) */
+    div[class*="st-key-card_e"]:has(input:placeholder-shown) button p { color:#64748B!important; }
     @media (min-width:1101px) { .etapa-titulo { min-height:2.6em; } }                                  /* títulos de 1 o 2 líneas: la descripción arranca a la misma altura (se mide en líneas, no en px) */
     @media (max-width:1100px) {                                                                         /* tablet: 2 × 2 */
         div[data-testid="stHorizontalBlock"] { flex-wrap:wrap!important; }
@@ -9068,16 +9072,16 @@ if not etapa_sel:
     # (n, color de acento, texto del acento, fondo suave, ícono, línea de acceso, título, descripción, chips, nombre interno de la etapa, llave del código, código por defecto)
     _ETAPAS_HOME = (
         (1, "#1D4ED8", "#1D4ED8", "#EFF6FF", "📋", "🔓 Libre · Sin código", "Maestros Contables",
-         "Prepara y valida tus plantillas maestras de plan de cuentas, terceros y centros de costos. Tener esta información lista te permitirá avanzar con las capacitaciones de tu compañía.",
+         "Prepara y valida tus plantillas de plan de cuentas, terceros y centros de costos para avanzar con las capacitaciones de tu compañía.",
          ("PUC Principal", "PUC Fiscal", "Terceros", "C. Costos"), "Etapa 1 — Maestro de Cuentas, Terceros y C. Costos", None, None),
-        (2, "#16A34A", "#16A34A", "#F0FDF4", "🏦", "🔑 Requiere código", "Cuentas por cobrar y cuentas por pagar",
-         "Revisa y valida los saldos pendientes de tus clientes y proveedores antes de importarlos al sistema.",
+        (2, "#16A34A", "#15803D", "#F0FDF4", "🏦", "🔑 Requiere código", "Cuentas por cobrar y cuentas por pagar",
+         "Valida los saldos pendientes de tus clientes y proveedores antes de importarlos al sistema.",
          ("Saldos CxC", "Saldos CxP"), "Etapa 2 — Saldos CxC / CxP", "codigo_e2", "SINCO2"),
-        (3, "#F59E0B", "#D97706", "#FFFBEB", "📊", "🔑 Requiere código", "Saldos y Movimientos",
-         "Carga los saldos iniciales y movimientos contables de cada libro antes de la puesta en marcha.",
+        (3, "#F59E0B", "#B45309", "#FFFBEB", "📊", "🔑 Requiere código", "Saldos y Movimientos",
+         "Valida los saldos iniciales y movimientos contables de cada libro antes de la puesta en operación.",
          ("Saldos Iniciales", "Movimientos"), "Etapa 3 — SI y Movimientos", "codigo_e3", "SINCO3"),
-        (4, "#7C3AED", "#7C3AED", "#F5F3FF", "🔗", "🔑 Requiere código", "Conciliación",
-         "Diagnóstico de conciliación de saldos CxC y CxP versus el módulo contable del sistema.",
+        (4, "#7C3AED", "#6D28D9", "#F5F3FF", "🔗", "🔑 Requiere código", "Conciliación",
+         "Compara los saldos de cuentas por cobrar y cuentas por pagar con la información contable e identifica posibles diferencias.",
          ("Conciliación CxP", "Conciliación CxC"), "Etapa 4 — Conciliación", "codigo_e4", "SINCO4"),
     )
     for _col, (_n, _acento, _txt, _suave, _ico, _acc, _tit, _desc, _chips, _nombre_etapa, _llave_cod, _cod_def) in zip(st.columns(4, gap="medium"), _ETAPAS_HOME):
@@ -9091,6 +9095,8 @@ if not etapa_sel:
                     unsafe_allow_html=True)
                 if _llave_cod and st.session_state.get('_codigo_error') == _llave_cod:                  # el aviso va ANTES del formulario: así campo y botón siguen alineados entre tarjetas
                     st.error("Código incorrecto. Solicítalo a tu director de proyecto.")
+                # Formulario: Enter también ingresa y el clic funciona aunque el campo aún no se haya «confirmado». El aspecto deshabilitado (campo vacío) lo da el CSS con :placeholder-shown;
+                # la validación del código sigue siendo la de _cambiar_etapa. Etapa 1 no pide código: su botón siempre se ve habilitado.
                 with st.form(key=f"form_e{_n}", border=False):
                     if _llave_cod:
                         st.text_input("Código de acceso", key=_llave_cod, placeholder="Ingresa tu código")
