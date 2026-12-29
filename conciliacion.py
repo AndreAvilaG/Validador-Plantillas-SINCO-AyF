@@ -2981,6 +2981,9 @@ html,body,[class*="css"]{{font-family:'Inter','Segoe UI',sans-serif;font-size:va
         archivo_si=st.file_uploader("📂 Cargar archivo (.xlsx)", type=['xlsx'], key=f'up_si_{_uc}', disabled=_carga_bloqueada_e4())
         st.markdown('<p style="font-size:var(--fs-aux,12px);color:#94A3B8;margin:6px 0 2px 0">📄 <b style="color:white">Plantilla de Movimientos</b> <span style="color:#94A3B8;font-size:var(--fs-aux,12px)">(opcional)</span></p>', unsafe_allow_html=True)
         archivo_mov=st.file_uploader("📂 Cargar archivo (.xlsx)", type=['xlsx'], key=f'up_mov_{_uc}', disabled=_carga_bloqueada_e4())
+        st.markdown('<p style="font-size:var(--fs-aux,12px);color:#94A3B8;margin:8px 0 2px 0">📄 <b style="color:white">Excel de Cuentas Cruce</b> <span style="color:#94A3B8;font-size:var(--fs-aux,12px)">(opcional)</span></p>', unsafe_allow_html=True)
+        st.markdown('<p style="font-size:var(--fs-aux,12px);color:#64748B;margin:-4px 0 4px 0">📍 Financiero / Contabilidad / Configuración / Cuentas Contables / Cuentas Cruce</p>', unsafe_allow_html=True)
+        archivo_excel_cruce=st.file_uploader("📂 Cargar archivo (.xlsx)", type=['xlsx'], key=f'up_excel_cruce_{_uc}', disabled=_carga_bloqueada_e4())
         st.markdown("---")
         st.markdown("### 👥 Maestro de Terceros")
         st.markdown('<p style="font-size:var(--fs-texto,14px);color:#BFDBFE;margin:-8px 0 4px 0">Opcional — enriquece nombres de terceros</p>', unsafe_allow_html=True)
@@ -3045,9 +3048,10 @@ html,body,[class*="css"]{{font-family:'Inter','Segoe UI',sans-serif;font-size:va
             '<div style="display:flex;flex-direction:column;gap:8px;font-size:var(--fs-texto,14px);color:#1E293B;line-height:1.5">'
             '<div>📄 <b>Paso 1:</b> Carga el informe de <b>Cuentas por Cobrar</b> y/o <b>Cuentas por Pagar</b> exportado desde SINCO ERP, generarlo con la fecha de corte de la migración. Para CxC, en el filtro "Tipo documento" no seleccionar ninguno.</div>'
             '<div>📂 <b>Paso 2:</b> Carga la <b>Plantilla de Saldos Iniciales</b> y/o la <b>Plantilla de Movimientos</b> (al menos una es obligatoria).</div>'
-            '<div>👥 <b>Paso 3:</b> Opcionalmente carga el <b>Maestro de Terceros</b> para enriquecer nombres en el informe.</div>'
-            '<div>🔍 <b>Paso 4:</b> La plataforma validará tus plantillas y te presentará el diagnóstico completo.</div>'
-            '<div>📤 <b>Paso 5:</b> Descarga el informe en <b>PDF</b> o <b>Excel</b> para compartirlo con tu equipo.</div>'
+            '<div>🔢 <b>Paso 3:</b> Carga el <b>Excel de Cuentas Cruce</b> (opcional, desde el menú izquierdo, en <b>Plantillas contables</b>). Ruta en SINCO ERP: Financiero / Contabilidad / Configuración / Cuentas Contables / Cuentas Cruce.</div>'
+            '<div>👥 <b>Paso 4:</b> Opcionalmente carga el <b>Maestro de Terceros</b> para enriquecer nombres en el informe.</div>'
+            '<div>🔍 <b>Paso 5:</b> La plataforma validará tus plantillas y te presentará el diagnóstico completo.</div>'
+            '<div>📤 <b>Paso 6:</b> Descarga el informe en <b>PDF</b> o <b>Excel</b> para compartirlo con tu equipo.</div>'
             '</div>'
             '<div style="margin-top:14px;padding-top:12px;border-top:1px solid #BFDBFE;font-size:var(--fs-aux,12px);color:#4A7FB5;">'
             'ℹ️ <b>Fecha de corte:</b> Fecha del envío de saldos para la puesta en marcha &nbsp;·&nbsp; '
@@ -3245,10 +3249,31 @@ html,body,[class*="css"]{{font-family:'Inter','Segoe UI',sans-serif;font-size:va
                 f'Tercero ({_nit_lbl_hdr}) y Centro de Costo entre el submódulo correspondiente y la contabilidad.'
                 '</div>', unsafe_allow_html=True)
             st.markdown('<div class="seccion">🔢 Cuentas Cruce</div>', unsafe_allow_html=True)
-            col_det, col_add = st.columns(2)
-
             if 'cuentas_adicionales' not in st.session_state:
                 st.session_state['cuentas_adicionales'] = []
+            # Excel de Cuentas Cruce (barra lateral): se procesa ANTES de dibujar la lista, así las cuentas aparecen de inmediato; los avisos se muestran más abajo
+            _avisos_cruce_excel = []
+            if archivo_excel_cruce is not None:
+                _cuentas_excel, _error_excel = leer_cuentas_cruce_excel(archivo_excel_cruce)
+                if _error_excel:
+                    _avisos_cruce_excel.append(('error', f'❌ {_error_excel}'))
+                elif _cuentas_excel:
+                    _agregadas = 0
+                    _ignoradas = 0
+                    for _cp in _cuentas_excel:
+                        _existe, _ = cuenta_ya_existe(_cp['cuenta'], cuentas_detectadas, st.session_state['cuentas_adicionales'])
+                        if not _existe:
+                            st.session_state['cuentas_adicionales'].append({'cuenta': _cp['cuenta'], 'naturaleza': _cp['naturaleza']})
+                            _agregadas += 1
+                        else:
+                            _ignoradas += 1
+                    if _agregadas > 0:
+                        _avisos_cruce_excel.append(('success', f'✅ {_agregadas} cuenta(s) agregada(s) correctamente.'))
+                    if _ignoradas > 0:
+                        _avisos_cruce_excel.append(('info', f'ℹ️ {_ignoradas} cuenta(s) ya estaban registradas y fueron ignoradas.'))
+                else:
+                    _avisos_cruce_excel.append(('warning', 'No se encontraron cuentas cruce en el archivo.'))
+            col_det, col_add = st.columns(2)
 
             with col_det:
                 st.markdown('**Cuentas cruce que se están usando en la conciliación**')
@@ -3271,30 +3296,11 @@ html,body,[class*="css"]{{font-family:'Inter','Segoe UI',sans-serif;font-size:va
 
             with col_add:
                 st.markdown('**Agregar cuentas adicionales**')
-                # Opción 1: Cargar desde Excel de SINCO ERP
-                with st.expander("📄 Cargar desde Excel de Cuentas Cruce (SINCO ERP)", expanded=False):
-                    st.markdown('<p style="font-size:var(--fs-aux,12px);color:#64748B">📍 Financiero / Contabilidad / Configuración / Cuentas Contables / Cuentas Cruce</p>', unsafe_allow_html=True)
-                    archivo_excel_cruce = st.file_uploader("Selecciona el Excel", type=['xlsx'], key=f'up_excel_cruce_{_uc}')
-                    if archivo_excel_cruce is not None:
-                        _cuentas_excel, _error_excel = leer_cuentas_cruce_excel(archivo_excel_cruce)
-                        if _error_excel:
-                            st.error(f'❌ {_error_excel}')
-                        elif _cuentas_excel:
-                            _agregadas = 0
-                            _ignoradas = 0
-                            for _cp in _cuentas_excel:
-                                _existe, _ = cuenta_ya_existe(_cp['cuenta'], cuentas_detectadas, st.session_state['cuentas_adicionales'])
-                                if not _existe:
-                                    st.session_state['cuentas_adicionales'].append({'cuenta': _cp['cuenta'], 'naturaleza': _cp['naturaleza']})
-                                    _agregadas += 1
-                                else:
-                                    _ignoradas += 1
-                            if _agregadas > 0:
-                                st.success(f'✅ {_agregadas} cuenta(s) agregada(s) correctamente.')
-                            if _ignoradas > 0:
-                                st.info(f'ℹ️ {_ignoradas} cuenta(s) ya estaban registradas y fueron ignoradas.')
-                        else:
-                            st.warning('No se encontraron cuentas cruce en el archivo.')
+                # El Excel de Cuentas Cruce se carga desde la barra lateral izquierda («Plantillas contables»); aquí solo se procesa y se informa su resultado
+                if archivo_excel_cruce is None:
+                    st.markdown('<p style="font-size:var(--fs-aux,12px);color:#64748B;margin:0 0 6px 0">ℹ️ Puedes cargar el Excel de Cuentas Cruce desde el menú izquierdo, en «Plantillas contables».</p>', unsafe_allow_html=True)
+                for _tipo_av, _txt_av in _avisos_cruce_excel:
+                    getattr(st, _tipo_av)(_txt_av)
                 st.markdown('<div style="margin-top:8px"></div>', unsafe_allow_html=True)
                 st.markdown('**O agrega manualmente:**')
                 # Fuente única de verdad: lista centralizada de cuentas adicionales

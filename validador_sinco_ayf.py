@@ -226,11 +226,18 @@ _TIPOGRAFIA_CSS = '@import url(\'https://fonts.googleapis.com/css2?family=Inter:
 st.markdown(f"""<style>
 {_TIPOGRAFIA_CSS}
 .main{{background:{C_GRAY};}}
-/* Aviso al RECARGAR una plantilla (28-dic-2026): el script pone la marca .aviso-recarga solo cuando un archivo ya cargado se reemplaza; mientras Streamlit procesa (elementos viejos atenuados = data-stale) se ve el mensaje; al terminar desaparece solo. */
-.stApp:has(.aviso-recarga):has([data-stale="true"])::before{{content:"⏳ Procesando… un momento, por favor";position:fixed;top:56px;left:50%;transform:translateX(-50%);z-index:999999;
-background:{C_DARK};color:#FFFFFF;padding:12px 22px;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,0.25);font-family:var(--fuente,Inter,sans-serif);font-size:var(--fs-texto,14px);font-weight:var(--fw-boton,500);
-max-width:min(92vw,640px);text-align:center;line-height:var(--lh-lectura,1.5);animation:aviso-carga-pulso 1.4s ease-in-out infinite;pointer-events:none;}}
-@keyframes aviso-carga-pulso{{0%,100%{{opacity:1;}}50%{{opacity:.88;}}}}
+/* Ventana de procesamiento reutilizable (29-dic-2026): el script emite .ada-proceso solo cuando hay un proceso que explicar (p. ej. se reemplazó una plantilla). Se ve únicamente mientras Streamlit procesa
+   (elementos viejos atenuados = data-stale): fondo atenuado que bloquea la interacción + tarjeta blanca centrada con indicador circular. Al terminar (o fallar) deja de existir el estado stale y desaparece sola. */
+.ada-proceso{{display:none;}}
+.stApp:has([data-stale="true"]) .ada-proceso{{display:flex;position:fixed;inset:0;z-index:999999;align-items:center;justify-content:center;background:rgba(15,23,42,0.45);animation:ada-proceso-entra .2s ease .4s both;}}
+.ada-proceso-tarjeta{{background:#FFFFFF;border-radius:16px;box-shadow:0 12px 40px rgba(15,23,42,0.22);padding:32px 40px;width:min(92vw,420px);box-sizing:border-box;text-align:center;font-family:var(--fuente,Inter,Segoe UI,sans-serif);}}
+.ada-proceso-spinner{{width:48px;height:48px;margin:0 auto 20px auto;border:4px solid #E2E8F0;border-top-color:#1B3A6B;border-radius:50%;animation:ada-proceso-gira 0.9s linear infinite;}}
+.ada-proceso-titulo{{font-size:var(--fs-seccion,18px);font-weight:var(--fw-titulo,600);color:#1B3A6B;line-height:1.3;margin-bottom:8px;}}
+.ada-proceso-desc{{font-size:var(--fs-texto,14px);color:#475569;line-height:var(--lh-lectura,1.5);margin-bottom:6px;}}
+.ada-proceso-sec{{font-size:var(--fs-aux,12px);color:#64748B;line-height:var(--lh-lectura,1.5);}}
+@keyframes ada-proceso-gira{{to{{transform:rotate(360deg);}}}}
+@keyframes ada-proceso-entra{{from{{opacity:0;}}to{{opacity:1;}}}}
+@media (prefers-reduced-motion:reduce){{.ada-proceso-spinner{{animation-duration:2.4s;}}}}
 .header-box-wrap{{position:relative!important;}}
 [data-testid="stAppViewBlockContainer"]{{padding-top:1rem!important;}}
 [data-testid="stSidebar"]{{background:{C_DARK}!important;}}
@@ -348,7 +355,7 @@ button[kind="secondary"]{{background:white!important;}}
 </style>""", unsafe_allow_html=True)
 
 def _hay_recarga_de_plantilla():
-    """True si, en esta pasada, aparece un archivo distinto en un cargador que YA había recibido otro antes (el usuario volvió a subir una plantilla).
+    """Devuelve la llave del cargador si, en esta pasada, aparece un archivo distinto en un cargador que YA había recibido otro antes (el usuario volvió a subir una plantilla).
     Streamlit, al reemplazar un archivo, primero lo quita (una pasada con el cargador vacío) y luego sube el nuevo: por eso se recuerda el último archivo de cada
     cargador aunque pase por vacío. La primera carga de cada cargador no cuenta; «Nueva consulta» cambia las llaves, así que empieza de cero."""
     ultimos, recarga = st.session_state.setdefault('_ultimo_archivo_por_cargador', {}), False
@@ -358,13 +365,31 @@ def _hay_recarga_de_plantilla():
         if not _ids:
             continue
         if ultimos.get(_k) and ultimos[_k] != _ids:
-            recarga = True
+            recarga = _k
         ultimos[_k] = _ids
-    return recarga
+    return recarga or None
+
+
+# Mensajes de la ventana de procesamiento por etapa: (título, descripción). El texto secundario es común.
+_TEXTO_PROCESO_SECUNDARIO = "Por favor, espera unos momentos."
+_MENSAJES_PROCESO = {
+    "Etapa 1": ("Actualizando validación", "Estamos procesando la nueva plantilla y actualizando los resultados."),
+    "Etapa 2": ("Actualizando saldos", "Estamos procesando la nueva plantilla y actualizando los resultados."),
+    "Etapa 3": ("Actualizando saldos y movimientos", "Estamos procesando la nueva plantilla y actualizando los resultados."),
+    "Etapa 4": ("Actualizando conciliación", "Estamos procesando la nueva plantilla y actualizando los resultados."),
+}
+
+
+def aviso_proceso(titulo, descripcion, secundario=_TEXTO_PROCESO_SECUNDARIO):
+    """Ventana de procesamiento reutilizable: se emite al inicio de la pasada y el CSS la muestra solo mientras la app procesa (sin porcentajes: no hay progreso real que medir)."""
+    st.markdown(f'<div class="ada-proceso" role="status" aria-live="polite"><div class="ada-proceso-tarjeta"><div class="ada-proceso-spinner"></div>'
+                f'<div class="ada-proceso-titulo">{titulo}</div><div class="ada-proceso-desc">{descripcion}</div><div class="ada-proceso-sec">{secundario}</div></div></div>',
+                unsafe_allow_html=True)
 
 
 if _hay_recarga_de_plantilla():
-    st.markdown('<div class="aviso-recarga" style="display:none">.</div>', unsafe_allow_html=True)
+    _t_proc, _d_proc = _MENSAJES_PROCESO.get(str(st.session_state.get('etapa_sel') or '')[:7], ("Procesando la plantilla", "Estamos procesando la nueva plantilla y actualizando los resultados."))
+    aviso_proceso(_t_proc, _d_proc)
 
 
 # (El CSS que oculta sidebar y contenido en la pantalla de inicio se emite
