@@ -229,6 +229,7 @@ st.markdown(f"""<style>
 /* Ventana de procesamiento reutilizable (29-dic-2026): el script emite .ada-proceso solo cuando hay un proceso que explicar (p. ej. se reemplazó una plantilla). Se ve únicamente mientras Streamlit procesa
    (elementos viejos atenuados = data-stale): fondo atenuado que bloquea la interacción + tarjeta blanca centrada con indicador circular. Al terminar (o fallar) deja de existir el estado stale y desaparece sola. */
 .ada-proceso{{display:none;}}
+div.st-key-ada_guia_js,div:has(> div.st-key-ada_guia_js){{display:none!important;}}
 .stApp:has([data-stale="true"]) .ada-proceso{{display:flex;position:fixed;inset:0;z-index:999999;align-items:center;justify-content:center;background:rgba(15,23,42,0.45);animation:ada-proceso-entra .2s ease .4s both;}}
 .ada-proceso-tarjeta{{background:#FFFFFF;border-radius:16px;box-shadow:0 12px 40px rgba(15,23,42,0.22);padding:32px 40px;width:min(92vw,420px);box-sizing:border-box;text-align:center;font-family:var(--fuente,Inter,Segoe UI,sans-serif);}}
 .ada-proceso-spinner{{width:48px;height:48px;margin:0 auto 20px auto;border:4px solid #E2E8F0;border-top-color:#1B3A6B;border-radius:50%;animation:ada-proceso-gira 0.9s linear infinite;}}
@@ -385,6 +386,14 @@ def aviso_proceso(titulo, descripcion, secundario=_TEXTO_PROCESO_SECUNDARIO):
     st.markdown(f'<div class="ada-proceso" role="status" aria-live="polite"><div class="ada-proceso-tarjeta"><div class="ada-proceso-spinner"></div>'
                 f'<div class="ada-proceso-titulo">{titulo}</div><div class="ada-proceso-desc">{descripcion}</div><div class="ada-proceso-sec">{secundario}</div></div></div>',
                 unsafe_allow_html=True)
+
+
+# Guía interactiva (recorrido guiado): motor en guia_interactiva.py; si el archivo no está, la app funciona igual sin guía
+try:
+    import guia_interactiva as _guia_interactiva
+    _guia_interactiva.inyectar()
+except ImportError:
+    pass
 
 
 if _hay_recarga_de_plantilla():
