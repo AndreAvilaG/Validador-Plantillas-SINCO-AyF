@@ -11,11 +11,8 @@ VERSION_MOTOR = "1"
 # Textos aprobados por Andrea (29-dic-2026). Cada paso: título, descripción.
 TEXTOS = {
     "inicio": [
-        ("¡Bienvenido a ADA!", "Conoce cómo preparar, validar y conciliar tu información durante la implementación de SINCO A&F."),
-        ("Selecciona tu etapa", "Tu director de proyecto te indicará en qué etapa debes trabajar."),
-        ("Acceso libre a la Etapa 1", "Prepara y valida tus maestros contables sin necesidad de un código de acceso."),
-        ("Código de acceso", "Las etapas 2, 3 y 4 requieren un código. Solicítalo a tu director de proyecto e ingrésalo para continuar."),
-        ("Ayuda cuando la necesites", "Puedes repetir este recorrido o consultar la guía rápida en cualquier momento."),
+        ("Código de acceso", "Para ingresar a las etapas 2, 3 y 4, solicita el código a tu director de proyecto, escríbelo en el campo correspondiente y pulsa «Ingresar a la etapa»."),
+        ("Ayuda cuando la necesites", "Utiliza «Recorrido guiado» para recibir instrucciones interactivas sobre la pantalla o «Guía rápida» para consultar las indicaciones de uso de la aplicación."),
     ],
     "e1_prep": [
         ("Datos de tu empresa", "Ingresa el nombre y NIT de tu compañía. Pulsa Enter en cada campo para registrar la información."),
@@ -103,9 +100,6 @@ D.head.appendChild(st);
 function unirEls(a){return a;}
 var DEF={
  inicio:{pasos:[
-  function(){return lista([porTexto(/Te damos la bienvenida/)]);},
-  function(){var c=$('.st-key-card_e1'); return lista([c&&c.closest('[data-testid="stHorizontalBlock"]')]);},
-  function(){return lista([$('.st-key-card_e1')]);},
   function(){return lista([$('.st-key-card_e2 [data-testid="stForm"]')]);},
   function(){return lista([$('.st-key-btn_guia_modal'),$('#ada-g-boton')]);}
  ]},
@@ -147,7 +141,7 @@ function colocar(){
   var p=S.pasos[S.paso]; if(!p||!S.el.pop){return;}
   var els=p.els(); if(!els.length){cerrar('omitida');return;}
   var r=rectDe(els); if(!r){return;}
-  var vw=W.innerWidth, vh=W.innerHeight, pad=8, m=12, gap=14;
+  var vw=W.innerWidth, vh=W.innerHeight, pad=8, m=16, gap=16;
   var hl={l:r.l-pad,t:r.t-pad,r:r.r+pad,b:r.b+pad};
   S.el.marco.style.left=hl.l+'px';S.el.marco.style.top=hl.t+'px';S.el.marco.style.width=(hl.r-hl.l)+'px';S.el.marco.style.height=(hl.b-hl.t)+'px';
   var pw=S.el.pop.offsetWidth, ph=S.el.pop.offsetHeight;
@@ -265,7 +259,7 @@ function boton(){
   var b=D.getElementById('ada-g-boton');
   if(!b){
     b=D.createElement('button'); b.type='button'; b.id='ada-g-boton'; b.className='ada-g-boton'; b.setAttribute('aria-haspopup','true');
-    b.innerHTML='@lt@span aria-hidden="true">❓@lt@/span>@lt@span>Recorrido guiado@lt@/span>';
+    b.innerHTML='@lt@svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1B3A6B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">@lt@circle cx="12" cy="12" r="10">@lt@/circle>@lt@polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" fill="#1B3A6B" fill-opacity="0.15">@lt@/polygon>@lt@/svg>@lt@span>Recorrido guiado@lt@/span>';
     b.onclick=function(){ onBoton(); };
     D.body.appendChild(b);
   }
@@ -299,8 +293,7 @@ function evaluar(){
   b.style.display='inline-flex'; posBoton();
   if(hayDialogo()){ cerrarInvitacion(); return; }
   var id=null;
-  if(p==='inicio'){ if(!lsGet(CLAVES.inicio)){id='inicio';} }
-  else if(p==='e1'){
+  if(p==='e1'){
     var res=resultadosVisibles();
     if(res&&!lsGet(CLAVES.e1_res)){id='e1_res';}
     else if(!res&&!lsGet(CLAVES.e1_prep)){id='e1_prep';}
