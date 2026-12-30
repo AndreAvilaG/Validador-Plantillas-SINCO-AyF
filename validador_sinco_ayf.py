@@ -266,12 +266,13 @@ div.st-key-nueva_consulta_sb button p{{color:white!important;}}
 [data-testid="stSidebar"] .stFileUploader{{background:transparent!important;border:none!important;padding:0!important;margin-bottom:12px!important;}}
 [data-testid="stSidebar"] .stFileUploader section{{background:transparent!important;border:none!important;padding:0!important;}}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzone"]{{
-    background:white!important;border:2px solid {C_MID}!important;border-radius:10px!important;
-    min-height:48px!important;max-height:48px!important;display:flex!important;
-    align-items:center!important;justify-content:center!important;
-    cursor:pointer!important;transition:all 0.2s ease!important;padding:0 16px!important;}}
-[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzone"]:hover{{
-    background:{C_BG}!important;border-color:{C_DARK}!important;box-shadow:0 2px 8px rgba(27,58,107,0.2)!important;}}
+    background:#EFF6FF!important;border:1.5px dashed #93B4E0!important;border-radius:12px!important;
+    min-height:52px!important;max-height:52px!important;display:flex!important;
+    align-items:center!important;justify-content:flex-start!important;
+    cursor:pointer!important;transition:all 0.2s ease!important;padding:0 14px!important;}}
+[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzone"]:hover,[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzone"].ada-arrastrando{{
+    background:#DBEAFE!important;border-color:#315E92!important;box-shadow:none!important;}}
+[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzone"]:focus-visible,[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzone"]:focus-within{{outline:3px solid #4A7FB5!important;outline-offset:2px!important;}}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"] span{{
     color:{C_DARK}!important;font-size:var(--fs-texto,14px)!important;font-weight:700!important;}}
 /* «Subir archivo» centrado en el recuadro (igual que en la Etapa 4): el contenedor del ícono y el texto se centra, antes quedaba hacia la izquierda */
@@ -281,6 +282,13 @@ div.st-key-nueva_consulta_sb button p{{color:white!important;}}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"] span{{font-size:0!important;}}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"] span::before{{content:"";display:inline-block;width:20px;height:20px;margin-right:8px;vertical-align:middle;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%231B3A6B' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 16V4'/%3E%3Cpath d='m7 9 5-5 5 5'/%3E%3Cpath d='M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3'/%3E%3C/svg%3E") center/contain no-repeat;}}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"] span::after{{content:"Subir archivo";font-size:var(--fs-texto,14px);font-weight:700;color:{C_DARK};vertical-align:middle;}}
+/* Carga por clic o arrastrando (30-dic-2026): ícono a la izquierda; «Arrastra o sube tu archivo» y, debajo, «Formato .xlsx». El cargador sigue siendo el nativo de Streamlit */
+[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"]{{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:10px!important;width:100%!important;}}
+[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"]::before{{content:"";flex:0 0 22px;width:22px;height:22px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 24 24' fill='none' stroke='%231B3A6B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 16V4'/%3E%3Cpath d='m7 9 5-5 5 5'/%3E%3Cpath d='M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3'/%3E%3C/svg%3E") center/contain no-repeat;}}
+[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"] div{{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:0!important;}}
+[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"] span{{font-size:0!important;line-height:1.25!important;}}
+[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"] span::before{{content:"Arrastra o sube tu archivo"!important;display:block!important;font-size:var(--fs-texto,14px);font-weight:700;color:{C_DARK};margin:0!important;width:auto!important;height:auto!important;background:none!important;}}
+[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"] span::after{{content:"Formato .xlsx";display:block;font-size:var(--fs-aux,12px);font-weight:400;color:#475569;}}
 [data-testid="stSidebar"] .stFileUploader svg{{fill:{C_MID}!important;color:{C_MID}!important;width:18px!important;height:18px!important;}}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzone"] button{{display:none!important;}}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderFileData"]{{
@@ -2741,6 +2749,11 @@ FRASES_AMIGABLES = {
         'ocurre': 'Observación: Las siguientes cuentas contables tienen un porcentaje diligenciado; sin embargo, el campo «Requiere base» no está configurado con el valor «S».',
         'accion': 'Recomendación: Si las cuentas contables requieren la aplicación de una tarifa, registra el valor «S» en el campo «Requiere base». De lo contrario, elimina el porcentaje diligenciado en la plantilla.',
         'rutas': []},
+    'Diferencias de atributos entre el PUC Principal y el PUC Fiscal.': {
+        'titulo': 'Diferencias de atributos entre el PUC Principal y el PUC Fiscal',
+        'ocurre': 'Se identificaron cuentas contables cuyos atributos no coinciden entre el PUC Principal y el PUC Fiscal.',
+        'accion': 'Ajusta los atributos identificados en el PUC Fiscal para que coincidan con los registrados en el PUC Principal. Guarda los cambios y vuelve a cargar la plantilla.',
+        'rutas': []},
     'Longitud > 50': {
         'titulo': 'Descripción de más de 50 caracteres',
         'ocurre': 'Observación: La descripción supera la longitud máxima permitida de 50 caracteres.',
@@ -2845,7 +2858,7 @@ FRASES_AMIGABLES = {
     'Información tributaria no diligenciada.': {
         'titulo': 'Información tributaria no diligenciada',
         'ocurre': 'La información tributaria obligatoria (las columnas con el título en rojo en la plantilla) no está diligenciada.',
-        'accion': 'Diligencia Declarante de renta: con 0 o 1 en la plantilla de SINCO, o con S o N en la de 44 columnas; y Agente retenedor de ICA: con AR, EP o NA. Las demás calidades tributarias son opcionales.',
+        'accion': 'Diligencia “Declarante de renta” con S (Sí) o N (No) y “Agente retenedor de ICA” con AR, EP o NA. Guarda los cambios y vuelve a cargar la plantilla.',
         'rutas': [],
     },
     'Gran contribuyente sin responsable de IVA.': {
@@ -3171,12 +3184,12 @@ FRASES_AMIGABLES = {
     'Declarante de renta inválido.': {
         'titulo': 'Declarante de renta inválido',
         'ocurre': 'El valor de Declarante de renta no es válido.',
-        'accion': 'Usa los valores de tu plantilla: 0 o 1 (plantilla de SINCO) o S o N (plantilla de 44 columnas).',
+        'accion': 'Reemplaza el valor de “Declarante de renta” por S (Sí) o N (No). Guarda los cambios y vuelve a cargar la plantilla.',
         'rutas': []},
     'Agente retenedor de ICA inválido.': {
         'titulo': 'Agente retenedor de ICA inválido',
         'ocurre': 'El valor de Agente retenedor de ICA no es válido.',
-        'accion': 'Usa AR, EP o NA.',
+        'accion': 'Reemplaza el valor de “Agente retenedor de ICA” por AR, EP o NA. Guarda los cambios y vuelve a cargar la plantilla.',
         'rutas': []},
 }
 
@@ -3329,16 +3342,16 @@ def generar_pdf_inconsistencias(titulo_reporte, plantillas, nombre_cliente='', n
         from reportlab.lib.enums import TA_CENTER, TA_RIGHT, TA_LEFT
 
         # ── Paleta (dashboard ejecutivo) ──
-        _AZ_OSC  = _rc.HexColor('#1B3A6B'); _AZ_MED = _rc.HexColor('#4A7FB5')
-        _AZ_GRIS = _rc.HexColor('#64748B'); _AZ_BG  = _rc.HexColor('#EFF6FF')
+        _AZ_OSC  = _rc.HexColor('#193762'); _AZ_MED = _rc.HexColor('#315E92')       # paleta del reporte (30-dic-2026): títulos/tablas #193762
+        _AZ_GRIS = _rc.HexColor('#475569'); _AZ_BG  = _rc.HexColor('#EEF3FA')
         _AZ_LIN  = _rc.HexColor('#BFDBFE')
-        _ROJO    = _rc.HexColor('#DC2626'); _ROJO_BG = _rc.HexColor('#FEF2F2'); _ROJO_LIN = _rc.HexColor('#FECACA')
+        _ROJO    = _rc.HexColor('#B91C1C'); _ROJO_BG = _rc.HexColor('#FEF2F2'); _ROJO_LIN = _rc.HexColor('#FECACA')
         _AZ_CAT  = _rc.HexColor('#2563EB'); _AZ_CAT_BG = _rc.HexColor('#EFF6FF'); _AZ_CAT_LIN = _rc.HexColor('#BFDBFE')
-        _AMBAR   = _rc.HexColor('#D97706'); _AMBAR_BG  = _rc.HexColor('#FFFBEB'); _AMBAR_LIN = _rc.HexColor('#FDE68A')
-        _VERDE   = _rc.HexColor('#15803D'); _VERDE_BG  = _rc.HexColor('#F0FDF4'); _VERDE_LIN = _rc.HexColor('#BBF7D0')
-        _G_TXT   = _rc.HexColor('#64748B'); _G_LIN = _rc.HexColor('#E5E7EB')
+        _AMBAR   = _rc.HexColor('#B45309'); _AMBAR_BG  = _rc.HexColor('#FFFBEB'); _AMBAR_LIN = _rc.HexColor('#FDE68A')
+        _VERDE   = _rc.HexColor('#315E92'); _VERDE_BG  = _rc.HexColor('#EFF6FF'); _VERDE_LIN = _rc.HexColor('#BFDBFE')      # (nombre histórico) ahora es el AZUL de «Qué debes hacer» y del estado sin hallazgos: el reporte no usa verde
+        _G_TXT   = _rc.HexColor('#475569'); _G_LIN = _rc.HexColor('#E5E7EB')
         _G_CLARO = _rc.HexColor('#F8FAFC'); _G_BG  = _rc.HexColor('#FAFBFC')
-        _NEGRO   = _rc.HexColor('#1E293B')
+        _NEGRO   = _rc.HexColor('#334155')
         _BL = _rc.white
         _generado = _ahora_colombia().strftime('%d/%m/%Y %H:%M')
         _cli  = (nombre_cliente or 'Cliente').strip() or 'Cliente'
@@ -3388,7 +3401,7 @@ def generar_pdf_inconsistencias(titulo_reporte, plantillas, nombre_cliente='', n
             # Pasos (instrucciones)
             'paso_n':  ParagraphStyle('pn', fontName='Helvetica-Bold', fontSize=12, textColor=_BL, alignment=TA_CENTER),
             'paso_t':  ParagraphStyle('pt', fontName='Helvetica-Bold', fontSize=10, textColor=_AZ_OSC),
-            'paso_x':  ParagraphStyle('px', fontName='Helvetica', fontSize=8.8, leading=12.5, textColor=_NEGRO),
+            'paso_x':  ParagraphStyle('px', fontName='Helvetica', fontSize=10, leading=14, textColor=_NEGRO),
             # Plantilla (encabezado 2.N)
             'tpl_tit': ParagraphStyle('tt', fontName='Helvetica-Bold', fontSize=13, textColor=_AZ_OSC),
             'tpl_sub': ParagraphStyle('ts', fontName='Helvetica', fontSize=8.8, textColor=_G_TXT),
@@ -3397,23 +3410,36 @@ def generar_pdf_inconsistencias(titulo_reporte, plantillas, nombre_cliente='', n
             'card_n':   ParagraphStyle('cnn', fontName='Helvetica-Bold', fontSize=9, textColor=_BL, alignment=TA_CENTER),
             'card_tit': ParagraphStyle('ct', fontName='Helvetica-Bold', fontSize=11, textColor=_NEGRO, leading=13),
             'card_cnt': ParagraphStyle('cc', fontName='Helvetica-Bold', fontSize=8, alignment=TA_RIGHT),
-            'card_dsc': ParagraphStyle('cd2', fontName='Helvetica', fontSize=8.3, textColor=_G_TXT, leading=11),
-            'chip':    ParagraphStyle('ch', fontName='Helvetica-Bold', fontSize=7.3, alignment=TA_CENTER),
+            'card_dsc': ParagraphStyle('cd2', fontName='Helvetica', fontSize=9.5, textColor=_G_TXT, leading=12.5),
+            'chip':    ParagraphStyle('ch', fontName='Helvetica-Bold', fontSize=8.5, alignment=TA_CENTER),
             # Tablas de datos
-            'th':      ParagraphStyle('th', fontName='Helvetica-Bold', fontSize=8, textColor=_BL, alignment=TA_LEFT),
-            'th_c':    ParagraphStyle('thc', fontName='Helvetica-Bold', fontSize=8, textColor=_BL, alignment=TA_CENTER),
-            'td':      ParagraphStyle('td', fontName='Helvetica', fontSize=8.6, leading=11.5, textColor=_NEGRO),
-            'td_c':    ParagraphStyle('tc', fontName='Helvetica-Bold', fontSize=8.6, textColor=_AZ_OSC, alignment=TA_CENTER),
+            'th':      ParagraphStyle('th', fontName='Helvetica-Bold', fontSize=9, textColor=_BL, alignment=TA_LEFT),
+            'th_c':    ParagraphStyle('thc', fontName='Helvetica-Bold', fontSize=9, textColor=_BL, alignment=TA_CENTER),
+            'td':      ParagraphStyle('td', fontName='Helvetica', fontSize=9.5, leading=12.5, textColor=_NEGRO),
+            'td_c':    ParagraphStyle('tc', fontName='Helvetica-Bold', fontSize=9.5, textColor=_AZ_OSC, alignment=TA_CENTER),
             'grp_val': ParagraphStyle('gv', fontName='Helvetica-Bold', fontSize=8.4, textColor=_NEGRO, alignment=TA_CENTER),
-            'grp_n':   ParagraphStyle('gk', fontName='Helvetica-Oblique', fontSize=7.6, textColor=_G_TXT),
-            'total':   ParagraphStyle('tt2', fontName='Helvetica', fontSize=8.5, textColor=_G_TXT, alignment=TA_RIGHT),
+            'grp_n':   ParagraphStyle('gk', fontName='Helvetica-Oblique', fontSize=9, textColor=_G_TXT),
+            'total':   ParagraphStyle('tt2', fontName='Helvetica', fontSize=9, textColor=_G_TXT, alignment=TA_RIGHT),
             # Caja de acción
-            'acc_hdr': ParagraphStyle('ah', fontName='Helvetica-Bold', fontSize=8.6, textColor=_VERDE),
-            'acc_txt': ParagraphStyle('at', fontName='Helvetica', fontSize=9, leading=14.5, textColor=_NEGRO),
+            'acc_hdr': ParagraphStyle('ah', fontName='Helvetica-Bold', fontSize=9.5, textColor=_VERDE),
+            'acc_txt': ParagraphStyle('at', fontName='Helvetica', fontSize=10, leading=14.5, textColor=_NEGRO),
         }
+        # El color expresa el ESTADO (obligatoria = rojo; recomendación = ámbar), no la categoría: todas las categorías de corrección obligatoria usan el mismo rojo.
+        def _pl(n, uno, varios):
+            return f'{_miles(n)} {uno if n == 1 else varios}'
+
+        def _flecha_dibujo():
+            """Flecha vectorial (→) de acción pendiente, en azul #315E92. Se dibuja (no es un carácter de fuente) para que se vea igual en cualquier visor de PDF."""
+            from reportlab.graphics.shapes import Drawing, Line, Polygon
+            d_ = Drawing(11, 11)
+            d_.add(Line(0.5, 5.5, 8, 5.5, strokeColor=_VERDE, strokeWidth=1.4))
+            d_.add(Polygon([6, 9, 10.5, 5.5, 6, 2], fillColor=_VERDE, strokeColor=_VERDE, strokeWidth=0.4))
+            return d_
+
+        _FLECHA = ''
         _CAT = {'formato': ('Dato inválido', _ROJO, _ROJO_BG, _ROJO_LIN),
-                'logica':  ('Dato no encontrado', _AZ_CAT, _AZ_CAT_BG, _AZ_CAT_LIN),
-                'general': ('Balance', _AMBAR, _AMBAR_BG, _AMBAR_LIN)}
+                'logica':  ('Dato no encontrado', _ROJO, _ROJO_BG, _ROJO_LIN),
+                'general': ('Balance', _ROJO, _ROJO_BG, _ROJO_LIN)}
 
         def _chip(tipo):
             nombre, fg, bg, lin = _CAT.get(tipo, ('Inconsistencia', _ROJO, _ROJO_BG, _ROJO_LIN))
@@ -3490,6 +3516,7 @@ def generar_pdf_inconsistencias(titulo_reporte, plantillas, nombre_cliente='', n
                     base['ocurre'] = f'La columna {col} está vacía en {_miles(_n_v)} {"fila" if _n_v == 1 else "filas"}.'
                     if col in _ACCION_CAMPO_VACIO:
                         base['accion'] = _ACCION_CAMPO_VACIO[col]
+                base['accion'] = _accion_dinamica(clave, col, base['accion'], [e[3] for e in lst])
                 if clave == _CLAVE_SALTA_NIVEL:       # PDF y Excel deben traer TODAS las cuentas, agrupadas por la maestra que falta (sin tope)
                     bloques.append({**base, 'modo': 'maestra', 'filas': _filas_agrupadas_por_maestra(list(dict.fromkeys(str(e[3]) for e in lst)))})
                 elif len(vals) >= 6:
@@ -3504,14 +3531,14 @@ def generar_pdf_inconsistencias(titulo_reporte, plantillas, nombre_cliente='', n
                     for _k, sl in subgrupos.items():
                         filas_o = sorted({e[0] for e in sl})
                         _txt_f, _n_f, _ocultas, _rango = _resumen_filas(filas_o, max_tokens=5)
-                        filas_txt = _txt_f
+                        # «Filas 2 a 629» y debajo, como texto secundario, «628 filas en total» (la cantidad ya no se repite en «Qué corregir»)
+                        filas_txt = ('Fila ' if _n_f == 1 else 'Filas ') + _txt_f
+                        if _ocultas:
+                            filas_txt += f' y {_miles(_ocultas)} más'
                         if _ocultas or _rango:
                             filas_txt += ('<br/><font size="7" color="#94A3B8">'
-                                          + (f'y {_miles(_ocultas)} más ' if _ocultas else '')
-                                          + f'({_miles(_n_f)} en total)</font>')
-                        msg = _limpiar(sl[0][3])
-                        if len(filas_o) > 1:
-                            msg += f' <b>Se repite en {len(filas_o)} filas.</b>'
+                                          + f'{_miles(_n_f)} filas en total</font>')
+                        msg = _redactar_accion(_limpiar(sl[0][3]))
                         rows.append((filas_o[0], filas_txt, msg))
                     rows.sort(key=lambda r: r[0])
                     bloques.append({**base, 'modo': 'tabla', 'rows': rows})
@@ -3538,7 +3565,7 @@ def generar_pdf_inconsistencias(titulo_reporte, plantillas, nombre_cliente='', n
                 bloques.append({'col': col, 'tipo': lst[0][2],
                                 'titulo': (info or {}).get('titulo') or str(clave).rstrip('.'),
                                 'ocurre': (info or {}).get('ocurre') or '',
-                                'accion': (info or {}).get('accion') or '',
+                                'accion': _accion_dinamica(clave, col, (info or {}).get('accion') or '', [e[3] for e in lst]),
                                 'rutas':  (info or {}).get('rutas') or [], 'n': len(lst),
                                 'modo': 'tabla', 'rows': [(0, '—', _limpiar(e[3])) for e in lst]})
             bloques.sort(key=lambda b: -b['n'])
@@ -3608,7 +3635,7 @@ def generar_pdf_inconsistencias(titulo_reporte, plantillas, nombre_cliente='', n
                     mostrados = msgs_unicos[:_MAX_MSJ]
                     if len(msgs_unicos) > _MAX_MSJ:
                         mostrados[-1] = mostrados[-1] + (
-                            f' <i>(… y {len(msgs_unicos)-_MAX_MSJ} caso(s) más de esta misma observación — '
+                            f' <i>(… y {_pl(len(msgs_unicos)-_MAX_MSJ, 'caso más', 'casos más')} de esta misma observación — '
                             f'{len(msgs_unicos)} en total. Descarga la plantilla marcada para verlos todos.)</i>')
                     mensajes_campo.extend(mostrados)
                 resultado.append((campo, mensajes_campo))
@@ -3727,7 +3754,7 @@ def generar_pdf_inconsistencias(titulo_reporte, plantillas, nombre_cliente='', n
             elems.append(g)
             if _n_registros(filas) > _MAX_FILAS_GRUPO:
                 elems.append(Paragraph(
-                    f"… y {_n_registros(filas) - _MAX_FILAS_GRUPO} cuenta(s) más. Descarga la plantilla marcada para verlas todas.",
+                    f"… y {_pl(_n_registros(filas) - _MAX_FILAS_GRUPO, 'cuenta más', 'cuentas más')}. Descarga la plantilla marcada para verlas todas.",
                     ParagraphStyle('rgn', fontName='Helvetica-Oblique', fontSize=7.5, textColor=_rc.HexColor('#92400E'), spaceBefore=3)))
             return elems
 
@@ -3766,11 +3793,21 @@ def generar_pdf_inconsistencias(titulo_reporte, plantillas, nombre_cliente='', n
                 return []
             items = []
             if b['accion']:
-                items.append(f"<font color='#15803D'>&#10003;</font>&nbsp;&nbsp;{_limpiar(b['accion'])}")
-            items.append("<font color='#15803D'>&#10003;</font>&nbsp;&nbsp;Vuelve a ejecutar la validación")
-            cuerpo = [Paragraph('QUÉ DEBES HACER', _S['acc_hdr'])]
+                _acc_l = _limpiar(b['accion'])
+                _cierre_pdf = 'Guarda los cambios y vuelve a cargar la plantilla.'
+                if _acc_l.endswith(_cierre_pdf) and len(_acc_l) > len(_cierre_pdf):      # el cierre va en su propia línea, con su flecha
+                    items.append(_acc_l[:-len(_cierre_pdf)].strip().removesuffix('<br/>').removesuffix('<br>').strip())
+                    items.append(_cierre_pdf)
+                else:
+                    items.append(_acc_l)
+            if not any('vuelve a cargar la plantilla' in str(i) for i in items):
+                items.append("Guarda los cambios y vuelve a cargar la plantilla.")
+            cuerpo = [Paragraph('QUÉ DEBES HACER', _S['acc_hdr'])]       # título en azul #315E92
             for it in items:
-                cuerpo.append(Paragraph(it, _S['acc_txt']))
+                _fl = Table([[_flecha_dibujo(), Paragraph(it, _S['acc_txt'])]], colWidths=[0.22*inch, _ANCHO - 0.44*inch - 0.22*inch])
+                _fl.setStyle(TableStyle([('LEFTPADDING',(0,0),(-1,-1),0), ('RIGHTPADDING',(0,0),(-1,-1),0), ('TOPPADDING',(0,0),(-1,-1),0), ('BOTTOMPADDING',(0,0),(-1,-1),0),
+                                         ('VALIGN',(0,0),(0,0),'TOP'), ('TOPPADDING',(0,0),(0,0),2.5)]))
+                cuerpo.append(_fl)
             for r in b.get('rutas', []):
                 cuerpo.append(Paragraph(f"<font color='#4A7FB5'>&#128205;</font>&nbsp;&nbsp;{_limpiar(r)}",
                                         ParagraphStyle('ru', parent=_S['acc_txt'], fontSize=8.3, textColor=_AZ_MED)))
@@ -3988,27 +4025,53 @@ def generar_pdf_inconsistencias(titulo_reporte, plantillas, nombre_cliente='', n
         if total_celdas_doc == 0:
             _resumen_txt = 'Todas las plantillas están correctas. Puedes continuar con la migración.'
             if total_recos_doc > 0:
-                _resumen_txt += (f' Se identificaron <b>{total_recos_doc}</b> recomendación(es) '
-                                 f'(no bloqueante(s)) — revísalas en el detalle de cada plantilla.')
+                _resumen_txt += (f' Se {"identificó" if total_recos_doc == 1 else "identificaron"} <b>{_pl(total_recos_doc, "recomendación", "recomendaciones")}</b> '
+                                 f'({"no bloqueante" if total_recos_doc == 1 else "no bloqueantes"}): revísa{"la" if total_recos_doc == 1 else "las"} en el detalle de cada plantilla.')
         else:
-            _resumen_txt = (f'Se encontraron <b>{total_celdas_doc}</b> celda(s) por corregir en '
-                            f'{len(analisis) - _n_ok} de {len(analisis)} plantilla(s). Corrige en el orden en que '
+            _resumen_txt = (f'Se {"encontró" if total_celdas_doc == 1 else "encontraron"} <b>{_pl(total_celdas_doc, "celda", "celdas")}</b> por corregir en '
+                            f'{len(analisis) - _n_ok} de {_pl(len(analisis), "plantilla", "plantillas")}. Corrige en el orden en que '
                             f'aparecen a continuación: primero las que afectan más registros.')
             if total_recos_doc > 0:
-                _resumen_txt += f' Adicionalmente hay <b>{total_recos_doc}</b> recomendación(es) para revisar.'
+                _resumen_txt += f' Adicionalmente {"hay"} <b>{_pl(total_recos_doc, "recomendación", "recomendaciones")}</b> para revisar.'
         story.append(Paragraph(_resumen_txt, ParagraphStyle('rsx', parent=_S['resumen'], alignment=TA_CENTER)))
         story.append(Spacer(1, 12))
+
+        # Indicadores de la portada, calculados con los resultados reales (30-dic-2026)
+        _tipos_doc = sum(a_[2] for a_ in analisis)
+        if total_celdas_doc:
+            _estado, _est_col, _est_bg = 'Con errores', _ROJO, _ROJO_BG
+        elif total_recos_doc:
+            _estado, _est_col, _est_bg = 'Con recomendaciones', _AMBAR, _AMBAR_BG
+        else:
+            _estado, _est_col, _est_bg = 'Sin inconsistencias', _AZ_MED, _AZ_BG
+        _ind = [(_miles(total_celdas_doc), 'celda por corregir' if total_celdas_doc == 1 else 'celdas por corregir', _ROJO if total_celdas_doc else _AZ_OSC, _ROJO_BG if total_celdas_doc else _AZ_BG),
+                (_miles(_tipos_doc), 'tipo de inconsistencia' if _tipos_doc == 1 else 'tipos de inconsistencia', _ROJO if _tipos_doc else _AZ_OSC, _ROJO_BG if _tipos_doc else _AZ_BG),
+                (_miles(total_recos_doc), 'recomendación' if total_recos_doc == 1 else 'recomendaciones', _AMBAR if total_recos_doc else _AZ_OSC, _AMBAR_BG if total_recos_doc else _AZ_BG),
+                (_miles(len(analisis)), 'plantilla evaluada' if len(analisis) == 1 else 'plantillas evaluadas', _AZ_OSC, _AZ_BG),
+                (_estado, 'estado general', _est_col, _est_bg)]
+        _anc_i = _ANCHO / len(_ind)
+        _fila_i = [[Paragraph(v, ParagraphStyle('iv', fontName='Helvetica-Bold', fontSize=(13 if i == 4 else 21), leading=(16 if i == 4 else 25), textColor=c, alignment=TA_CENTER))
+                    for i, (v, _l, c, _b) in enumerate(_ind)],
+                   [Paragraph(l, ParagraphStyle('il', fontName='Helvetica', fontSize=9, leading=11, textColor=c, alignment=TA_CENTER)) for (_v, l, c, _b) in _ind]]
+        _tab_i = Table(_fila_i, colWidths=[_anc_i]*len(_ind))
+        _est_i = [('INNERGRID', (0,0), (-1,-1), 1.5, _BL), ('VALIGN', (0,0), (-1,-1), 'MIDDLE'),
+                  ('TOPPADDING', (0,0), (-1,0), 10), ('BOTTOMPADDING', (0,0), (-1,0), 1), ('TOPPADDING', (0,1), (-1,1), 1), ('BOTTOMPADDING', (0,1), (-1,1), 10)]
+        for i_, (_v, _l, _c, bg_) in enumerate(_ind):
+            _est_i += [('BACKGROUND', (i_,0), (i_,-1), bg_), ('BOX', (i_,0), (i_,-1), 0.75, _c)]
+        _tab_i.setStyle(TableStyle(_est_i))
+        story.append(_tab_i)
+        story.append(Spacer(1, 14))
 
         kpi_cells, kpi_bgs = [], []
         for nombre_p, _b, distintas, celdas, recos, n_recos_p in analisis:
             if distintas > 0:
-                val, colr, bg = f'{celdas}', _ROJO, _ROJO_BG
-                sub = f'{distintas} tipo(s) de error'
+                val, colr, bg = f'{_miles(celdas)}', _ROJO, _ROJO_BG
+                sub = _pl(distintas, 'tipo de error', 'tipos de error')
             elif n_recos_p:
                 val, colr, bg = f'{n_recos_p}', _AMBAR, _AMBAR_BG
-                sub = 'recomendación(es)'
+                sub = 'recomendación' if n_recos_p == 1 else 'recomendaciones'
             else:
-                val, colr, bg = 'OK', _VERDE, _VERDE_BG
+                val, colr, bg = 'Sin errores', _VERDE, _VERDE_BG
                 sub = 'sin inconsistencias'
             kpi_cells.append([Paragraph(_limpiar(nombre_p), _S['kpi_l']),
                               Paragraph(val, ParagraphStyle('v', parent=_S['kpi_v'], textColor=colr)),
@@ -4070,9 +4133,9 @@ def generar_pdf_inconsistencias(titulo_reporte, plantillas, nombre_cliente='', n
             num += 1
             _partes_sub = []
             if distintas:
-                _partes_sub.append(f'{distintas} tipo(s) de inconsistencia  ·  {celdas} celda(s)')
+                _partes_sub.append(f'{_pl(distintas, "tipo de inconsistencia", "tipos de inconsistencia")}  ·  {_pl(celdas, "celda", "celdas")}')
             if n_recos_p:
-                _partes_sub.append(f'{n_recos_p} recomendación(es)')
+                _partes_sub.append(_pl(n_recos_p, 'recomendación', 'recomendaciones'))
             _sub_txt = '  ·  '.join(_partes_sub) if _partes_sub else 'Sin inconsistencias'
             tit_row = Table([[Paragraph(f'{_limpiar(nombre_p)}', _S['tpl_tit']),
                               Paragraph(_sub_txt,
@@ -4082,11 +4145,11 @@ def generar_pdf_inconsistencias(titulo_reporte, plantillas, nombre_cliente='', n
             story.append(tit_row)
             story.append(HRFlowable(width='100%', thickness=1.2, color=_AZ_OSC, spaceBefore=3, spaceAfter=10))
             if distintas == 0 and not recos:
-                story.append(Paragraph('✓ Esta plantilla no presenta inconsistencias.', _S['ok']))
+                story.append(Paragraph('Esta plantilla no presenta inconsistencias.', _S['ok']))
                 story.append(Spacer(1, 18))
                 continue
             if distintas == 0:
-                story.append(Paragraph('✓ No hay inconsistencias bloqueantes.', _S['ok']))
+                story.append(Paragraph('No hay inconsistencias bloqueantes.', _S['ok']))
                 story.append(Spacer(1, 10))
             for _j, b in enumerate(bloques, start=1):
                 _fg, _bgc, _linc = _CAT.get(b['tipo'], (_ROJO, _ROJO_BG, _ROJO_LIN))[1:]
@@ -5068,6 +5131,10 @@ def _render_tarjetas_inconsistencia(errs_col):
                                 f'{"fila" if _n_vacias == 1 else "filas"}.')
             if col in _ACCION_CAMPO_VACIO:
                 info_f['accion'] = _ACCION_CAMPO_VACIO[col]
+        _acc_f = info_f.get('accion')
+        if _acc_f:
+            info_f = dict(info_f)
+            info_f.update({'accion': _accion_dinamica(detalle, col, _acc_f, [e[3] for e in errs_col if (e[2], e[4]) == (tag_tipo, detalle)])})
         cuerpo = f'<div style="font-size:var(--fs-tarjeta,16px);font-weight:var(--fw-titulo,600);color:{C_DARK};margin-bottom:3px">{info_f["titulo"]}</div>'
         if info_f.get('ocurre'):
             cuerpo += f'<div style="font-size:var(--fs-texto,14px);color:#374151">{info_f["ocurre"]}</div>'
@@ -5121,7 +5188,7 @@ def _render_tarjetas_inconsistencia(errs_col):
             _lineas = []
             for _msg_p, _filas_p in list(_por_pendiente.items())[:12]:
                 _txt_p, _n_p, _oc_p, _rg_p = _resumen_filas(_filas_p, max_tokens=6)
-                _lineas.append(f'<div style="font-size:var(--fs-texto,14px);color:#374151;margin-top:2px"><b>{_msg_p}</b> → filas {_txt_p}' + (f' y {_miles(_oc_p)} más' if _oc_p else '') + f' ({_miles(len(_filas_p))})</div>')
+                _lineas.append(f'<div style="font-size:var(--fs-texto,14px);color:#374151;margin-top:2px"><b>{_redactar_accion(_msg_p)}</b> → filas {_txt_p}' + (f' y {_miles(_oc_p)} más' if _oc_p else '') + f' ({_miles(len(_filas_p))})</div>')
             if len(_por_pendiente) > 12:
                 _lineas.append(f'<div style="font-size:var(--fs-aux,12px);color:#64748B;margin-top:2px">y {len(_por_pendiente) - 12} combinaciones más de campos pendientes</div>')
             cuerpo += (f'<div style="font-size:var(--fs-texto,14px);font-weight:600;color:#1B3A6B;margin-top:6px">{_miles(sum(len(v) for v in _por_pendiente.values()))} registros afectados</div>' + ''.join(_lineas))
@@ -5192,6 +5259,65 @@ _ACCION_CAMPO_VACIO = {
     'Sucursal': 'Ingresa 0 (sucursal principal) en cada fila vacía, o el código de la sucursal que '
                 'corresponda. Encontrarás las celdas marcadas en rojo en la plantilla descargable.',
 }
+
+_CIERRE_RECARGA = 'Guarda los cambios y vuelve a cargar la plantilla.'
+_ACCION_CAMPO_VACIO_GENERICA = 'Diligencia el valor en cada fila. Encontrarás las celdas marcadas en rojo en la plantilla descargable.'
+_VALORES_TRIBUTARIOS_OBLIGATORIOS = {'Declarante de renta': 'S (Sí) o N (No)', 'Agente retenedor de ICA': 'AR, EP o NA'}
+
+def _accion_dinamica(clave, col, base, msgs=()):
+    """«Qué debes hacer» según la columna con la inconsistencia y su tipo (30-dic-2026): nombra solo las columnas afectadas, con sus valores permitidos.
+    Solo cambia el TEXTO mostrado; no toca reglas de validación. Si no aplica, devuelve `base` sin cambios."""
+    cols = [c.strip() for c in str(col).split(' / ') if c.strip()]
+    if clave == 'Información tributaria no diligenciada.':
+        # En pantalla y PDF la regla llega consolidada (columna «Información tributaria», mensaje «Pendiente: A, B.»): las columnas afectadas salen del mensaje
+        _pend = []
+        for _m in msgs:
+            _mm = re.match(r'^\s*Pendiente:\s*(.+?)\.?\s*$', str(_m))
+            for _c in (_mm.group(1).split(',') if _mm else []):
+                if _c.strip() and _c.strip() not in _pend:
+                    _pend.append(_c.strip())
+        cols = [c for c in (_pend or cols) if c in _VALORES_TRIBUTARIOS_OBLIGATORIOS]
+        if len(cols) == 1:
+            return f'Diligencia “{cols[0]}” con {_VALORES_TRIBUTARIOS_OBLIGATORIOS[cols[0]]}. {_CIERRE_RECARGA}'
+        if len(cols) > 1:
+            return ('Diligencia estas columnas:' + ''.join(f'<br>• “{c}”: con {_VALORES_TRIBUTARIOS_OBLIGATORIOS[c]}.' for c in cols)
+                    + f'<br>{_CIERRE_RECARGA}')
+    elif clave in ('Declarante de renta inválido.', 'Agente retenedor de ICA inválido.'):
+        c = clave[:-len(' inválido.')]
+        return f'Reemplaza el valor de “{c}” por {_VALORES_TRIBUTARIOS_OBLIGATORIOS[c]}. {_CIERRE_RECARGA}'
+    elif clave == 'Calidades tributarias sin diligenciar.' and cols:
+        q = [f'“{c}”' for c in cols]
+        quien = q[0] if len(q) == 1 else ', '.join(q[:-1]) + ' y ' + q[-1]
+        return (f'Revisa si el tercero cumple la calidad tributaria {quien}. Si aplica, diligéncala; si no, puedes dejarla vacía. No impide la migración.'
+                if len(q) == 1 else
+                f'Revisa si el tercero cumple las calidades tributarias {quien}. Si alguna aplica, diligéncala; si no, puedes dejarlas vacías. No impide la migración.')
+    elif clave == 'Diferencias de atributos entre el PUC Principal y el PUC Fiscal.' and cols:
+        _n = {'Requiere Centro Costo': 'Requiere Centro de Costos'}
+        q = [f'“{_n.get(c, c)}”' for c in cols]
+        quien = q[0] if len(q) == 1 else ', '.join(q[:-1]) + ' y ' + q[-1]
+        return f'Ajusta {quien} en el PUC Fiscal para que coincida con el PUC Principal. {_CIERRE_RECARGA}' if len(q) == 1 else f'Ajusta {quien} en el PUC Fiscal para que coincidan con el PUC Principal. {_CIERRE_RECARGA}'
+    elif clave == 'Campo vacío.' and cols and base == _ACCION_CAMPO_VACIO_GENERICA:
+        return (f'Diligencia la columna “{cols[0]}” en las filas vacías (celdas marcadas en rojo en la plantilla descargable). {_CIERRE_RECARGA}'
+                if len(cols) == 1 else base)
+    return base
+
+
+_TEXTO_NOTA_EXCEL_PPE = 'Se recomienda definir las cuentas contables a nivel general y administrar el detalle individual de cada bien, sus características e identificación en el submódulo de Activos Fijos.'
+
+def _redactar_accion(msg):
+    """Redacción orientada a la acción para pantalla y PDF (30-dic-2026). «Pendiente: A, B.» (campos sin diligenciar) pasa a «Diligencia el campo “A”» /
+    «Diligencia los campos “A” y “B”». Solo cambia cómo se MUESTRA; el mensaje interno y las reglas de validación no se tocan. Otros mensajes se devuelven igual."""
+    m = re.match(r'^\s*Pendiente:\s*(.+?)\.?\s*$', str(msg))
+    if not m:
+        return msg
+    campos = [c.strip() for c in m.group(1).split(',') if c.strip()]
+    if not campos:
+        return msg
+    q = [f'“{c}”' for c in campos]
+    if len(q) == 1:
+        return f'Diligencia el campo {q[0]}.'
+    return f'Diligencia los campos {", ".join(q[:-1])} y {q[-1]}.'
+
 
 def _resumen_filas(filas, max_tokens=8):
     """Resume una lista de filas para mostrarla al usuario.
@@ -5465,6 +5591,10 @@ _GRUPOS_RECOMENDACION = {
         'Cuenta contable sin cuenta maestra de nivel intermedio',
         'Observación: Las siguientes cuentas contables no tienen registrada una cuenta maestra en el nivel inmediatamente anterior, de acuerdo con la estructura jerárquica del plan de cuentas (1, 2, 4, 6, 8, 10 o 12 dígitos).',
         'Recomendación: Incluye en la plantilla la cuenta maestra del nivel intermedio que falta, para que cada cuenta quede agrupada en la estructura jerárquica del plan de cuentas. La plantilla no se puede migrar hasta que lo corrijas.'),
+    'Requiere Base S sin %': (
+        'Tarifa de retención',
+        'Estas cuentas tienen «Requiere Base» = S, pero no tienen un porcentaje diligenciado en la columna «%». Las cuentas de retención por salarios pueden manejar una tabla progresiva y no se incluyen aquí.',
+        'Si la retención aplica una tarifa fija, ingresa el porcentaje en la columna «%».'),
     'Retención de salarios sin Requiere Base en S': (
         'Cuenta de retención de salarios sin Requiere Base = S',
         'Recomendación: la cuenta de retención en la fuente por salarios (pagos laborales) debe llevar Requiere Base = S, porque la retención se calcula sobre una base. En estas cuentas aparece en N o vacío.',
@@ -6104,7 +6234,10 @@ def marcar_errores_excel(archivo_orig, errores, df_orig):
                 if fila in _ya or len(_ya) < _TOPE_FILAS_COMENTADAS:
                     _ya.add(fila)
                     try:
-                        c = Comment(msg.replace('❌','').replace('⚠️','').strip(), 'Validador SINCO A&F')
+                        _txt_nota = msg.replace('❌','').replace('⚠️','').strip()
+                        if _clave_e == 'Detalle individual del activo en el maestro (grupo 15)':      # solo esta recomendación: texto resumido en Excel (el PDF conserva el suyo) (30-dic-2026)
+                            _txt_nota = 'Se recomienda definir las cuentas contables a nivel general y administrar el detalle individual de cada bien, sus características e identificación en el submódulo de Activos Fijos.'
+                        c = Comment(_txt_nota, 'Validador SINCO A&F')
                         c.width = 300; c.height = 70; cell.comment = c
                     except: pass
         # Hoja resumen errores
@@ -6515,9 +6648,7 @@ def validar_terceros(df, tipos_id, bancos, ciudades_depto, ciiu, tributarios=('0
         _nc = _v(row, c_num_cuenta) if c_num_cuenta is not None else ''
         if _nc and not re.fullmatch(r'\d+(?:\.0+)?', _nc):
             errores.append((fila, 'Número cuenta', 'formato', f'❌ {_MSG_T_CUENTA_NO_NUM} Valor encontrado: "{_nc}".', 'Número de cuenta no numérico.'))
-        _rl = _v(row, c_id_rl) if c_id_rl is not None else ''
-        if _rl and not re.fullmatch(r'\d+(?:\.0+)?', _rl):
-            errores.append((fila, 'Número identificación representante legal', 'formato', f'❌ {_MSG_T_RL_NO_NUM} Valor encontrado: "{_rl}".', 'Identificación del representante legal no numérica.'))
+        # La identificación del representante legal admite letras y números (SINCO ERP la acepta alfanumérica; ej. «N08455129»): sin regla de «solo números» (30-dic-2026).
         _vf = _sin_cero_decimal(_v(row, c_vencim)) if c_vencim is not None else ''
         if _vf and not re.fullmatch(r'\d+', _vf):
             errores.append((fila, 'Vencimiento facturas', 'formato', f'❌ {_MSG_T_VENCIMIENTO_NO_NUM} Valor encontrado: "{_vf}".', 'Vencimiento de facturas no numérico.'))
@@ -6636,11 +6767,11 @@ def validar_terceros(df, tipos_id, bancos, ciudades_depto, ciiu, tributarios=('0
             pendientes_trib.append('Agente retenedor de ICA')           # también es de título rojo; antes salía como «Campo obligatorio vacío» aparte (aviso duplicado)
         if pendientes_trib:
             if pendientes_trib == ['Declarante de renta']:
-                _como = f'con {_valores_txt}'
+                _como = 'con S (Sí) o N (No)'
             elif pendientes_trib == ['Agente retenedor de ICA']:
                 _como = 'con AR, EP o NA'
             else:
-                _como = f'así: Declarante de renta con {_valores_txt}; Agente retenedor de ICA con AR, EP o NA'
+                _como = 'así: Declarante de renta con S (Sí) o N (No); Agente retenedor de ICA con AR, EP o NA'
             errores.append((fila, ' / '.join(pendientes_trib), 'formato',
                 f'❌ Información tributaria no diligenciada: {"falta" if len(pendientes_trib) == 1 else "faltan"} {", ".join(pendientes_trib)}. Este dato es obligatorio y debe diligenciarse {_como}.',
                 'Información tributaria no diligenciada.'))
@@ -6651,8 +6782,9 @@ def validar_terceros(df, tipos_id, bancos, ciudades_depto, ciiu, tributarios=('0
                 'Calidades tributarias sin diligenciar.'))
         for col_sn, nombre_sn in _cols_sn:
             val_sn = _v(row, col_sn)
-            if val_sn and val_sn not in tributarios:
-                if tributarios == ('S', 'N') and val_sn.upper() in ('S', 'N'):
+            _perm_sn = ('S', 'N') if nombre_sn == 'Declarante de renta' else tributarios      # Declarante de renta: solo S o N (también en la plantilla de SINCO)
+            if val_sn and val_sn not in _perm_sn:
+                if _perm_sn == ('S', 'N') and val_sn.upper() in ('S', 'N'):
                     errores.append((fila, nombre_sn, 'formato',
                         f'❌ El valor "{val_sn}" en {nombre_sn} debe ir en mayúscula ({val_sn.upper()}), no en minúscula. SINCO no acepta minúsculas en este campo.', f'{nombre_sn} en minúscula.'))
                 elif nombre_sn == 'Responsable de IVA':
@@ -6663,7 +6795,7 @@ def validar_terceros(df, tipos_id, bancos, ciudades_depto, ciiu, tributarios=('0
                         f'{nombre_sn} inválido.'))
                 else:
                     errores.append((fila, nombre_sn, 'formato',
-                        f'❌ El valor "{val_sn}" no es válido en {nombre_sn}. Usa {_valores_txt}.',
+                        f'❌ El valor "{val_sn}" no es válido en {nombre_sn}. Usa {"S (Sí) o N (No)" if nombre_sn == "Declarante de renta" else _valores_txt}.',
                         f'{nombre_sn} inválido.'))
         if _v(row, c_gcontrib) == _VERDADERO and _v(row, c_riva) == _FALSO:
             errores.append((fila, 'Gran contribuyente / Responsable de IVA', 'advertencia',
@@ -6848,6 +6980,8 @@ def _pct_es_cero(v):
         return False
 
 
+_CLAVE_ATRIBUTOS_PUC = 'Diferencias de atributos entre el PUC Principal y el PUC Fiscal.'
+
 def validar_puc(df, es_fiscal=False, df_principal=None):
     """
     Valida PUC Principal o Fiscal.
@@ -6943,6 +7077,9 @@ def validar_puc(df, es_fiscal=False, df_principal=None):
         d = desc.upper()
         return any(k in d for k in ['BANCO', 'BANCOS', 'CUENTA CORRIENTE', 'CUENTA DE AHORROS',
                                      'CUENTA AHORROS'])
+
+    def _es_pagare(desc):
+        return re.search(r'\bPAGAR[EÉ]S?\b', desc.upper()) is not None
 
     def _es_obligacion_financiera(desc):
         d = desc.upper()
@@ -7331,8 +7468,12 @@ def validar_puc(df, es_fiscal=False, df_principal=None):
                     'No decimal'))
 
         # ── Requiere Base ↔ % ↔ Base Mínima ──
+        _desc_u_sal = desc.upper()
+        _es_ret_salarios_pct = (re.search(r'SALARI|SUELDO|PAGOS?\s+LABORAL|NOMINA|NÓMINA|ASALARIAD|RENTAS?\s+DE\s+TRABAJO', _desc_u_sal) is not None
+                                and (cod.startswith('2365') or re.search(r'\bRETE\b|\bRETEN\w*', _desc_u_sal) is not None)
+                                and not re.match(r'\s*PAGOS?\s+(?:DE\s+)?RETEN', _desc_u_sal))       # misma identificación que la regla de salarios más abajo: por naturaleza, no por código
         if req_base == 'S':
-            if vacia(pct):
+            if vacia(pct) and not _es_ret_salarios_pct:       # retención por salarios: tabla progresiva, el % puede ir vacío (30-dic-2026)
                 errores.append((fila,'%','advertencia',
                     f'💡 La cuenta "{cod}" tiene Requiere Base = S pero no tiene % diligenciado. Algunas retenciones (como Art. 383 con tabla progresiva) no llevan tarifa fija; si no es el caso, ingresa la tarifa correspondiente.',
                     'Requiere Base S sin %'))
@@ -7465,7 +7606,7 @@ def validar_puc(df, es_fiscal=False, df_principal=None):
             # Solo cuentas de PASIVO (clase 2): una obligación financiera es una deuda. Antes la regla se activaba por palabras de la
             # descripción en cualquier clase, y marcaba cuentas de ingreso o gasto (ej. 42102001 «Obligaciones financieras e
             # instrumentos derivados», de ingresos) o de activo (ej. un «leasing financiero» en propiedad, planta y equipo).
-            if cod.startswith('2') and _es_obligacion_financiera(desc):
+            if cod.startswith('2') and _es_obligacion_financiera(desc) and not _es_pagare(desc):      # los pagarés no exigen entidad ni número en la descripción (30-dic-2026)
                 _falta_ob = []
                 if not _tiene_nombre_banco(desc):
                     _falta_ob.append('el nombre del banco o entidad financiera')
@@ -7766,6 +7907,48 @@ def validar_puc(df, es_fiscal=False, df_principal=None):
                         f'La cuenta auxiliar "{cod}" ({_desc_aux}) tiene {fuera[cod]} dígitos, pero la mayoría tiene {long_estandar}. '
                         f'Se recomienda mantener la misma cantidad de dígitos en todas las auxiliares.',
                         'Longitud de auxiliar distinta al estándar.'))
+
+    # ── Atributos del PUC Fiscal vs. PUC Principal (30-dic-2026): las cuentas que están en AMBOS maestros (mismo código) deben tener los mismos atributos; el Principal es la referencia.
+    # Se comparan Requiere Centro de Costos, Requiere Tercero, Requiere Base y % (por valor numérico). Solo se avisa lo que difiere. Es de corrección obligatoria.
+    if es_fiscal and df_principal is not None:
+        def _sn(v):
+            return 'S' if str(v).strip().upper() == 'S' else 'N'
+
+        def _num_pct(v):
+            if vacia(v):
+                return None
+            try:
+                return float(str(v).strip().replace(',', '.'))
+            except ValueError:
+                return str(v).strip()
+
+        def _txt_pct(v):
+            n = _num_pct(v)
+            if n is None:
+                return 'Vacío'
+            return (str(int(n)) if isinstance(n, float) and n == int(n) else str(n).replace('.', ',')) if isinstance(n, float) else n
+
+        _ref = {}
+        for _, _rp in df_principal.iterrows():
+            _cp = normalizar_codigo(_rp.get('Código', ''))
+            if _cp and _cp not in _ref:
+                _ref[_cp] = _rp
+        for idx, row in df.iterrows():
+            _cf = normalizar_codigo(row.get('Código', ''))
+            _rp = _ref.get(_cf) if _cf else None
+            if _rp is None:
+                continue
+            _desc_f = str(row.get('Descripción', '')).strip() or str(_rp.get('Descripción', '')).strip()
+            for _col, _etq in (('Requiere Centro Costo', 'Requiere Centro de Costos'), ('Requiere Tercero', 'Requiere Tercero'), ('Requiere Base', 'Requiere Base')):
+                _vp, _vf = _sn(_rp.get(_col, '')), _sn(row.get(_col, ''))
+                if _vp != _vf:
+                    errores.append((idx + 2, _col, 'formato',
+                        f'La cuenta "{_cf}" ({_desc_f}): {_etq} está en "{_vf}" en el PUC Fiscal y en "{_vp}" en el PUC Principal.', _CLAVE_ATRIBUTOS_PUC))
+            _pp, _pf = _num_pct(_rp.get('%', '')), _num_pct(row.get('%', ''))
+            _iguales = (_pp is None and _pf is None) or (isinstance(_pp, float) and isinstance(_pf, float) and abs(_pp - _pf) < 1e-9) or (isinstance(_pp, str) and _pp == _pf)
+            if not _iguales:
+                errores.append((idx + 2, '%', 'formato',
+                    f'La cuenta "{_cf}" ({_desc_f}): % está en "{_txt_pct(row.get("%", ""))}" en el PUC Fiscal y en "{_txt_pct(_rp.get("%", ""))}" en el PUC Principal.', _CLAVE_ATRIBUTOS_PUC))
 
     return errores
 

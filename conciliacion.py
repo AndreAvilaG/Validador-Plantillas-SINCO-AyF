@@ -2839,23 +2839,13 @@ html,body,[class*="css"]{{font-family:'Inter','Segoe UI',sans-serif;font-size:va
 }}
 [data-testid="stSidebar"] .stFileUploader section > div{{background:transparent!important;}}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzone"]{{
-    background:white!important;
-    border:2px solid {C_MID}!important;
-    border-radius:10px!important;
-    min-height:48px!important;
-    max-height:48px!important;
-    display:flex!important;
-    align-items:center!important;
-    justify-content:center!important;
-    cursor:pointer!important;
-    transition:all 0.2s ease!important;
-    padding:0 16px!important;
-}}
-[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzone"]:hover{{
-    background:{C_BG}!important;
-    border-color:{C_DARK}!important;
-    box-shadow:0 2px 8px rgba(27,58,107,0.2)!important;
-}}
+    background:#EFF6FF!important;border:1.5px dashed #93B4E0!important;border-radius:12px!important;
+    min-height:52px!important;max-height:52px!important;display:flex!important;
+    align-items:center!important;justify-content:flex-start!important;
+    cursor:pointer!important;transition:all 0.2s ease!important;padding:0 14px!important;}}
+[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzone"]:hover,[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzone"].ada-arrastrando{{
+    background:#DBEAFE!important;border-color:#315E92!important;box-shadow:none!important;}}
+[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzone"]:focus-visible,[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzone"]:focus-within{{outline:3px solid #4A7FB5!important;outline-offset:2px!important;}}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"]{{
     display:flex!important;
     align-items:center!important;
@@ -2880,6 +2870,13 @@ html,body,[class*="css"]{{font-family:'Inter','Segoe UI',sans-serif;font-size:va
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"] span{{font-size:0!important;}}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"] span::before{{content:"";display:inline-block;width:20px;height:20px;margin-right:8px;vertical-align:middle;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%231B3A6B' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 16V4'/%3E%3Cpath d='m7 9 5-5 5 5'/%3E%3Cpath d='M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3'/%3E%3C/svg%3E") center/contain no-repeat;}}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"] span::after{{content:"Subir archivo";font-size:var(--fs-texto,14px);font-weight:700;color:{C_DARK};vertical-align:middle;}}
+/* Carga por clic o arrastrando (30-dic-2026): ícono a la izquierda; «Arrastra o sube tu archivo» y, debajo, «Formato .xlsx». El cargador sigue siendo el nativo de Streamlit */
+[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"]{{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:10px!important;width:100%!important;}}
+[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"]::before{{content:"";flex:0 0 22px;width:22px;height:22px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 24 24' fill='none' stroke='%231B3A6B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 16V4'/%3E%3Cpath d='m7 9 5-5 5 5'/%3E%3Cpath d='M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3'/%3E%3C/svg%3E") center/contain no-repeat;}}
+[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"] div{{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:0!important;}}
+[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"] span{{font-size:0!important;line-height:1.25!important;}}
+[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"] span::before{{content:"Arrastra o sube tu archivo"!important;display:block!important;font-size:var(--fs-texto,14px);font-weight:700;color:{C_DARK};margin:0!important;width:auto!important;height:auto!important;background:none!important;}}
+[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"] span::after{{content:"Formato .xlsx";display:block;font-size:var(--fs-aux,12px);font-weight:400;color:#475569;}}
 [data-testid="stSidebar"] .stFileUploader svg{{
     fill:{C_MID}!important;
     color:{C_MID}!important;

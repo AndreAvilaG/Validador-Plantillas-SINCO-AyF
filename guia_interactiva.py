@@ -6,7 +6,7 @@ Se carga con inyectar(); si este archivo no estuviera en el repositorio, la app 
 """
 import streamlit as st
 
-VERSION_MOTOR = "1"
+VERSION_MOTOR = "2"
 
 # Textos aprobados por Andrea (29-dic-2026). Cada paso: título, descripción.
 TEXTOS = {
@@ -19,7 +19,7 @@ TEXTOS = {
         ("Modo de trabajo", "Utiliza el asistente para crear tu plan de cuentas o centros de costos. Si ya tienes tus plantillas diligenciadas, selecciona «Ya tengo mis plantillas»."),
         ("Videos y plantillas", "Consulta los videos explicativos y descarga las plantillas y ejemplos que te ayudarán a preparar tu información."),
         ("Manejo de múltiples libros", "Si tu compañía maneja varios libros contables, consulta este video antes de preparar tus plantillas del plan de cuentas."),
-        ("Carga de plantillas", "Utiliza el botón “Subir archivo” de la barra lateral izquierda para cargar la plantilla que deseas validar. Recuerda utilizar el formato correspondiente."),
+        ("Carga de plantillas", "Arrastra tu archivo al recuadro «Arrastra o sube tu archivo» de la barra lateral izquierda, o haz clic en él para seleccionarlo. Recuerda utilizar el formato correspondiente."),
         ("Otras plantillas maestras", "Puedes cargar una o varias plantillas de acuerdo con las necesidades de tu compañía. No es necesario cargarlas todas al mismo tiempo."),
     ],
     "e2_prep": [
@@ -415,6 +415,13 @@ function evaluar(){
 }
 var obs=W.setInterval(evaluar,500);
 D.addEventListener('keydown',function(ev){ if(ev.key==='Escape'&&S.menu){cerrarMenu();} },true);
+if(!W.__adaArrastre){ W.__adaArrastre=true;
+  var zonaDe=function(t){ return t&&t.closest?t.closest('[data-testid="stFileUploaderDropzone"]'):null; };
+  var limpiarZonas=function(){ D.querySelectorAll('.ada-arrastrando').forEach(function(z){z.classList.remove('ada-arrastrando');}); };
+  D.addEventListener('dragover',function(e){ var z=zonaDe(e.target); limpiarZonas(); if(z){z.classList.add('ada-arrastrando');} },true);
+  D.addEventListener('drop',limpiarZonas,true); D.addEventListener('dragend',limpiarZonas,true);
+  D.addEventListener('dragleave',function(e){ if(!e.relatedTarget){limpiarZonas();} },true);
+}
 W.addEventListener('resize',function(){ if(!S.tour){posBoton();} });
 D.addEventListener('scroll',function(){ if(!S.tour&&S.pant){ posBoton(); if(S.menu){cerrarMenu();} } },true);
 W.__adaGuia={v:V,iniciar:iniciar,cerrar:cerrar,estado:function(){return {tour:S.tour,paso:S.paso,pasos:S.pasos.length,pantalla:S.pant};},
