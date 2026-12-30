@@ -38,9 +38,9 @@ def logo_html(b64, h=36, fmt='png'):
 # PDF ENGINE
 # ─────────────────────────────────────────────────────────────────────────────
 # ─── PALETA DE COLORES ────────────────────────────────────────────────────────
-AZUL_OSCURO  = colors.HexColor('#1B3A6B')
-AZUL_MEDIO   = colors.HexColor('#4A7FB5')
-AZUL_CLARO   = colors.HexColor('#6B8FA8')
+AZUL_OSCURO  = colors.HexColor('#0D4170')
+AZUL_MEDIO   = colors.HexColor('#1F639F')
+AZUL_CLARO   = colors.HexColor('#728EA0')
 AZUL_BG      = colors.HexColor('#EFF6FF')
 AZUL_LINEA   = colors.HexColor('#BFDBFE')
 VERDE        = colors.HexColor('#16A34A')
@@ -886,7 +886,7 @@ def generar_pdf_reporte(resultados, errores_si, errores_mov,
 # CONFIG STREAMLIT
 # ─────────────────────────────────────────────────────────────────────────────
 
-C_DARK  = "#1B3A6B"; C_MID = "#4A7FB5"; C_LIGHT = "#6B8FA8"
+C_DARK  = "#0D4170"; C_MID = "#1F639F"; C_LIGHT = "#728EA0"
 C_GREEN = "#16A34A"; C_RED = "#DC2626"; C_ORANGE = "#D97706"
 C_BG    = "#EFF6FF"; C_GRAY = "#F8FAFC"
 CUENTAS_VALIDAS_SI = ('1','2','3','8','9')
@@ -2212,7 +2212,7 @@ def generar_excel(resultados, err_si, err_mov, info_cliente, trm_info, trm_por_t
         from openpyxl.utils import get_column_letter
 
         # Estilos
-        fill_titulo  = PatternFill(fill_type='solid', fgColor='1B3A6B')
+        fill_titulo  = PatternFill(fill_type='solid', fgColor='0D4170')
         fill_ok      = PatternFill(fill_type='solid', fgColor='DCFCE7')
         fill_modulo  = PatternFill(fill_type='solid', fgColor='FEE2E2')
         fill_cont    = PatternFill(fill_type='solid', fgColor='FEF3C7')
@@ -2603,13 +2603,13 @@ def render_conciliacion(df_r, tipo, tipo_label, info_cliente=None, err_si=None, 
 
         COLS_HEADER_DERECHA = COLS_NUM_IDX
         cabeceras_html = ''.join(
-            f'<th style="padding:8px 10px;background:#1B3A6B;color:white;font-size:var(--fs-aux,12px);'
+            f'<th style="padding:8px 10px;background:#0D4170;color:white;font-size:var(--fs-aux,12px);'
             f'font-weight:700;text-align:{"right" if ci in COLS_HEADER_DERECHA else "left"};white-space:nowrap">{col}</th>'
             for ci, col in enumerate(df_tabla.columns)
         )
         tabla_html_str = f'''
         <div style="overflow-x:auto;border-radius:8px;border:1px solid #E2E8F0;margin-bottom:14px">
-          <table style="border-collapse:collapse;width:100%;font-family:Inter,Segoe UI,sans-serif">
+          <table style="border-collapse:collapse;width:100%;font-family:Roboto,Segoe UI,sans-serif">
             <thead><tr>{cabeceras_html}</tr></thead>
             <tbody>{filas_html}</tbody>
           </table>
@@ -2657,7 +2657,7 @@ def render_conciliacion(df_r, tipo, tipo_label, info_cliente=None, err_si=None, 
             msg    = grupo.iloc[0]['Explicacion']
             accion = grupo.iloc[0]['Accion']
             cfg    = config_tipos.get(tipo_diff, {
-                'bg':'#F8FAFC','border':'#6B8FA8','texto':'#1E293B','icono':'ℹ️'})
+                'bg':'#F8FAFC','border':'#728EA0','texto':'#1E293B','icono':'ℹ️'})
             tipo_display = tipo_diff
             # Para sugerencia tercero — listar NITs específicos con dos filas
             detalle_extra = ''
@@ -2779,7 +2779,7 @@ def _lista_con_vista_previa(st_mod, observaciones):
         st_mod.markdown(f'<div class="err-box">• {e}</div>', unsafe_allow_html=True)
     if n > _LIMITE_PANTALLA:
         total = f'{n:,}'.replace(',', '.')
-        st_mod.markdown(f'<div style="font-size:var(--fs-texto,14px);font-weight:600;color:#1B3A6B;margin-top:8px">{total} registros identificados</div>'
+        st_mod.markdown(f'<div style="font-size:var(--fs-texto,14px);font-weight:600;color:#0D4170;margin-top:8px">{total} registros identificados</div>'
                         f'<div style="font-size:var(--fs-aux,12px);color:#475569;margin-top:6px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:7px 10px">'
                         f'ℹ️ Mostrando <b>{_VISTA_PREVIA}</b> de <b>{total}</b> registros. El detalle completo está disponible en los informes de Excel y PDF.</div>', unsafe_allow_html=True)
 
@@ -2788,8 +2788,8 @@ def render_etapa4(reiniciar_consulta=None):
     _reiniciar = reiniciar_consulta or _reinicio_basico
     """Renderiza la Etapa 4 — Conciliación dentro del Asistente y Validador de Migración."""
     st.markdown(f"""<style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-html,body,[class*="css"]{{font-family:'Inter','Segoe UI',sans-serif;font-size:var(--fs-texto,14px);line-height:1.5;}}
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap');
+html,body,[class*="css"]{{font-family:'Roboto','Segoe UI',sans-serif;font-size:var(--fs-texto,14px);line-height:1.5;}}
 .main{{background:{C_GRAY};}}
 [data-testid="stAppViewBlockContainer"]{{padding-top:1rem!important;}}
 [data-testid="stSidebar"]{{background:{C_DARK}!important;}}
@@ -2801,14 +2801,14 @@ html,body,[class*="css"]{{font-family:'Inter','Segoe UI',sans-serif;font-size:va
 [data-testid="stSidebar"] .stButton button:link,
 [data-testid="stSidebar"] .stButton button:visited,
 [data-testid="stSidebar"] .stButton button:active {{
-    background-color: #1B3A6B !important;
+    background-color: #0D4170 !important;
     color: white !important;
-    border: 2px solid #4A7FB5 !important;
+    border: 2px solid #1F639F !important;
     font-weight: 700 !important;
     box-shadow: none !important;
 }}
 [data-testid="stSidebar"] .stButton button:hover {{
-    background-color: #4A7FB5 !important;
+    background-color: #1F639F !important;
     border-color: white !important;
     color: white !important;
 }}
@@ -2817,7 +2817,7 @@ html,body,[class*="css"]{{font-family:'Inter','Segoe UI',sans-serif;font-size:va
 [data-testid="stSidebar"] div.st-key-btn_reiniciar_sidebar_e4 button:link,
 [data-testid="stSidebar"] div.st-key-btn_reiniciar_sidebar_e4 button:visited,
 [data-testid="stSidebar"] div.st-key-btn_reiniciar_sidebar_e4 button:active {{
-    background-color: #4A7FB5 !important;
+    background-color: #1F639F !important;
     border: 2px solid white !important;
 }}
 /* «Volver al inicio» del menú: rojo como en las Etapas 1 a 3 (los demás botones del menú de la Etapa 4 son azul oscuro) */
@@ -2845,7 +2845,7 @@ html,body,[class*="css"]{{font-family:'Inter','Segoe UI',sans-serif;font-size:va
     cursor:pointer!important;transition:all 0.2s ease!important;padding:0 14px!important;}}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzone"]:hover,[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzone"].ada-arrastrando{{
     background:#DBEAFE!important;border-color:#315E92!important;box-shadow:none!important;}}
-[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzone"]:focus-visible,[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzone"]:focus-within{{outline:3px solid #4A7FB5!important;outline-offset:2px!important;}}
+[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzone"]:focus-visible,[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzone"]:focus-within{{outline:3px solid #1F639F!important;outline-offset:2px!important;}}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"]{{
     display:flex!important;
     align-items:center!important;
@@ -2868,11 +2868,11 @@ html,body,[class*="css"]{{font-family:'Inter','Segoe UI',sans-serif;font-size:va
     display:none!important;
 }}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"] span{{font-size:0!important;}}
-[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"] span::before{{content:"";display:inline-block;width:20px;height:20px;margin-right:8px;vertical-align:middle;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%231B3A6B' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 16V4'/%3E%3Cpath d='m7 9 5-5 5 5'/%3E%3Cpath d='M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3'/%3E%3C/svg%3E") center/contain no-repeat;}}
+[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"] span::before{{content:"";display:inline-block;width:20px;height:20px;margin-right:8px;vertical-align:middle;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%230D4170' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 16V4'/%3E%3Cpath d='m7 9 5-5 5 5'/%3E%3Cpath d='M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3'/%3E%3C/svg%3E") center/contain no-repeat;}}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"] span::after{{content:"Subir archivo";font-size:var(--fs-texto,14px);font-weight:700;color:{C_DARK};vertical-align:middle;}}
 /* Carga por clic o arrastrando (30-dic-2026): ícono a la izquierda; «Arrastra o sube tu archivo» y, debajo, «Formato .xlsx». El cargador sigue siendo el nativo de Streamlit */
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"]{{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:10px!important;width:100%!important;}}
-[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"]::before{{content:"";flex:0 0 22px;width:22px;height:22px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 24 24' fill='none' stroke='%231B3A6B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 16V4'/%3E%3Cpath d='m7 9 5-5 5 5'/%3E%3Cpath d='M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3'/%3E%3C/svg%3E") center/contain no-repeat;}}
+[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"]::before{{content:"";flex:0 0 22px;width:22px;height:22px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 24 24' fill='none' stroke='%230D4170' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 16V4'/%3E%3Cpath d='m7 9 5-5 5 5'/%3E%3Cpath d='M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3'/%3E%3C/svg%3E") center/contain no-repeat;}}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"] div{{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:0!important;}}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"] span{{font-size:0!important;line-height:1.25!important;}}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"] span::before{{content:"Arrastra o sube tu archivo"!important;display:block!important;font-size:var(--fs-texto,14px);font-weight:700;color:{C_DARK};margin:0!important;width:auto!important;height:auto!important;background:none!important;}}
@@ -2917,7 +2917,7 @@ html,body,[class*="css"]{{font-family:'Inter','Segoe UI',sans-serif;font-size:va
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileChip"] > div:nth-child(2) > div:last-child{{display:flex!important;align-items:center!important;gap:4px!important;font-size:var(--fs-aux,12px)!important;font-weight:400!important;line-height:1.2!important;color:#6B7280!important;background:transparent!important;white-space:nowrap!important;}}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileChip"] > div:nth-child(2) > div:last-child::before{{content:"✔ Archivo cargado ·";color:#15803D!important;font-weight:500;}}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileChipDeleteBtn"]{{flex:0 0 auto!important;margin-left:auto!important;display:flex!important;position:relative!important;}}
-[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzone"]:has([data-testid="stFileChip"]):hover{{background:white!important;border-color:#4A7FB5!important;}}
+[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzone"]:has([data-testid="stFileChip"]):hover{{background:white!important;border-color:#1F639F!important;}}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzone"] [data-testid="stFileChipDeleteBtn"] button{{display:inline-flex!important;align-items:center;justify-content:center;position:relative;width:28px!important;height:28px!important;min-width:28px!important;padding:0!important;border-radius:8px!important;background:transparent!important;border:none!important;cursor:pointer!important;}}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileChipDeleteBtn"] button svg{{fill:#9CA3AF!important;color:#9CA3AF!important;width:18px!important;height:18px!important;}}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileChipDeleteBtn"] button:hover{{background:#FEE2E2!important;}}
@@ -2929,9 +2929,9 @@ html,body,[class*="css"]{{font-family:'Inter','Segoe UI',sans-serif;font-size:va
 }}
 [data-testid="stSidebar"] hr{{border-color:rgba(255,255,255,0.15)!important;}}
 [data-testid="stSidebar"] h3{{color:#93C5FD!important;font-size:var(--fs-aux,12px)!important;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:6px!important;}}
-.header-box{{background:linear-gradient(135deg,{C_DARK} 0%,{C_MID} 100%);padding:14px 28px;border-radius:14px;margin-bottom:18px;display:flex;align-items:center;gap:28px;box-shadow:0 4px 18px rgba(27,58,107,0.25);}}
-.header-box h1{{color:white;font-size:var(--fs-pagina,24px);font-weight:700;margin:0;font-family:Inter,Segoe UI,sans-serif;letter-spacing:-0.3px;}}
-.header-box p{{color:#BFDBFE;font-size:var(--fs-texto,14px);margin:5px 0 0 0;font-family:Inter,Segoe UI,sans-serif;}}
+.header-box{{background:linear-gradient(135deg,{C_DARK} 0%,{C_MID} 100%);padding:14px 28px;border-radius:14px;margin-bottom:18px;display:flex;align-items:center;gap:28px;box-shadow:0 4px 18px rgba(13,65,112,0.25);}}
+.header-box h1{{color:white;font-size:var(--fs-pagina,24px);font-weight:700;margin:0;font-family:Roboto,Segoe UI,sans-serif;letter-spacing:-0.3px;}}
+.header-box p{{color:#BFDBFE;font-size:var(--fs-texto,14px);margin:5px 0 0 0;font-family:Roboto,Segoe UI,sans-serif;}}
 .logo-divider{{width:1px;height:44px;background:rgba(255,255,255,0.25);margin:0 4px;}}
 .cliente-badge{{background:white;border-radius:12px;padding:16px 22px;margin-bottom:22px;border-left:5px solid {C_MID};box-shadow:0 2px 10px rgba(0,0,0,0.06);}}
 .cliente-nombre{{font-size:var(--fs-seccion,18px);font-weight:700;color:{C_DARK};}}
@@ -2951,7 +2951,7 @@ html,body,[class*="css"]{{font-family:'Inter','Segoe UI',sans-serif;font-size:va
 .warn-box{{background:#FFFBEB;border:1px solid #FDE68A;border-left:4px solid {C_ORANGE};border-radius:8px;padding:11px 15px;margin:5px 0;font-size:var(--fs-texto,14px);color:#78350F;}}
 .diff-box{{background:#FFF7ED;border:1px solid #FED7AA;border-left:4px solid {C_ORANGE};border-radius:8px;padding:13px 17px;margin:6px 0;font-size:var(--fs-texto,14px);color:#92400E;line-height:1.6;}}
 .inst{{background:{C_BG};border-left:4px solid {C_MID};border-radius:8px;padding:15px 18px;margin:14px 0;color:{C_DARK};font-size:var(--fs-texto,14px);line-height:1.7;}}
-.stDownloadButton>button{{background:linear-gradient(135deg,{C_DARK},{C_MID})!important;color:white!important;border:none!important;border-radius:10px!important;padding:12px 24px!important;font-weight:600!important;width:100%!important;font-size:var(--fs-texto,14px)!important;box-shadow:0 4px 14px rgba(27,58,107,0.3)!important;}}
+.stDownloadButton>button{{background:linear-gradient(135deg,{C_DARK},{C_MID})!important;color:white!important;border:none!important;border-radius:10px!important;padding:12px 24px!important;font-weight:600!important;width:100%!important;font-size:var(--fs-texto,14px)!important;box-shadow:0 4px 14px rgba(13,65,112,0.3)!important;}}
 </style>""", unsafe_allow_html=True)
 
     # ─────────────────────────────────────────────────────────────────────────────
@@ -2999,7 +2999,7 @@ html,body,[class*="css"]{{font-family:'Inter','Segoe UI',sans-serif;font-size:va
         st.markdown("---")
         aplica_me = st.checkbox("¿Aplica moneda extranjera?", value=False, key=f'chk_me_{_uc}')
         if aplica_me:
-            st.markdown('<div style="background:linear-gradient(90deg,#1B3A6B,#4A7FB5);border-radius:8px;padding:8px 14px;margin:6px 0 12px 0"><span style="font-size:var(--fs-texto,14px);font-weight:700;color:white">💱 Bloque 2 — Moneda Extranjera</span></div>', unsafe_allow_html=True)
+            st.markdown('<div style="background:linear-gradient(90deg,#0D4170,#1F639F);border-radius:8px;padding:8px 14px;margin:6px 0 12px 0"><span style="font-size:var(--fs-texto,14px);font-weight:700;color:white">💱 Bloque 2 — Moneda Extranjera</span></div>', unsafe_allow_html=True)
             st.markdown('<p style="font-size:var(--fs-texto,14px);color:#BFDBFE;margin:-4px 0 8px 0">Completa los archivos correspondientes a la moneda extranjera</p>', unsafe_allow_html=True)
             st.markdown("### 📁 Módulos Operativos")
             st.markdown('<p style="font-size:var(--fs-texto,14px);color:#BFDBFE;margin:-8px 0 4px 0">Descarga estos informes desde SINCO ERP</p>', unsafe_allow_html=True)
@@ -3041,16 +3041,16 @@ html,body,[class*="css"]{{font-family:'Inter','Segoe UI',sans-serif;font-size:va
     with st.expander("Como utilizar esta etapa", expanded=False):
         st.markdown(
             '<div style="background:linear-gradient(135deg,#EFF6FF,#DBEAFE);border-radius:14px;'
-            'padding:24px 28px;margin-bottom:12px;border-left:6px solid #1B3A6B;'
-            'box-shadow:0 4px 16px rgba(27,58,107,0.10);font-family:Inter,Segoe UI,sans-serif;">'
-            '<div style="font-size:var(--fs-pagina,24px);font-weight:600;color:#1B3A6B;margin-bottom:8px;">'
+            'padding:24px 28px;margin-bottom:12px;border-left:6px solid #0D4170;'
+            'box-shadow:0 4px 16px rgba(13,65,112,0.10);font-family:Roboto,Segoe UI,sans-serif;">'
+            '<div style="font-size:var(--fs-pagina,24px);font-weight:600;color:#0D4170;margin-bottom:8px;">'
             '🔗 Etapa 4 — Conciliación CxC / CxP vs. Contabilidad</div>'
             '<div style="font-size:var(--fs-texto,14px);color:#374151;margin-bottom:18px;line-height:1.6">'
             'Esta herramienta compara los saldos de tus cuentas por cobrar y por pagar '
             '<b>contra el módulo contable del sistema SINCO</b>. '
             'Detecta diferencias, documentos sin cuadre y genera un informe de diagnóstico completo.'
             '</div>'
-            '<div style="font-size:var(--fs-tarjeta,16px);font-weight:600;color:#1B3A6B;margin-bottom:10px;">📋 ¿Cómo usarlo?</div>'
+            '<div style="font-size:var(--fs-tarjeta,16px);font-weight:600;color:#0D4170;margin-bottom:10px;">📋 ¿Cómo usarlo?</div>'
             '<div style="display:flex;flex-direction:column;gap:8px;font-size:var(--fs-texto,14px);color:#1E293B;line-height:1.5">'
             '<div>📄 <b>Paso 1:</b> Carga el informe de <b>Cuentas por Cobrar</b> y/o <b>Cuentas por Pagar</b> exportado desde SINCO ERP, generarlo con la fecha de corte de la migración. Para CxC, en el filtro "Tipo documento" no seleccionar ninguno.</div>'
             '<div>📂 <b>Paso 2:</b> Carga la <b>Plantilla de Saldos Iniciales</b> y/o la <b>Plantilla de Movimientos</b> (al menos una es obligatoria).</div>'
@@ -3059,7 +3059,7 @@ html,body,[class*="css"]{{font-family:'Inter','Segoe UI',sans-serif;font-size:va
             '<div>🔍 <b>Paso 5:</b> La plataforma validará tus plantillas y te presentará el diagnóstico completo.</div>'
             '<div>📤 <b>Paso 6:</b> Descarga el informe en <b>PDF</b> o <b>Excel</b> para compartirlo con tu equipo.</div>'
             '</div>'
-            '<div style="margin-top:14px;padding-top:12px;border-top:1px solid #BFDBFE;font-size:var(--fs-aux,12px);color:#4A7FB5;">'
+            '<div style="margin-top:14px;padding-top:12px;border-top:1px solid #BFDBFE;font-size:var(--fs-aux,12px);color:#1F639F;">'
             'ℹ️ <b>Fecha de corte:</b> Fecha del envío de saldos para la puesta en marcha &nbsp;·&nbsp; '
             '<b>Llave de cruce:</b> Cuenta Contable + NIT/RNC + Centro de Costos'
             '</div></div>',
@@ -3092,8 +3092,8 @@ html,body,[class*="css"]{{font-family:'Inter','Segoe UI',sans-serif;font-size:va
             _msg_inst = 'Carga al menos una plantilla contable (<b>Saldos Iniciales</b> o <b>Movimientos</b>) para continuar.'
         st.markdown(
             '<div style="background:linear-gradient(135deg,#EFF6FF,#DBEAFE);border:1px solid #BFDBFE;'
-            'border-left:6px solid #4A7FB5;border-radius:12px;padding:18px 22px;margin:12px 0">'
-            '<div style="font-size:var(--fs-texto,14px);font-weight:700;color:#1B3A6B;margin-bottom:6px">'
+            'border-left:6px solid #1F639F;border-radius:12px;padding:18px 22px;margin:12px 0">'
+            '<div style="font-size:var(--fs-texto,14px);font-weight:700;color:#0D4170;margin-bottom:6px">'
             '📥 ¡Vas muy bien! Sigue cargando tus archivos</div>'
             f'<div style="font-size:var(--fs-texto,14px);color:#374151;line-height:1.6;margin-bottom:10px">{_msg_inst} '
             'Este es tu avance:</div>'
@@ -3249,7 +3249,7 @@ html,body,[class*="css"]{{font-family:'Inter','Segoe UI',sans-serif;font-size:va
       </div>
     </div>"""),unsafe_allow_html=True)
             st.markdown(
-                '<div style="background:#EFF6FF;border-left:4px solid #1B3A6B;border-radius:6px;'
+                '<div style="background:#EFF6FF;border-left:4px solid #0D4170;border-radius:6px;'
                 'padding:10px 16px;margin:8px 0 12px 0;font-size:var(--fs-texto,14px);color:#1E293B">'
                 f'💡 <b>Recuerda:</b> No debe presentarse ninguna diferencia a nivel de Cuenta Contable, '
                 f'Tercero ({_nit_lbl_hdr}) y Centro de Costo entre el submódulo correspondiente y la contabilidad.'

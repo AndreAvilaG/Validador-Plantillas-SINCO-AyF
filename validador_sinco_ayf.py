@@ -160,9 +160,9 @@ if st.session_state.get('etapa_sel') is None:
     # Cubre toda la pantalla hasta que el panel de inicio se revela completo.
     if '_home_cargado' not in st.session_state:
         st.markdown("""
-        <div id="sinco-splash" style="position:fixed;inset:0;background:linear-gradient(135deg,#1B3A6B,#4A7FB5);
+        <div id="sinco-splash" style="position:fixed;inset:0;background:linear-gradient(135deg,#0D4170,#1F639F);
              z-index:999999;display:flex;align-items:center;justify-content:center;">
-          <div style="text-align:center;font-family:Inter,'Segoe UI',sans-serif;color:#FFFFFF;padding:0 24px;">
+          <div style="text-align:center;font-family:Roboto,'Segoe UI',sans-serif;color:#FFFFFF;padding:0 24px;">
             <img src="data:image/png;base64,@LOGO@" alt="Proyectos &amp; Servicio" style="width:300px;max-width:70vw;display:block;margin:0 auto 28px;">
             <div style="width:42px;height:42px;border:4px solid rgba(255,255,255,.25);border-top-color:#FFFFFF;
                  border-radius:50%;margin:0 auto 16px;animation:sincospin 0.9s linear infinite;"></div>
@@ -215,13 +215,13 @@ if _huella_visible:
     st.sidebar.caption(f"Versión del validador: {_huella_visible[:8]}")
 _ph_seguimiento = st.sidebar.empty()      # aquí se escribe, al final de la página, el estado del seguimiento (solo para consultores: dirección con ?seg=1)
 
-C_DARK   = "#1B3A6B"; C_MID = "#4A7FB5"; C_LIGHT = "#6B8FA8"
+C_DARK   = "#0D4170"; C_MID = "#1F639F"; C_LIGHT = "#728EA0"
 C_GREEN  = "#16A34A"; C_RED = "#DC2626"; C_ORANGE = "#D97706"
 C_BG     = "#EFF6FF"; C_GRAY = "#F8FAFC"
 C_YELLOW = "#CA8A04"; C_PURPLE = "#7C3AED"
 
 # Tipografía global (23-dic-2026): MISMO texto que consentimiento.TIPOGRAFIA_CSS (la pantalla de consentimiento se dibuja antes que este CSS); test_tipografia_variables_css lo verifica.
-_TIPOGRAFIA_CSS = '@import url(\'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap\');\n:root{--fuente:\'Inter\',\'Segoe UI\',sans-serif;--fs-pagina:24px;--fs-seccion:18px;--fs-tarjeta:16px;--fs-texto:14px;--fs-aux:12px;--lh-lectura:1.5;--fw-titulo:600;--fw-boton:500;--fw-texto:400;}\nhtml,body,[class*="css"],button,input,textarea,select{font-family:var(--fuente);}\nhtml,body,[class*="css"]{font-size:var(--fs-texto);line-height:var(--lh-lectura);}\n/* Textos de Streamlit que traen su propia fuente («Source Sans») o tamaño: se llevan a la escala (Inter; 14 px; botones en peso Medium). Los íconos (Material) no se tocan. */\n.stApp [data-testid="stMarkdownContainer"],.stApp [data-testid="stMarkdownContainer"] *:not(code):not(pre),.stApp [data-testid="stExpander"] summary *:not([data-testid="stIconMaterial"]),.stApp [data-testid="stAlert"] *:not(code),\n.stApp .stButton button *:not([data-testid="stIconMaterial"]),.stApp [data-testid="stDownloadButton"] button *:not([data-testid="stIconMaterial"]),.stApp label *:not([data-testid="stIconMaterial"]){font-family:var(--fuente)!important;}\n.stApp [data-testid="stExpander"] summary p,.stApp .stButton button p,.stApp [data-testid="stDownloadButton"] button p,.stApp [data-testid="stCheckbox"] label p{font-size:var(--fs-texto);}\n.stApp .stButton button p,.stApp [data-testid="stDownloadButton"] button p{font-weight:var(--fw-boton);}\n'
+_TIPOGRAFIA_CSS = '@import url(\'https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap\');\n:root{--fuente:\'Roboto\',\'Segoe UI\',sans-serif;--fs-pagina:24px;--fs-seccion:18px;--fs-tarjeta:16px;--fs-texto:14px;--fs-aux:12px;--lh-lectura:1.5;--fw-titulo:600;--fw-boton:500;--fw-texto:400;}\nhtml,body,[class*="css"],button,input,textarea,select{font-family:var(--fuente);}\nhtml,body,[class*="css"]{font-size:var(--fs-texto);line-height:var(--lh-lectura);}\n/* Textos de Streamlit que traen su propia fuente («Source Sans») o tamaño: se llevan a la escala (Roboto; 14 px; botones en peso Medium). Los íconos (Material) no se tocan. */\n.stApp [data-testid="stMarkdownContainer"],.stApp [data-testid="stMarkdownContainer"] *:not(code):not(pre),.stApp [data-testid="stExpander"] summary *:not([data-testid="stIconMaterial"]),.stApp [data-testid="stAlert"] *:not(code),\n.stApp .stButton button *:not([data-testid="stIconMaterial"]),.stApp [data-testid="stDownloadButton"] button *:not([data-testid="stIconMaterial"]),.stApp label *:not([data-testid="stIconMaterial"]){font-family:var(--fuente)!important;}\n.stApp [data-testid="stExpander"] summary p,.stApp .stButton button p,.stApp [data-testid="stDownloadButton"] button p,.stApp [data-testid="stCheckbox"] label p{font-size:var(--fs-texto);}\n.stApp .stButton button p,.stApp [data-testid="stDownloadButton"] button p{font-weight:var(--fw-boton);}\n'
 
 st.markdown(f"""<style>
 {_TIPOGRAFIA_CSS}
@@ -235,9 +235,9 @@ div.st-key-ada_guia_js,div:has(> div.st-key-ada_guia_js){{display:none!important
 [data-testid="stForm"] [data-testid="InputInstructions"] span::after{{content:"Presiona Enter para enviar";}}
 div[class*="st-key-card_e"] [data-testid="InputInstructions"] span::after{{content:"Presiona Enter para ingresar";}}
 .stApp:has([data-stale="true"]) .ada-proceso{{display:flex;position:fixed;inset:0;z-index:999999;align-items:center;justify-content:center;background:rgba(15,23,42,0.45);animation:ada-proceso-entra .2s ease .4s both;}}
-.ada-proceso-tarjeta{{background:#FFFFFF;border-radius:16px;box-shadow:0 12px 40px rgba(15,23,42,0.22);padding:32px 40px;width:min(92vw,420px);box-sizing:border-box;text-align:center;font-family:var(--fuente,Inter,Segoe UI,sans-serif);}}
-.ada-proceso-spinner{{width:48px;height:48px;margin:0 auto 20px auto;border:4px solid #E2E8F0;border-top-color:#1B3A6B;border-radius:50%;animation:ada-proceso-gira 0.9s linear infinite;}}
-.ada-proceso-titulo{{font-size:var(--fs-seccion,18px);font-weight:var(--fw-titulo,600);color:#1B3A6B;line-height:1.3;margin-bottom:8px;}}
+.ada-proceso-tarjeta{{background:#FFFFFF;border-radius:16px;box-shadow:0 12px 40px rgba(15,23,42,0.22);padding:32px 40px;width:min(92vw,420px);box-sizing:border-box;text-align:center;font-family:var(--fuente,Roboto,Segoe UI,sans-serif);}}
+.ada-proceso-spinner{{width:48px;height:48px;margin:0 auto 20px auto;border:4px solid #E2E8F0;border-top-color:#0D4170;border-radius:50%;animation:ada-proceso-gira 0.9s linear infinite;}}
+.ada-proceso-titulo{{font-size:var(--fs-seccion,18px);font-weight:var(--fw-titulo,600);color:#0D4170;line-height:1.3;margin-bottom:8px;}}
 .ada-proceso-desc{{font-size:var(--fs-texto,14px);color:#475569;line-height:var(--lh-lectura,1.5);margin-bottom:6px;}}
 .ada-proceso-sec{{font-size:var(--fs-aux,12px);color:#64748B;line-height:var(--lh-lectura,1.5);}}
 @keyframes ada-proceso-gira{{to{{transform:rotate(360deg);}}}}
@@ -247,20 +247,20 @@ div[class*="st-key-card_e"] [data-testid="InputInstructions"] span::after{{conte
 [data-testid="stAppViewBlockContainer"]{{padding-top:1rem!important;}}
 [data-testid="stSidebar"]{{background:{C_DARK}!important;}}
 [data-testid="stSidebar"] *{{color:white!important;}}
-[data-testid="stSidebar"] p,[data-testid="stSidebar"] div,[data-testid="stSidebar"] label,[data-testid="stSidebar"] input,[data-testid="stSidebar"] button,[data-testid="stSidebar"] a,[data-testid="stSidebar"] h1,[data-testid="stSidebar"] h2,[data-testid="stSidebar"] h3,[data-testid="stSidebar"] h4,[data-testid="stSidebar"] small{{font-family:'Inter','Segoe UI',sans-serif!important;}}
+[data-testid="stSidebar"] p,[data-testid="stSidebar"] div,[data-testid="stSidebar"] label,[data-testid="stSidebar"] input,[data-testid="stSidebar"] button,[data-testid="stSidebar"] a,[data-testid="stSidebar"] h1,[data-testid="stSidebar"] h2,[data-testid="stSidebar"] h3,[data-testid="stSidebar"] h4,[data-testid="stSidebar"] small{{font-family:'Roboto','Segoe UI',sans-serif!important;}}
 [data-testid="stSidebar"] label{{color:white!important;font-weight:600;font-size:var(--fs-texto,14px);line-height:1.5;}}
 /* Botón «Nueva Consulta» del menú (Etapas 1 a 3): mismo aspecto que el de la Etapa 4 (azul oscuro, borde azul medio, letra blanca en negrita).
    Sin esto Streamlit lo dibuja con fondo blanco y la letra blanca del menú, y el texto no se ve. Solo este botón: "Volver al inicio" sigue rojo. */
 div.st-key-nueva_consulta_sb button,div.st-key-nueva_consulta_sb button:link,div.st-key-nueva_consulta_sb button:visited,div.st-key-nueva_consulta_sb button:active{{
-  background-color:#4A7FB5!important;color:white!important;border:2px solid white!important;font-weight:700!important;box-shadow:none!important;}}
-div.st-key-nueva_consulta_sb button:hover{{background-color:#4A7FB5!important;border-color:white!important;color:white!important;}}
+  background-color:#1F639F!important;color:white!important;border:2px solid white!important;font-weight:700!important;box-shadow:none!important;}}
+div.st-key-nueva_consulta_sb button:hover{{background-color:#1F639F!important;border-color:white!important;color:white!important;}}
 div.st-key-nueva_consulta_sb button p{{color:white!important;}}
-/* Barra de desplazamiento del menú azul: indicador azul grisáceo sobre un riel un poco más oscuro que el fondo (#1B3A6B). Discreta pero visible (contraste 4,6:1 contra el riel); el color por defecto del navegador casi no se ve sobre este fondo */
-[data-testid="stSidebar"],[data-testid="stSidebar"] *{{scrollbar-color:#7E96B8 #142C54;scrollbar-width:auto;}}
+/* Barra de desplazamiento del menú azul: indicador azul grisáceo sobre un riel un poco más oscuro que el fondo (#0D4170). Discreta pero visible (contraste 4,6:1 contra el riel); el color por defecto del navegador casi no se ve sobre este fondo */
+[data-testid="stSidebar"],[data-testid="stSidebar"] *{{scrollbar-color:#7E96B8 #0A3358;scrollbar-width:auto;}}
 @supports not (scrollbar-color:auto){{
-  [data-testid="stSidebar"]::-webkit-scrollbar,[data-testid="stSidebar"] *::-webkit-scrollbar{{width:14px;height:14px;background:#142C54;}}
-  [data-testid="stSidebar"]::-webkit-scrollbar-track,[data-testid="stSidebar"] *::-webkit-scrollbar-track{{background:#142C54;}}
-  [data-testid="stSidebar"]::-webkit-scrollbar-thumb,[data-testid="stSidebar"] *::-webkit-scrollbar-thumb{{background:#7E96B8;border-radius:8px;border:2px solid #142C54;}}
+  [data-testid="stSidebar"]::-webkit-scrollbar,[data-testid="stSidebar"] *::-webkit-scrollbar{{width:14px;height:14px;background:#0A3358;}}
+  [data-testid="stSidebar"]::-webkit-scrollbar-track,[data-testid="stSidebar"] *::-webkit-scrollbar-track{{background:#0A3358;}}
+  [data-testid="stSidebar"]::-webkit-scrollbar-thumb,[data-testid="stSidebar"] *::-webkit-scrollbar-thumb{{background:#7E96B8;border-radius:8px;border:2px solid #0A3358;}}
   [data-testid="stSidebar"]::-webkit-scrollbar-thumb:hover,[data-testid="stSidebar"] *::-webkit-scrollbar-thumb:hover{{background:#9AB0CF;}}
 }}
 [data-testid="stSidebar"] .stFileUploader{{background:transparent!important;border:none!important;padding:0!important;margin-bottom:12px!important;}}
@@ -272,7 +272,7 @@ div.st-key-nueva_consulta_sb button p{{color:white!important;}}
     cursor:pointer!important;transition:all 0.2s ease!important;padding:0 14px!important;}}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzone"]:hover,[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzone"].ada-arrastrando{{
     background:#DBEAFE!important;border-color:#315E92!important;box-shadow:none!important;}}
-[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzone"]:focus-visible,[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzone"]:focus-within{{outline:3px solid #4A7FB5!important;outline-offset:2px!important;}}
+[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzone"]:focus-visible,[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzone"]:focus-within{{outline:3px solid #1F639F!important;outline-offset:2px!important;}}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"] span{{
     color:{C_DARK}!important;font-size:var(--fs-texto,14px)!important;font-weight:700!important;}}
 /* «Subir archivo» centrado en el recuadro (igual que en la Etapa 4): el contenedor del ícono y el texto se centra, antes quedaba hacia la izquierda */
@@ -280,11 +280,11 @@ div.st-key-nueva_consulta_sb button p{{color:white!important;}}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"] div{{display:flex!important;align-items:center!important;gap:8px!important;}}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"] small{{display:none!important;}}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"] span{{font-size:0!important;}}
-[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"] span::before{{content:"";display:inline-block;width:20px;height:20px;margin-right:8px;vertical-align:middle;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%231B3A6B' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 16V4'/%3E%3Cpath d='m7 9 5-5 5 5'/%3E%3Cpath d='M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3'/%3E%3C/svg%3E") center/contain no-repeat;}}
+[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"] span::before{{content:"";display:inline-block;width:20px;height:20px;margin-right:8px;vertical-align:middle;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%230D4170' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 16V4'/%3E%3Cpath d='m7 9 5-5 5 5'/%3E%3Cpath d='M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3'/%3E%3C/svg%3E") center/contain no-repeat;}}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"] span::after{{content:"Subir archivo";font-size:var(--fs-texto,14px);font-weight:700;color:{C_DARK};vertical-align:middle;}}
 /* Carga por clic o arrastrando (30-dic-2026): ícono a la izquierda; «Arrastra o sube tu archivo» y, debajo, «Formato .xlsx». El cargador sigue siendo el nativo de Streamlit */
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"]{{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:10px!important;width:100%!important;}}
-[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"]::before{{content:"";flex:0 0 22px;width:22px;height:22px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 24 24' fill='none' stroke='%231B3A6B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 16V4'/%3E%3Cpath d='m7 9 5-5 5 5'/%3E%3Cpath d='M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3'/%3E%3C/svg%3E") center/contain no-repeat;}}
+[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"]::before{{content:"";flex:0 0 22px;width:22px;height:22px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 24 24' fill='none' stroke='%230D4170' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 16V4'/%3E%3Cpath d='m7 9 5-5 5 5'/%3E%3Cpath d='M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3'/%3E%3C/svg%3E") center/contain no-repeat;}}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"] div{{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:0!important;}}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"] span{{font-size:0!important;line-height:1.25!important;}}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"] span::before{{content:"Arrastra o sube tu archivo"!important;display:block!important;font-size:var(--fs-texto,14px);font-weight:700;color:{C_DARK};margin:0!important;width:auto!important;height:auto!important;background:none!important;}}
@@ -313,7 +313,7 @@ div.st-key-nueva_consulta_sb button p{{color:white!important;}}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileChip"] > div:nth-child(2) > div:last-child{{display:flex!important;align-items:center!important;gap:4px!important;font-size:var(--fs-aux,12px)!important;font-weight:400!important;line-height:1.2!important;color:#6B7280!important;background:transparent!important;white-space:nowrap!important;}}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileChip"] > div:nth-child(2) > div:last-child::before{{content:"✔ Archivo cargado ·";color:#15803D!important;font-weight:500;}}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileChipDeleteBtn"]{{flex:0 0 auto!important;margin-left:auto!important;display:flex!important;position:relative!important;}}
-[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzone"]:has([data-testid="stFileChip"]):hover{{background:white!important;border-color:#4A7FB5!important;}}
+[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzone"]:has([data-testid="stFileChip"]):hover{{background:white!important;border-color:#1F639F!important;}}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzone"] [data-testid="stFileChipDeleteBtn"] button{{display:inline-flex!important;align-items:center;justify-content:center;position:relative;width:28px!important;height:28px!important;min-width:28px!important;padding:0!important;border-radius:8px!important;background:transparent!important;border:none!important;cursor:pointer!important;}}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileChipDeleteBtn"] button svg{{fill:#9CA3AF!important;color:#9CA3AF!important;width:18px!important;height:18px!important;}}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileChipDeleteBtn"] button:hover{{background:#FEE2E2!important;}}
@@ -321,11 +321,11 @@ div.st-key-nueva_consulta_sb button p{{color:white!important;}}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileChipDeleteBtn"]:hover::after{{content:"Eliminar archivo";position:absolute;top:50%;right:calc(100% + 6px);transform:translateY(-50%);background:#1F2937;color:#fff;font-size:var(--fs-aux,12px);font-weight:500;line-height:1;padding:5px 8px;border-radius:6px;white-space:nowrap;z-index:50;pointer-events:none;}}
 /* Las alertas de «Revisa la plantilla…» tienen fondo claro: la regla que pone todo el menú lateral en blanco las dejaba ilegibles (texto blanco sobre rosado) */
 [data-testid="stSidebar"] .alerta-plantilla,[data-testid="stSidebar"] .alerta-plantilla *{{color:#7F1D1D!important;}}
-[data-testid="stSidebar"] [data-testid="stExpander"] details{{background:#1E3A5F!important;border:1px solid #2D4F73!important;border-radius:10px!important;}}
-[data-testid="stSidebar"] [data-testid="stExpander"] summary{{background:#16314F!important;border-radius:10px!important;}}
+[data-testid="stSidebar"] [data-testid="stExpander"] details{{background:#164E80!important;border:1px solid #2B6191!important;border-radius:10px!important;}}
+[data-testid="stSidebar"] [data-testid="stExpander"] summary{{background:#0A3358!important;border-radius:10px!important;}}
 [data-testid="stSidebar"] [data-testid="stExpander"] summary *{{color:white!important;fill:white!important;}}
 [data-testid="stSidebar"] [data-testid="stExpander"] summary p{{font-weight:700!important;}}
-[data-testid="stSidebar"] [data-testid="stExpander"] [data-testid="stExpanderDetails"]{{background:#1E3A5F!important;border-radius:0 0 10px 10px!important;padding-top:8px!important;}}
+[data-testid="stSidebar"] [data-testid="stExpander"] [data-testid="stExpanderDetails"]{{background:#164E80!important;border-radius:0 0 10px 10px!important;padding-top:8px!important;}}
 [data-testid="stSidebar"] label[data-baseweb="checkbox"] > span:first-child{{
     border-radius:6px!important;width:20px!important;height:20px!important;}}
 [data-testid="stSidebar"] input{{color:#1E293B!important;background:white!important;}}
@@ -336,9 +336,9 @@ div.st-key-nueva_consulta_sb button p{{color:white!important;}}
 [data-testid="stSidebar"] h3{{color:#93C5FD!important;font-size:var(--fs-aux,12px)!important;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:6px!important;}}
 [data-testid="stSidebar"] .stCheckbox label{{color:white!important;font-size:var(--fs-texto,14px)!important;}}
 [data-testid="stSidebar"] .stSelectbox label{{color:white!important;}}
-.header-box{{background:linear-gradient(135deg,{C_DARK} 0%,{C_MID} 100%);padding:14px 28px;border-radius:14px;margin-bottom:18px;display:flex;align-items:center;gap:28px;box-shadow:0 4px 18px rgba(27,58,107,0.25);}}
-.header-box h1{{color:white;font-size:var(--fs-pagina,24px);font-weight:var(--fw-titulo,600);margin:0;font-family:Inter,Segoe UI,sans-serif;letter-spacing:-0.3px;}}
-.header-box p{{color:#BFDBFE;font-size:var(--fs-texto,14px);margin:5px 0 0 0;font-family:Inter,Segoe UI,sans-serif;}}
+.header-box{{background:linear-gradient(135deg,{C_DARK} 0%,{C_MID} 100%);padding:14px 28px;border-radius:14px;margin-bottom:18px;display:flex;align-items:center;gap:28px;box-shadow:0 4px 18px rgba(13,65,112,0.25);}}
+.header-box h1{{color:white;font-size:var(--fs-pagina,24px);font-weight:var(--fw-titulo,600);margin:0;font-family:Roboto,Segoe UI,sans-serif;letter-spacing:-0.3px;}}
+.header-box p{{color:#BFDBFE;font-size:var(--fs-texto,14px);margin:5px 0 0 0;font-family:Roboto,Segoe UI,sans-serif;}}
 .logo-divider{{width:1px;height:44px;background:rgba(255,255,255,0.25);margin:0 4px;}}
 .seccion{{font-size:var(--fs-tarjeta,16px);font-weight:700;color:{C_DARK};border-left:6px solid {C_MID};padding:12px 18px;background:{C_BG};border-radius:0 10px 10px 0;margin:28px 0 16px 0;box-shadow:0 2px 8px rgba(74,127,181,0.12);}}
 .card{{background:white;border-radius:12px;padding:18px 16px;box-shadow:0 2px 10px rgba(0,0,0,0.06);border-top:4px solid {C_MID};margin-bottom:12px;}}
@@ -361,7 +361,7 @@ div.st-key-nueva_consulta_sb button p{{color:white!important;}}
 .error-tag-general{{background:#FEF9C3;color:#CA8A04;border:1px solid #FDE047;border-radius:4px;padding:1px 7px;font-size:var(--fs-aux,12px);font-weight:700;}}
 .error-tag-revisar{{background:#FFF7ED;color:#C2410C;border:1px solid #FED7AA;border-radius:4px;padding:1px 7px;font-size:var(--fs-aux,12px);font-weight:700;}}
 .error-row{{background:white;border:1px solid #E2E8F0;border-radius:8px;padding:10px 14px;margin:4px 0;display:flex;gap:10px;align-items:flex-start;box-shadow:0 1px 4px rgba(0,0,0,0.05);}}
-.stDownloadButton>button{{background:linear-gradient(135deg,{C_DARK},{C_MID})!important;color:white!important;border:none!important;border-radius:10px!important;padding:12px 24px!important;font-weight:600!important;width:100%!important;font-size:var(--fs-texto,14px)!important;box-shadow:0 4px 14px rgba(27,58,107,0.3)!important;}}
+.stDownloadButton>button{{background:linear-gradient(135deg,{C_DARK},{C_MID})!important;color:white!important;border:none!important;border-radius:10px!important;padding:12px 24px!important;font-weight:600!important;width:100%!important;font-size:var(--fs-texto,14px)!important;box-shadow:0 4px 14px rgba(13,65,112,0.3)!important;}}
 .stDownloadButton>button[kind="secondary"]{{background:linear-gradient(135deg,{C_DARK},{C_MID})!important;color:white!important;}}
 button[kind="secondary"]{{background:white!important;}}
 [data-testid="stButton"] button[kind="secondary"]{{transition:all 0.2s!important;}}
@@ -3292,7 +3292,7 @@ def render_resultado(errores, nombre_libro, tipo, total_deb=None, total_cre=None
 
                 # Cabecera de tabla
                 _html_tabla = (
-                    '<div style="margin-top:8px;overflow-x:auto">'                    '<table style="width:100%;border-collapse:collapse;font-size:var(--fs-texto,14px);font-family:Inter,Segoe UI,sans-serif">'                    '<thead><tr style="background:#F1F5F9;color:#1E293B">'                    '<th style="padding:8px 12px;text-align:left;border-bottom:2px solid #E2E8F0;white-space:nowrap">Tipo de documento</th>'                    '<th style="padding:8px 12px;text-align:left;border-bottom:2px solid #E2E8F0;white-space:nowrap">Consecutivo</th>'                    '<th style="padding:8px 12px;text-align:left;border-bottom:2px solid #E2E8F0;white-space:nowrap">Fecha</th>'                    '<th style="padding:8px 12px;text-align:left;border-bottom:2px solid #E2E8F0;white-space:nowrap">Sucursal</th>'                    '<th style="padding:8px 12px;text-align:right;border-bottom:2px solid #E2E8F0;white-space:nowrap">Débitos</th>'                    '<th style="padding:8px 12px;text-align:right;border-bottom:2px solid #E2E8F0;white-space:nowrap">Créditos</th>'                    '<th style="padding:8px 12px;text-align:right;border-bottom:2px solid #E2E8F0;white-space:nowrap;color:#EA580C">Diferencia</th>'                    '</tr></thead><tbody>'
+                    '<div style="margin-top:8px;overflow-x:auto">'                    '<table style="width:100%;border-collapse:collapse;font-size:var(--fs-texto,14px);font-family:Roboto,Segoe UI,sans-serif">'                    '<thead><tr style="background:#F1F5F9;color:#1E293B">'                    '<th style="padding:8px 12px;text-align:left;border-bottom:2px solid #E2E8F0;white-space:nowrap">Tipo de documento</th>'                    '<th style="padding:8px 12px;text-align:left;border-bottom:2px solid #E2E8F0;white-space:nowrap">Consecutivo</th>'                    '<th style="padding:8px 12px;text-align:left;border-bottom:2px solid #E2E8F0;white-space:nowrap">Fecha</th>'                    '<th style="padding:8px 12px;text-align:left;border-bottom:2px solid #E2E8F0;white-space:nowrap">Sucursal</th>'                    '<th style="padding:8px 12px;text-align:right;border-bottom:2px solid #E2E8F0;white-space:nowrap">Débitos</th>'                    '<th style="padding:8px 12px;text-align:right;border-bottom:2px solid #E2E8F0;white-space:nowrap">Créditos</th>'                    '<th style="padding:8px 12px;text-align:right;border-bottom:2px solid #E2E8F0;white-space:nowrap;color:#EA580C">Diferencia</th>'                    '</tr></thead><tbody>'
                 )
                 for _i, (_tp, _cn, _fh, _su, _db, _cr, _df) in enumerate(_filas_tabla):
                     _bg = '#FFFFFF' if _i % 2 == 0 else '#F8FAFC'
@@ -3318,6 +3318,23 @@ def render_resultado(errores, nombre_libro, tipo, total_deb=None, total_cre=None
 
 
 def generar_pdf_inconsistencias(titulo_reporte, plantillas, nombre_cliente='', nit_cliente=''):
+    _F_R, _F_B, _F_I, _F_BI = 'Helvetica', 'Helvetica-Bold', 'Helvetica-Oblique', 'Helvetica-BoldOblique'
+    try:   # Roboto (brand book); si faltan los .ttf de la carpeta «fuentes», el PDF sigue en Helvetica
+        import os as _os
+        from reportlab.pdfbase import pdfmetrics as _pm
+        from reportlab.pdfbase.ttfonts import TTFont as _TTF
+        _dir_f = next(d for d in (_os.path.join(_os.path.dirname(_os.path.abspath(globals().get('__file__', 'x.py'))), 'fuentes'),
+                                  _os.path.join(_os.getcwd(), 'fuentes'), _os.path.join(_os.path.dirname(_os.getcwd()), 'fuentes'))
+                      if _os.path.isfile(_os.path.join(d, 'Roboto-Regular.ttf')))
+        _roboto = (('ADA-Roboto', 'Roboto-Regular.ttf'), ('ADA-Roboto-Bold', 'Roboto-Bold.ttf'),
+                   ('ADA-Roboto-Italic', 'Roboto-Italic.ttf'), ('ADA-Roboto-BoldItalic', 'Roboto-BoldItalic.ttf'))
+        for _n, _a in _roboto:
+            if _n not in _pm.getRegisteredFontNames():
+                _pm.registerFont(_TTF(_n, _os.path.join(_dir_f, _a)))
+        _pm.registerFontFamily('ADA-Roboto', normal='ADA-Roboto', bold='ADA-Roboto-Bold', italic='ADA-Roboto-Italic', boldItalic='ADA-Roboto-BoldItalic')
+        _F_R, _F_B, _F_I, _F_BI = 'ADA-Roboto', 'ADA-Roboto-Bold', 'ADA-Roboto-Italic', 'ADA-Roboto-BoldItalic'
+    except Exception:
+        pass
     """Genera el Reporte de Inconsistencias en PDF de lo que se esté revisando.
 
     titulo_reporte: lo que se está revisando, ej. 'Saldos Iniciales' o 'Plantillas Maestras: PUC, Terceros y C. Costos'.
@@ -3342,7 +3359,7 @@ def generar_pdf_inconsistencias(titulo_reporte, plantillas, nombre_cliente='', n
         from reportlab.lib.enums import TA_CENTER, TA_RIGHT, TA_LEFT
 
         # ── Paleta (dashboard ejecutivo) ──
-        _AZ_OSC  = _rc.HexColor('#193762'); _AZ_MED = _rc.HexColor('#315E92')       # paleta del reporte (30-dic-2026): títulos/tablas #193762
+        _AZ_OSC  = _rc.HexColor('#0D4170'); _AZ_MED = _rc.HexColor('#315E92')       # paleta del reporte (30-dic-2026): títulos/tablas #0D4170
         _AZ_GRIS = _rc.HexColor('#475569'); _AZ_BG  = _rc.HexColor('#EEF3FA')
         _AZ_LIN  = _rc.HexColor('#BFDBFE')
         _ROJO    = _rc.HexColor('#B91C1C'); _ROJO_BG = _rc.HexColor('#FEF2F2'); _ROJO_LIN = _rc.HexColor('#FECACA')
@@ -3385,44 +3402,44 @@ def generar_pdf_inconsistencias(titulo_reporte, plantillas, nombre_cliente='', n
 
         # ── Jerarquía tipográfica ──
         _S = {
-            'portada': ParagraphStyle('po', fontName='Helvetica-Bold', fontSize=22, leading=27, textColor=_BL, alignment=TA_CENTER),
-            'cli_nom': ParagraphStyle('cn', fontName='Helvetica-Bold', fontSize=16, textColor=_AZ_OSC, alignment=TA_CENTER, spaceAfter=4),
-            'cli_det': ParagraphStyle('cd', fontName='Helvetica', fontSize=10, textColor=_AZ_MED, alignment=TA_CENTER),
-            'kpi_l':   ParagraphStyle('kl', fontName='Helvetica-Bold', fontSize=7.5, textColor=_G_TXT, alignment=TA_CENTER),
-            'kpi_v':   ParagraphStyle('kv', fontName='Helvetica-Bold', fontSize=13, alignment=TA_CENTER),
-            'gen':     ParagraphStyle('gn', fontName='Helvetica-Oblique', fontSize=8, textColor=_G_TXT, alignment=TA_CENTER),
+            'portada': ParagraphStyle('po', fontName=_F_B, fontSize=22, leading=27, textColor=_BL, alignment=TA_CENTER),
+            'cli_nom': ParagraphStyle('cn', fontName=_F_B, fontSize=16, textColor=_AZ_OSC, alignment=TA_CENTER, spaceAfter=4),
+            'cli_det': ParagraphStyle('cd', fontName=_F_R, fontSize=10, textColor=_AZ_MED, alignment=TA_CENTER),
+            'kpi_l':   ParagraphStyle('kl', fontName=_F_B, fontSize=7.5, textColor=_G_TXT, alignment=TA_CENTER),
+            'kpi_v':   ParagraphStyle('kv', fontName=_F_B, fontSize=13, alignment=TA_CENTER),
+            'gen':     ParagraphStyle('gn', fontName=_F_I, fontSize=8, textColor=_G_TXT, alignment=TA_CENTER),
             # Títulos / subtítulos de sección
-            'seccion': ParagraphStyle('se', fontName='Helvetica-Bold', fontSize=12, textColor=_BL),
-            'sec_sub': ParagraphStyle('ss', fontName='Helvetica', fontSize=9, textColor=_AZ_GRIS, leading=13),
+            'seccion': ParagraphStyle('se', fontName=_F_B, fontSize=12, textColor=_BL),
+            'sec_sub': ParagraphStyle('ss', fontName=_F_R, fontSize=9, textColor=_AZ_GRIS, leading=13),
             # Resúmenes / notas
-            'resumen': ParagraphStyle('rs', fontName='Helvetica', fontSize=9.5, leading=14, textColor=_NEGRO),
-            'nota':    ParagraphStyle('nt', fontName='Helvetica-Oblique', fontSize=8, leading=11, textColor=_G_TXT),
-            'pie':     ParagraphStyle('pi', fontName='Helvetica-Oblique', fontSize=8, leading=12, textColor=_G_TXT, alignment=TA_CENTER),
+            'resumen': ParagraphStyle('rs', fontName=_F_R, fontSize=9.5, leading=14, textColor=_NEGRO),
+            'nota':    ParagraphStyle('nt', fontName=_F_I, fontSize=8, leading=11, textColor=_G_TXT),
+            'pie':     ParagraphStyle('pi', fontName=_F_I, fontSize=8, leading=12, textColor=_G_TXT, alignment=TA_CENTER),
             # Pasos (instrucciones)
-            'paso_n':  ParagraphStyle('pn', fontName='Helvetica-Bold', fontSize=12, textColor=_BL, alignment=TA_CENTER),
-            'paso_t':  ParagraphStyle('pt', fontName='Helvetica-Bold', fontSize=10, textColor=_AZ_OSC),
-            'paso_x':  ParagraphStyle('px', fontName='Helvetica', fontSize=10, leading=14, textColor=_NEGRO),
+            'paso_n':  ParagraphStyle('pn', fontName=_F_B, fontSize=12, textColor=_BL, alignment=TA_CENTER),
+            'paso_t':  ParagraphStyle('pt', fontName=_F_B, fontSize=10, textColor=_AZ_OSC),
+            'paso_x':  ParagraphStyle('px', fontName=_F_R, fontSize=10, leading=14, textColor=_NEGRO),
             # Plantilla (encabezado 2.N)
-            'tpl_tit': ParagraphStyle('tt', fontName='Helvetica-Bold', fontSize=13, textColor=_AZ_OSC),
-            'tpl_sub': ParagraphStyle('ts', fontName='Helvetica', fontSize=8.8, textColor=_G_TXT),
-            'ok':      ParagraphStyle('ok', fontName='Helvetica-Bold', fontSize=10, textColor=_VERDE),
+            'tpl_tit': ParagraphStyle('tt', fontName=_F_B, fontSize=13, textColor=_AZ_OSC),
+            'tpl_sub': ParagraphStyle('ts', fontName=_F_R, fontSize=8.8, textColor=_G_TXT),
+            'ok':      ParagraphStyle('ok', fontName=_F_B, fontSize=10, textColor=_VERDE),
             # Tarjeta de inconsistencia
-            'card_n':   ParagraphStyle('cnn', fontName='Helvetica-Bold', fontSize=9, textColor=_BL, alignment=TA_CENTER),
-            'card_tit': ParagraphStyle('ct', fontName='Helvetica-Bold', fontSize=11, textColor=_NEGRO, leading=13),
-            'card_cnt': ParagraphStyle('cc', fontName='Helvetica-Bold', fontSize=8, alignment=TA_RIGHT),
-            'card_dsc': ParagraphStyle('cd2', fontName='Helvetica', fontSize=9.5, textColor=_G_TXT, leading=12.5),
-            'chip':    ParagraphStyle('ch', fontName='Helvetica-Bold', fontSize=8.5, alignment=TA_CENTER),
+            'card_n':   ParagraphStyle('cnn', fontName=_F_B, fontSize=9, textColor=_BL, alignment=TA_CENTER),
+            'card_tit': ParagraphStyle('ct', fontName=_F_B, fontSize=11, textColor=_NEGRO, leading=13),
+            'card_cnt': ParagraphStyle('cc', fontName=_F_B, fontSize=8, alignment=TA_RIGHT),
+            'card_dsc': ParagraphStyle('cd2', fontName=_F_R, fontSize=9.5, textColor=_G_TXT, leading=12.5),
+            'chip':    ParagraphStyle('ch', fontName=_F_B, fontSize=8.5, alignment=TA_CENTER),
             # Tablas de datos
-            'th':      ParagraphStyle('th', fontName='Helvetica-Bold', fontSize=9, textColor=_BL, alignment=TA_LEFT),
-            'th_c':    ParagraphStyle('thc', fontName='Helvetica-Bold', fontSize=9, textColor=_BL, alignment=TA_CENTER),
-            'td':      ParagraphStyle('td', fontName='Helvetica', fontSize=9.5, leading=12.5, textColor=_NEGRO),
-            'td_c':    ParagraphStyle('tc', fontName='Helvetica-Bold', fontSize=9.5, textColor=_AZ_OSC, alignment=TA_CENTER),
-            'grp_val': ParagraphStyle('gv', fontName='Helvetica-Bold', fontSize=8.4, textColor=_NEGRO, alignment=TA_CENTER),
-            'grp_n':   ParagraphStyle('gk', fontName='Helvetica-Oblique', fontSize=9, textColor=_G_TXT),
-            'total':   ParagraphStyle('tt2', fontName='Helvetica', fontSize=9, textColor=_G_TXT, alignment=TA_RIGHT),
+            'th':      ParagraphStyle('th', fontName=_F_B, fontSize=9, textColor=_BL, alignment=TA_LEFT),
+            'th_c':    ParagraphStyle('thc', fontName=_F_B, fontSize=9, textColor=_BL, alignment=TA_CENTER),
+            'td':      ParagraphStyle('td', fontName=_F_R, fontSize=9.5, leading=12.5, textColor=_NEGRO),
+            'td_c':    ParagraphStyle('tc', fontName=_F_B, fontSize=9.5, textColor=_AZ_OSC, alignment=TA_CENTER),
+            'grp_val': ParagraphStyle('gv', fontName=_F_B, fontSize=8.4, textColor=_NEGRO, alignment=TA_CENTER),
+            'grp_n':   ParagraphStyle('gk', fontName=_F_I, fontSize=9, textColor=_G_TXT),
+            'total':   ParagraphStyle('tt2', fontName=_F_R, fontSize=9, textColor=_G_TXT, alignment=TA_RIGHT),
             # Caja de acción
-            'acc_hdr': ParagraphStyle('ah', fontName='Helvetica-Bold', fontSize=9.5, textColor=_VERDE),
-            'acc_txt': ParagraphStyle('at', fontName='Helvetica', fontSize=10, leading=14.5, textColor=_NEGRO),
+            'acc_hdr': ParagraphStyle('ah', fontName=_F_B, fontSize=9.5, textColor=_VERDE),
+            'acc_txt': ParagraphStyle('at', fontName=_F_R, fontSize=10, leading=14.5, textColor=_NEGRO),
         }
         # El color expresa el ESTADO (obligatoria = rojo; recomendación = ámbar), no la categoría: todas las categorías de corrección obligatoria usan el mismo rojo.
         def _pl(n, uno, varios):
@@ -3643,7 +3660,7 @@ def generar_pdf_inconsistencias(titulo_reporte, plantillas, nombre_cliente='', n
 
         # ── Barra de columna para agrupar recomendaciones (estilo ámbar) ──
         def _barra_columna_reco(col_label):
-            p = Paragraph(_limpiar(col_label), ParagraphStyle('colreco', fontName='Helvetica-Bold', fontSize=9.3, textColor=_BL))
+            p = Paragraph(_limpiar(col_label), ParagraphStyle('colreco', fontName=_F_B, fontSize=9.3, textColor=_BL))
             t = Table([[p]], colWidths=[_ANCHO])
             t.setStyle(TableStyle([('BACKGROUND', (0,0), (-1,-1), _AMBAR),
                                    ('TOPPADDING', (0,0), (-1,-1), 6), ('BOTTOMPADDING', (0,0), (-1,-1), 6),
@@ -3659,7 +3676,7 @@ def generar_pdf_inconsistencias(titulo_reporte, plantillas, nombre_cliente='', n
             # ahora se convierten los marcadores propios en negrilla/salto de línea.
             txt = txt.replace('¶', '<br/>')
             txt = _re.sub(r'§§(.*?)§§', r'<b>\1</b>', txt)
-            p_msg = Paragraph(txt, ParagraphStyle('rmsg', fontName='Helvetica', fontSize=8.5, leading=12, textColor=_rc.HexColor('#78350F')))
+            p_msg = Paragraph(txt, ParagraphStyle('rmsg', fontName=_F_R, fontSize=8.5, leading=12, textColor=_rc.HexColor('#78350F')))
             inner = Table([[p_msg]], colWidths=[_ANCHO - 0.34*inch])
             inner.setStyle(TableStyle([('LEFTPADDING',(0,0),(-1,-1),0), ('RIGHTPADDING',(0,0),(-1,-1),0),
                                        ('TOPPADDING',(0,0),(-1,-1),2), ('BOTTOMPADDING',(0,0),(-1,-1),2)]))
@@ -3686,15 +3703,15 @@ def generar_pdf_inconsistencias(titulo_reporte, plantillas, nombre_cliente='', n
             mostrados = _recortar_items(filas, _MAX_FILAS_GRUPO)
             elems = []
 
-            p_tit = Paragraph(_limpiar(titulo), ParagraphStyle('rgt', fontName='Helvetica-Bold', fontSize=9.5, textColor=_rc.HexColor('#78350F')))
+            p_tit = Paragraph(_limpiar(titulo), ParagraphStyle('rgt', fontName=_F_B, fontSize=9.5, textColor=_rc.HexColor('#78350F')))
             def _con_rotulo(t, rotulo):          # «Observación: …» / «Recomendación: …» con el rótulo en negrilla
                 t = _limpiar(t)
                 return f'<b>{rotulo}:</b>' + t[len(rotulo) + 1:] if t.startswith(rotulo + ':') else t
-            p_txt = Paragraph(_con_rotulo(texto, 'Observación'), ParagraphStyle('rgx', fontName='Helvetica', fontSize=8.5, leading=12, textColor=_rc.HexColor('#78350F')))
+            p_txt = Paragraph(_con_rotulo(texto, 'Observación'), ParagraphStyle('rgx', fontName=_F_R, fontSize=8.5, leading=12, textColor=_rc.HexColor('#78350F')))
             # Si el texto ya empieza con «Recomendación:» o «¿Qué debes hacer?» NO se antepone «Acción recomendada:» (salía repetido: «Acción recomendada: Recomendación: …»)
             _acc_txt = (_limpiar(accion) if str(accion).startswith('¿Qué debes hacer?') else _con_rotulo(accion, 'Recomendación') if str(accion).startswith('Recomendación:')
                         else f'<b>Acción recomendada:</b> {_limpiar(accion)}')
-            p_acc = Paragraph(_acc_txt, ParagraphStyle('rga', fontName='Helvetica', fontSize=8.5, leading=12, textColor=_rc.HexColor('#78350F')))
+            p_acc = Paragraph(_acc_txt, ParagraphStyle('rga', fontName=_F_R, fontSize=8.5, leading=12, textColor=_rc.HexColor('#78350F')))
             inner_head = Table([[p_tit], [p_txt], [p_acc]], colWidths=[_ANCHO - 0.34*inch])
             inner_head.setStyle(TableStyle([('LEFTPADDING',(0,0),(-1,-1),0), ('RIGHTPADDING',(0,0),(-1,-1),0),
                                             ('TOPPADDING',(0,0),(-1,-1),1), ('BOTTOMPADDING',(0,0),(0,0),2),
@@ -3712,7 +3729,7 @@ def generar_pdf_inconsistencias(titulo_reporte, plantillas, nombre_cliente='', n
                 return elems
 
             ncols = 3
-            val_style = ParagraphStyle('rgv', fontName='Helvetica', fontSize=7.8, leading=10, textColor=_rc.HexColor('#78350F'))
+            val_style = ParagraphStyle('rgv', fontName=_F_R, fontSize=7.8, leading=10, textColor=_rc.HexColor('#78350F'))
             rows = []
             _spans, _encab_rows = [], []
             if any(_es_encabezado_grupo(v) for v in mostrados):          # agrupado por maestra faltante: un renglón de encabezado por grupo y sus cuentas en 3 columnas
@@ -3723,7 +3740,7 @@ def generar_pdf_inconsistencias(titulo_reporte, plantillas, nombre_cliente='', n
                         _grupos.append(_act)
                     else:
                         _act[1].append(v)
-                head_style = ParagraphStyle('rgh', fontName='Helvetica-Bold', fontSize=8.2, leading=10.5, textColor=_rc.HexColor('#78350F'))
+                head_style = ParagraphStyle('rgh', fontName=_F_B, fontSize=8.2, leading=10.5, textColor=_rc.HexColor('#78350F'))
                 for _enc, _cuentas in _grupos:
                     _encab_rows.append(len(rows)); _spans.append(len(rows))
                     rows.append([Paragraph(_limpiar(_enc), head_style), '', ''])
@@ -3755,7 +3772,7 @@ def generar_pdf_inconsistencias(titulo_reporte, plantillas, nombre_cliente='', n
             if _n_registros(filas) > _MAX_FILAS_GRUPO:
                 elems.append(Paragraph(
                     f"… y {_pl(_n_registros(filas) - _MAX_FILAS_GRUPO, 'cuenta más', 'cuentas más')}. Descarga la plantilla marcada para verlas todas.",
-                    ParagraphStyle('rgn', fontName='Helvetica-Oblique', fontSize=7.5, textColor=_rc.HexColor('#92400E'), spaceBefore=3)))
+                    ParagraphStyle('rgn', fontName=_F_I, fontSize=7.5, textColor=_rc.HexColor('#92400E'), spaceBefore=3)))
             return elems
 
         # ── Tarjeta de inconsistencia: encabezado ──
@@ -3809,7 +3826,7 @@ def generar_pdf_inconsistencias(titulo_reporte, plantillas, nombre_cliente='', n
                                          ('VALIGN',(0,0),(0,0),'TOP'), ('TOPPADDING',(0,0),(0,0),2.5)]))
                 cuerpo.append(_fl)
             for r in b.get('rutas', []):
-                cuerpo.append(Paragraph(f"<font color='#4A7FB5'>&#128205;</font>&nbsp;&nbsp;{_limpiar(r)}",
+                cuerpo.append(Paragraph(f"<font color='#1F639F'>&#128205;</font>&nbsp;&nbsp;{_limpiar(r)}",
                                         ParagraphStyle('ru', parent=_S['acc_txt'], fontSize=8.3, textColor=_AZ_MED)))
             inner = Table([[c] for c in cuerpo], colWidths=[_ANCHO - 0.44*inch])
             inner.setStyle(TableStyle([('LEFTPADDING',(0,0),(-1,-1),0), ('RIGHTPADDING',(0,0),(-1,-1),0),
@@ -3854,7 +3871,7 @@ def generar_pdf_inconsistencias(titulo_reporte, plantillas, nombre_cliente='', n
         def _bloque_docs(b):
             elems = [Spacer(1, 7)]
             _der  = ParagraphStyle('tdr', parent=_S['td_c'], alignment=TA_RIGHT)
-            _dif  = ParagraphStyle('tdd', parent=_S['td_c'], alignment=TA_RIGHT, fontName='Helvetica-Bold',
+            _dif  = ParagraphStyle('tdd', parent=_S['td_c'], alignment=TA_RIGHT, fontName=_F_B,
                                    textColor=_rc.HexColor('#EA580C'))
             _v = lambda x: _limpiar(x) if str(x).strip() not in ('', 'nan', 'None') else '—'
             filas = [[Paragraph(h, _S['th_c']) for h in
@@ -3890,8 +3907,8 @@ def generar_pdf_inconsistencias(titulo_reporte, plantillas, nombre_cliente='', n
                     _act = (str(v)[1:], []); _grupos.append(_act)
                 else:
                     _act[1].append(v)
-            enc_style = ParagraphStyle('mgh', fontName='Helvetica-Bold', fontSize=8.2, leading=10.5, textColor=_AZ_OSC)
-            val_style = ParagraphStyle('mgv', fontName='Helvetica', fontSize=7.8, leading=10, textColor=_rc.HexColor('#374151'))
+            enc_style = ParagraphStyle('mgh', fontName=_F_B, fontSize=8.2, leading=10.5, textColor=_AZ_OSC)
+            val_style = ParagraphStyle('mgv', fontName=_F_R, fontSize=7.8, leading=10, textColor=_rc.HexColor('#374151'))
             rows, spans = [], []
             for _enc, _cuentas in _grupos:
                 spans.append(len(rows)); rows.append([Paragraph(_limpiar(_enc), enc_style), '', ''])
@@ -3919,7 +3936,7 @@ def generar_pdf_inconsistencias(titulo_reporte, plantillas, nombre_cliente='', n
             if max_len > 42:
                 # Valores tipo texto largo (no chips cortos): una sola columna, alineada a la izquierda
                 ncols = 1
-                val_style = ParagraphStyle('gvl', parent=_S['grp_val'], alignment=TA_LEFT, fontName='Helvetica')
+                val_style = ParagraphStyle('gvl', parent=_S['grp_val'], alignment=TA_LEFT, fontName=_F_R)
                 align_datos = 'LEFT'
             else:
                 # Ancho de columna necesario según el valor más largo (en pulgadas), con topes razonables
@@ -3965,17 +3982,17 @@ def generar_pdf_inconsistencias(titulo_reporte, plantillas, nombre_cliente='', n
             canvas.rect(0, H - 52, W, 52, fill=1, stroke=0)
             canvas.setStrokeColor(_AZ_MED); canvas.setLineWidth(2)
             canvas.line(108, H - 44, 108, H - 12)
-            canvas.setFillColor(_BL); canvas.setFont('Helvetica-Bold', 9)
+            canvas.setFillColor(_BL); canvas.setFont(_F_B, 9)
             canvas.drawString(116, H - 24, f'Reporte de Inconsistencias — {titulo_reporte}')
-            canvas.setFont('Helvetica', 7.5); canvas.setFillColor(_AZ_LIN)
+            canvas.setFont(_F_R, 7.5); canvas.setFillColor(_AZ_LIN)
             canvas.drawString(116, H - 36, _linea_cli)
             canvas.setFillColor(_G_CLARO)
             canvas.rect(0, 0, W, 32, fill=1, stroke=0)
             canvas.setStrokeColor(_G_LIN); canvas.setLineWidth(0.5)
             canvas.line(0, 32, W, 32)
-            canvas.setFillColor(_G_TXT); canvas.setFont('Helvetica', 7)
+            canvas.setFillColor(_G_TXT); canvas.setFont(_F_R, 7)
             canvas.drawString(54, 13, f'Generado: {_generado}  |  SINCO A&F — Documento confidencial')
-            canvas.setFont('Helvetica-Bold', 7); canvas.setFillColor(_AZ_OSC)
+            canvas.setFont(_F_B, 7); canvas.setFillColor(_AZ_OSC)
             canvas.drawRightString(W - 54, 13, f'Página {docu.page}')
             canvas.restoreState()
 
@@ -4050,9 +4067,9 @@ def generar_pdf_inconsistencias(titulo_reporte, plantillas, nombre_cliente='', n
                 (_miles(len(analisis)), 'plantilla evaluada' if len(analisis) == 1 else 'plantillas evaluadas', _AZ_OSC, _AZ_BG),
                 (_estado, 'estado general', _est_col, _est_bg)]
         _anc_i = _ANCHO / len(_ind)
-        _fila_i = [[Paragraph(v, ParagraphStyle('iv', fontName='Helvetica-Bold', fontSize=(13 if i == 4 else 21), leading=(16 if i == 4 else 25), textColor=c, alignment=TA_CENTER))
+        _fila_i = [[Paragraph(v, ParagraphStyle('iv', fontName=_F_B, fontSize=(13 if i == 4 else 21), leading=(16 if i == 4 else 25), textColor=c, alignment=TA_CENTER))
                     for i, (v, _l, c, _b) in enumerate(_ind)],
-                   [Paragraph(l, ParagraphStyle('il', fontName='Helvetica', fontSize=9, leading=11, textColor=c, alignment=TA_CENTER)) for (_v, l, c, _b) in _ind]]
+                   [Paragraph(l, ParagraphStyle('il', fontName=_F_R, fontSize=9, leading=11, textColor=c, alignment=TA_CENTER)) for (_v, l, c, _b) in _ind]]
         _tab_i = Table(_fila_i, colWidths=[_anc_i]*len(_ind))
         _est_i = [('INNERGRID', (0,0), (-1,-1), 1.5, _BL), ('VALIGN', (0,0), (-1,-1), 'MIDDLE'),
                   ('TOPPADDING', (0,0), (-1,0), 10), ('BOTTOMPADDING', (0,0), (-1,0), 1), ('TOPPADDING', (0,1), (-1,1), 1), ('BOTTOMPADDING', (0,1), (-1,1), 10)]
@@ -4119,7 +4136,7 @@ def generar_pdf_inconsistencias(titulo_reporte, plantillas, nombre_cliente='', n
                                  ('BOX', (0,0), (-1,-1), 0.6, _AZ_LIN),
                                  ('BACKGROUND', (0,0), (-1,-1), _G_CLARO),
                                  ('ROUNDEDCORNERS', [6,6,6,6])]))
-        story.append(Paragraph('Categorías', ParagraphStyle('catl', fontName='Helvetica-Bold', fontSize=8.3, textColor=_AZ_GRIS, spaceAfter=4)))
+        story.append(Paragraph('Categorías', ParagraphStyle('catl', fontName=_F_B, fontSize=8.3, textColor=_AZ_GRIS, spaceAfter=4)))
         story.append(ley)
         story.append(PageBreak())
 
@@ -4164,7 +4181,7 @@ def generar_pdf_inconsistencias(titulo_reporte, plantillas, nombre_cliente='', n
                     story.append(el)
                 story.append(Spacer(1, 16))
             if recos:
-                story.append(Paragraph('Recomendaciones', ParagraphStyle('recl', fontName='Helvetica-Bold', fontSize=10.5, textColor=_AMBAR, spaceAfter=8)))
+                story.append(Paragraph('Recomendaciones', ParagraphStyle('recl', fontName=_F_B, fontSize=10.5, textColor=_AMBAR, spaceAfter=8)))
                 for campo, mensajes in recos:
                     _col_label_reco = 'No. Identificación' if campo == 'NIT' else _limpiar(campo)
                     grupo_reco = [_barra_columna_reco(_col_label_reco), Spacer(1, 4)]
@@ -4514,7 +4531,7 @@ def exportar_plantilla_marcada(archivo_original, errores, nombre_libro):
             ws_err = wb.create_sheet('Inconsistencias')
             ws_err.append(['Fila', 'Columna', 'Categoría', 'Qué debe corregir'])
             from openpyxl.styles import PatternFill as PF
-            hdr_fill = PF(start_color="1B3A6B", end_color="1B3A6B", fill_type="solid")
+            hdr_fill = PF(start_color="0D4170", end_color="0D4170", fill_type="solid")
             hdr_font = Font(color="FFFFFF", bold=True)
             for cell in ws_err[1]:
                 cell.fill = hdr_fill
@@ -5084,7 +5101,7 @@ def _supera_limite_pantalla(n):
 
 def _html_vista_previa(mostrados, total):
     """Total de registros identificados + «Mostrando X de N» + aviso de dónde está el detalle completo."""
-    return (f'<div style="font-size:var(--fs-texto,14px);font-weight:600;color:#1B3A6B;margin-top:8px">{_miles(total)} registros identificados</div>'
+    return (f'<div style="font-size:var(--fs-texto,14px);font-weight:600;color:#0D4170;margin-top:8px">{_miles(total)} registros identificados</div>'
             f'<div style="font-size:var(--fs-texto,14px);color:#475569;margin-top:6px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:7px 10px">'
             f'ℹ️ Mostrando <b>{_miles(mostrados)}</b> de <b>{_miles(total)}</b> registros. El detalle completo está disponible en los informes de Excel y PDF.</div>')
 
@@ -5191,7 +5208,7 @@ def _render_tarjetas_inconsistencia(errs_col):
                 _lineas.append(f'<div style="font-size:var(--fs-texto,14px);color:#374151;margin-top:2px"><b>{_redactar_accion(_msg_p)}</b> → filas {_txt_p}' + (f' y {_miles(_oc_p)} más' if _oc_p else '') + f' ({_miles(len(_filas_p))})</div>')
             if len(_por_pendiente) > 12:
                 _lineas.append(f'<div style="font-size:var(--fs-aux,12px);color:#64748B;margin-top:2px">y {len(_por_pendiente) - 12} combinaciones más de campos pendientes</div>')
-            cuerpo += (f'<div style="font-size:var(--fs-texto,14px);font-weight:600;color:#1B3A6B;margin-top:6px">{_miles(sum(len(v) for v in _por_pendiente.values()))} registros afectados</div>' + ''.join(_lineas))
+            cuerpo += (f'<div style="font-size:var(--fs-texto,14px);font-weight:600;color:#0D4170;margin-top:6px">{_miles(sum(len(v) for v in _por_pendiente.values()))} registros afectados</div>' + ''.join(_lineas))
         if info_f.get('accion'):
             cuerpo += f'<div style="font-size:var(--fs-texto,14px);color:#374151;margin-top:2px">✏️ {info_f["accion"]}</div>'
         for _ruta in info_f.get('rutas', []):
@@ -5630,7 +5647,7 @@ def _html_cuentas_afectadas(items, es_mensaje, en_columnas=False):
     interminable — se usa para las listas largas detrás de "Ver cuentas"."""
     def _linea(item):
         if _es_encabezado_grupo(item):
-            return (f'<div style="font-size:var(--fs-texto,14px);font-weight:700;color:#1B3A6B;padding:8px 0 3px 0;border-bottom:1px solid #CBD5E1;margin-top:4px">'
+            return (f'<div style="font-size:var(--fs-texto,14px);font-weight:700;color:#0D4170;padding:8px 0 3px 0;border-bottom:1px solid #CBD5E1;margin-top:4px">'
                     f'{str(item)[1:]}</div>')
         if es_mensaje:
             # Mensaje completo (el contenido varía por cuenta, ej. una tarifa
@@ -6177,7 +6194,7 @@ def marcar_errores_excel(archivo_orig, errores, df_orig):
     FONT_ROJO = Font(color="CC0000", bold=True)
     AMARILLO = PatternFill(start_color="FFF2CC", end_color="FFF2CC", fill_type="solid")       # recomendaciones (no bloquean)
     FONT_AMARILLO = Font(color="7F6000", bold=True)
-    AZUL_HDR  = PatternFill(start_color="1B3A6B", end_color="1B3A6B", fill_type="solid")
+    AZUL_HDR  = PatternFill(start_color="0D4170", end_color="0D4170", fill_type="solid")
     FONT_BLANCO = Font(color="FFFFFF", bold=True)
     try:
         try:
@@ -8176,14 +8193,14 @@ def validar_centros_costos(df, CIUDADES_DEPTO, exigir_ubicacion_auxiliares=True)
 # ─────────────────────────────────────────────────────────────────────────────
 # RENDERIZADO DE RESULTADOS
 # ─────────────────────────────────────────────────────────────────────────────
-C_DARK = "#1B3A6B"; C_MID = "#4A7FB5"
+C_DARK = "#0D4170"; C_MID = "#1F639F"
 C_GREEN = "#16A34A"; C_RED = "#DC2626"; C_ORANGE = "#D97706"
 
 def _recomendacion_descripciones_puc():
     """Recomendación informativa (no bloquea) sobre descripciones de bancos y obligaciones."""
     st.markdown(
         '<div style="background:#EFF6FF;border:1px solid #BFDBFE;border-left:4px solid #2563EB;'
-        'border-radius:8px;padding:12px 16px;margin:8px 0 16px;font-size:var(--fs-texto,14px);color:#1E3A5F">'
+        'border-radius:8px;padding:12px 16px;margin:8px 0 16px;font-size:var(--fs-texto,14px);color:#164E80">'
         '💡 <b>Recomendación para tus cuentas auxiliares:</b> para que la información sea más clara al migrar, '
         'te sugerimos que las cuentas de <b>bancos</b> incluyan en la descripción el tipo de cuenta '
         '(ahorros o corriente) y los últimos 4 dígitos del número (ej. "Bancolombia Corriente 5276"); '
@@ -8409,7 +8426,7 @@ def render_resultado_etapa1(errores, nombre, archivo_orig=None, df_orig=None):
                 grupos_vistos.setdefault(g, []).append(e)
 
             for grupo, errs_grupo in grupos_vistos.items():
-                st.markdown(f'<div style="background:#1B3A6B;color:white;font-size:var(--fs-texto,14px);font-weight:700;padding:8px 14px;border-radius:8px;margin:12px 0 6px 0">{grupo}</div>', unsafe_allow_html=True)
+                st.markdown(f'<div style="background:#0D4170;color:white;font-size:var(--fs-texto,14px);font-weight:700;padding:8px 14px;border-radius:8px;margin:12px 0 6px 0">{grupo}</div>', unsafe_allow_html=True)
                 cols_grupo = sorted(set(e[1] for e in errs_grupo))
                 for col in cols_grupo:
                     errs_col = [e for e in errs_grupo if e[1] == col]
@@ -8648,7 +8665,7 @@ _CSS_MODAL_VIDEOS_E1 = """<style>
 @P { background:transparent !important; padding:0 !important; width:100% !important; }
 @P h2 { background:#FFFFFF !important; margin:0 !important; padding:18px 68px 16px 24px !important; border-bottom:1px solid #D5E0EE !important; }
 @P h2 p { display:flex !important; align-items:center !important; gap:12px !important; margin:0 !important; font-size:var(--fs-seccion,18px) !important; font-weight:700 !important;
-          color:#1B3A6B !important; line-height:1.25 !important; }
+          color:#0D4170 !important; line-height:1.25 !important; }
 @P h2 p::before { content:"🎬"; display:inline-flex; align-items:center; justify-content:center; flex:0 0 38px; width:38px; height:38px; font-size:var(--fs-seccion,18px);
                   background:#DBEAFE; border-radius:10px; }
 @P > button { color:#33527A !important; }
@@ -8666,27 +8683,27 @@ _CSS_MODAL_VIDEOS_E1 = """<style>
 @C [data-testid="stRadioOption"] > div > div:first-child { display:none !important; }
 @C [data-testid="stRadioOption"] p { margin:0 !important; font-size:var(--fs-texto,14px) !important; font-weight:600 !important; color:#33445E !important; line-height:1.25 !important; }
 @C [data-testid="stRadioOption"]:hover { background:#EAF1FB; border-color:#93B4DE; }
-@C [data-testid="stRadioOption"]:focus-within { outline:2px solid #4A7FB5; outline-offset:2px; }
-@C [data-testid="stRadioOption"][data-selected="true"] { background:#DBEAFE; border-color:#4A7FB5; box-shadow:0 0 0 1px #4A7FB5 inset; }
-@C [data-testid="stRadioOption"][data-selected="true"] p { color:#1B3A6B !important; font-weight:700 !important; }
-@C .v1-sec { display:flex; align-items:flex-start; gap:12px; font-size:var(--fs-tarjeta,16px); color:#1B3A6B; line-height:1.35; padding-bottom:14px; }
+@C [data-testid="stRadioOption"]:focus-within { outline:2px solid #1F639F; outline-offset:2px; }
+@C [data-testid="stRadioOption"][data-selected="true"] { background:#DBEAFE; border-color:#1F639F; box-shadow:0 0 0 1px #1F639F inset; }
+@C [data-testid="stRadioOption"][data-selected="true"] p { color:#0D4170 !important; font-weight:700 !important; }
+@C .v1-sec { display:flex; align-items:flex-start; gap:12px; font-size:var(--fs-tarjeta,16px); color:#0D4170; line-height:1.35; padding-bottom:14px; }
 @C .v1-n { display:inline-flex; align-items:center; justify-content:center; flex:0 0 28px; width:28px; height:28px; border-radius:14px; background:#2A64B0; color:#FFFFFF; font-weight:700; font-size:var(--fs-texto,14px); }
 @C .v1-sub { color:#506078; font-weight:400; font-size:var(--fs-texto,14px); }
 @C .rec-card { background:#FFFFFF; border:1px solid #D5E0EE; border-radius:14px; padding:16px 18px 10px; margin-bottom:14px; }
 @C .rec-intro { color:#334155; font-size:var(--fs-texto,14px); margin:0 0 8px; }
 @C .rec-lista { list-style:none; margin:0; padding:0; }
 @C .rec-lista li { display:flex; gap:10px; align-items:flex-start; color:#334155; font-size:var(--fs-texto,14px); line-height:1.45; padding:5px 0 7px; }
-@C .rec-lista li::before { content:"✓"; flex:0 0 20px; width:20px; height:20px; box-sizing:border-box; border:1.5px solid #4A7FB5; border-radius:50%; color:#4A7FB5; font-size:var(--fs-aux,12px); font-weight:700;
+@C .rec-lista li::before { content:"✓"; flex:0 0 20px; width:20px; height:20px; box-sizing:border-box; border:1.5px solid #1F639F; border-radius:50%; color:#1F639F; font-size:var(--fs-aux,12px); font-weight:700;
                            display:inline-flex; align-items:center; justify-content:center; margin-top:1px; }
 @C .rec-sinvideo { background:#E8EEF7; border:1px dashed #AFC1DA; border-radius:12px; padding:16px 20px; color:#506078; font-size:var(--fs-texto,14px); margin-bottom:14px; }
 @C [data-testid="stHorizontalBlock"] { gap:16px !important; }
 @C .st-key-rec_blanco, @C .st-key-rec_ejemplo { background:#FFFFFF; border:1px solid #D5E0EE; border-radius:14px; padding:14px 16px; gap:8px !important; height:100%; }
 @C .rec-arch { font-size:var(--fs-texto,14px); font-weight:600; color:#0F2744; line-height:1.3; word-break:break-all; padding-bottom:2px; }
 @C .rec-peso { font-size:var(--fs-texto,14px); color:#506078; padding-bottom:14px; }
-@C .st-key-dl_blanco button { background:#1B3A6B !important; border:none !important; border-radius:10px !important; padding:9px 14px !important; }
+@C .st-key-dl_blanco button { background:#0D4170 !important; border:none !important; border-radius:10px !important; padding:9px 14px !important; }
 @C .st-key-dl_blanco button p { color:#FFFFFF !important; font-weight:700 !important; font-size:var(--fs-texto,14px) !important; }
-@C .st-key-dl_ejemplo button { background:#FFFFFF !important; border:1px solid #4A7FB5 !important; border-radius:10px !important; padding:9px 14px !important; }
-@C .st-key-dl_ejemplo button p { color:#1B3A6B !important; font-weight:700 !important; font-size:var(--fs-texto,14px) !important; }
+@C .st-key-dl_ejemplo button { background:#FFFFFF !important; border:1px solid #1F639F !important; border-radius:10px !important; padding:9px 14px !important; }
+@C .st-key-dl_ejemplo button p { color:#0D4170 !important; font-weight:700 !important; font-size:var(--fs-texto,14px) !important; }
 @CP { flex:0 0 auto !important; background:#0B1B33; border-radius:14px; padding:10px; box-shadow:0 6px 18px rgba(11,27,51,.35); }
 @CP [data-testid="stElementContainer"] { height:auto !important; min-height:0 !important; flex:0 0 auto !important; }
 @CP iframe { display:block !important; width:100% !important; max-width:100% !important; height:auto !important; aspect-ratio:16/9; margin:0 auto; border:0 !important; border-radius:8px; }
@@ -8767,7 +8784,7 @@ def _boton_video_lateral(clave, key, texto='📘 Video, plantilla y ejemplo', et
         f'div.st-key-{key} button {{background:#FFFFFF!important;border:none!important;border-radius:8px!important;'
         f'box-shadow:0 1px 4px rgba(0,0,0,.25)!important;min-height:0!important;height:auto!important;padding:5px 10px!important}} '
         f'div.st-key-{key} button:hover {{background:#DBEAFE!important}} '
-        f'div.st-key-{key} button p {{color:#1B3A6B!important;font-weight:700!important;font-size:var(--fs-texto,14px)!important}}</style>',
+        f'div.st-key-{key} button p {{color:#0D4170!important;font-weight:700!important;font-size:var(--fs-texto,14px)!important}}</style>',
         unsafe_allow_html=True)
     if st.button(texto, key=key, width="stretch"):
         _modal_recursos(etapa, clave)
@@ -8783,8 +8800,8 @@ def _ayuda_video_plantilla(clave, key):
         f'<style>div.st-key-{key} {{margin:2px 0 10px 0!important}} '
         f'div.st-key-{key} button {{background:#EFF6FF!important;border:1px solid #93C5FD!important;border-radius:8px!important;'
         f'box-shadow:none!important;min-height:0!important;height:auto!important;padding:6px 14px!important}} '
-        f'div.st-key-{key} button:hover {{background:#DBEAFE!important;border-color:#4A7FB5!important}} '
-        f'div.st-key-{key} button p {{color:#1B3A6B!important;font-weight:700!important;font-size:var(--fs-texto,14px)!important}}'
+        f'div.st-key-{key} button:hover {{background:#DBEAFE!important;border-color:#1F639F!important}} '
+        f'div.st-key-{key} button p {{color:#0D4170!important;font-weight:700!important;font-size:var(--fs-texto,14px)!important}}'
         f'</style>',
         unsafe_allow_html=True
     )
@@ -9208,20 +9225,20 @@ if not etapa_sel:
     @media (max-width:700px) { div.st-key-btn_guia_modal { right:16px!important; } }
     div.st-key-btn_guia_modal button {
         background:#FFFFFF!important;
-        border:1px solid #1B3A6B!important;
-        color:#1B3A6B!important; font-size:var(--fs-texto,14px)!important; font-weight:600!important;
+        border:1px solid #0D4170!important;
+        color:#0D4170!important; font-size:var(--fs-texto,14px)!important; font-weight:600!important;
         padding:8px 18px!important; min-height:40px!important; height:40px!important;
         border-radius:12px!important; line-height:1.4!important;
         white-space:nowrap!important;
-        box-shadow:0 1px 2px rgba(27,58,107,0.08)!important;
+        box-shadow:0 1px 2px rgba(13,65,112,0.08)!important;
         transition:background-color 0.15s ease!important;
     }
     div.st-key-btn_guia_modal button:hover {
         background:#EFF6FF!important;
-        border:1px solid #1B3A6B!important;
-        color:#1B3A6B!important;
+        border:1px solid #0D4170!important;
+        color:#0D4170!important;
     }
-    div.st-key-btn_guia_modal button p { color:#1B3A6B!important; font-weight:600!important; }
+    div.st-key-btn_guia_modal button p { color:#0D4170!important; font-weight:600!important; }
     </style>
     """, unsafe_allow_html=True)
     if st.button('📖 Guia rapida', key='btn_guia_modal'):
@@ -9229,7 +9246,7 @@ if not etapa_sel:
 
     # Banner de bienvenida
     st.markdown(
-        f'<div style="background:linear-gradient(135deg,#1B3A6B,#4A7FB5);border-radius:16px;padding:20px 28px;margin-bottom:18px;position:relative">'
+        f'<div style="background:linear-gradient(135deg,#0D4170,#1F639F);border-radius:16px;padding:20px 28px;margin-bottom:18px;position:relative">'
         f'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">'
         f'<div style="display:flex;align-items:center;gap:12px">'
         f'<span style="font-size:var(--fs-pagina,24px)">👋</span>'
@@ -9256,7 +9273,7 @@ if not etapa_sel:
     div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] { display:flex!important;flex-direction:column!important;min-width:0!important;flex:1 1 0%!important; }
     div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] > div[data-testid="stVerticalBlock"] { flex:1!important; }
     div[class*="st-key-card_e"] { background:#FFFFFF!important;border:1px solid #E2E8F0!important;border-radius:16px!important;box-shadow:0 2px 12px rgba(0,0,0,0.06)!important;
-        padding:20px 22px 22px 22px!important;flex:1 1 auto!important;display:flex!important;flex-direction:column!important;gap:14px!important;font-family:var(--fuente,Inter,Segoe UI,sans-serif); }
+        padding:20px 22px 22px 22px!important;flex:1 1 auto!important;display:flex!important;flex-direction:column!important;gap:14px!important;font-family:var(--fuente,Roboto,Segoe UI,sans-serif); }
     div.st-key-card_e1 { border-top:3px solid #1D4ED8!important; } div.st-key-card_e2 { border-top:3px solid #16A34A!important; }
     div.st-key-card_e3 { border-top:3px solid #F59E0B!important; } div.st-key-card_e4 { border-top:3px solid #7C3AED!important; }
     div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] > div[data-testid="stVerticalBlock"] > div[data-testid="stLayoutWrapper"]:has([class*="st-key-card_e"]) { flex:1 1 auto!important;display:flex!important;flex-direction:column!important; }
@@ -9274,15 +9291,15 @@ if not etapa_sel:
     div[class*="st-key-card_e"] [data-testid="stWidgetLabel"] p { font-size:var(--fs-texto,14px)!important;font-weight:600!important;color:#334155!important; }
     div[class*="st-key-card_e"] div[data-baseweb="input"] { min-height:44px!important;border-radius:10px!important;background:#FFFFFF!important;border:1px solid #CBD5E1!important; }
     div[class*="st-key-card_e"] div[data-baseweb="base-input"] { background:#FFFFFF!important; }
-    div[class*="st-key-card_e"] input { font-family:var(--fuente,Inter,Segoe UI,sans-serif)!important;min-height:44px!important;font-size:var(--fs-tarjeta,16px)!important;background:#FFFFFF!important; }
-    div[class*="st-key-card_e"] div[data-baseweb="input"]:focus-within { border-color:#4A7FB5!important;box-shadow:0 0 0 3px rgba(74,127,181,0.2)!important; }
+    div[class*="st-key-card_e"] input { font-family:var(--fuente,Roboto,Segoe UI,sans-serif)!important;min-height:44px!important;font-size:var(--fs-tarjeta,16px)!important;background:#FFFFFF!important; }
+    div[class*="st-key-card_e"] div[data-baseweb="input"]:focus-within { border-color:#1F639F!important;box-shadow:0 0 0 3px rgba(74,127,181,0.2)!important; }
     div[class*="st-key-card_e"] [data-testid="stForm"] { border:none!important;padding:0!important; }
     div[class*="st-key-btn_ingresar_e"] button { color:white!important;border:none!important;font-weight:var(--fw-boton,500)!important;font-size:var(--fs-tarjeta,16px)!important;min-height:44px!important;border-radius:12px!important;
-        letter-spacing:0.2px!important;font-family:var(--fuente,Inter,Segoe UI,sans-serif)!important;transition:filter .15s ease,box-shadow .15s ease!important;background-color:#82A2B7!important; }   /* habilitado: azul del distintivo A&F */
-    div.st-key-btn_ingresar_e1 button { background-color:#1B3A6B!important; }                                                     /* Etapa 1 (sin código): color primario de la app */
+        letter-spacing:0.2px!important;font-family:var(--fuente,Roboto,Segoe UI,sans-serif)!important;transition:filter .15s ease,box-shadow .15s ease!important;background-color:#82A2B7!important; }   /* habilitado: azul del distintivo A&F */
+    div.st-key-btn_ingresar_e1 button { background-color:#0D4170!important; }                                                     /* Etapa 1 (sin código): color primario de la app */
     div[class*="st-key-btn_ingresar_e"] button p { color:white!important;font-weight:var(--fw-boton,500)!important;font-size:var(--fs-tarjeta,16px)!important; }
-    div[class*="st-key-btn_ingresar_e"] button:hover { filter:brightness(0.9)!important;box-shadow:0 4px 12px rgba(27,58,107,0.25)!important; }
-    div[class*="st-key-btn_ingresar_e"] button:focus-visible { outline:3px solid #4A7FB5!important;outline-offset:2px!important; }
+    div[class*="st-key-btn_ingresar_e"] button:hover { filter:brightness(0.9)!important;box-shadow:0 4px 12px rgba(13,65,112,0.25)!important; }
+    div[class*="st-key-btn_ingresar_e"] button:focus-visible { outline:3px solid #1F639F!important;outline-offset:2px!important; }
     div[class*="st-key-card_e"]:has(input:placeholder-shown) button { background-color:#E2E8F0!important;box-shadow:none!important;filter:none!important; }          /* campo vacío: aspecto deshabilitado (gris claro) */
     div[class*="st-key-card_e"]:has(input:placeholder-shown) button p { color:#64748B!important; }
     @media (min-width:1101px) { .etapa-titulo { min-height:2.6em; } }                                  /* títulos de 1 o 2 líneas: la descripción arranca a la misma altura (se mide en líneas, no en px) */
@@ -9326,7 +9343,7 @@ if not etapa_sel:
                     st.form_submit_button("Ingresar a la etapa", key=f"btn_ingresar_e{_n}", use_container_width=True, on_click=_cambiar_etapa,
                                           args=(_nombre_etapa,) if not _llave_cod else (_nombre_etapa, _llave_cod, _codigo_acceso(_llave_cod, _cod_def)))
 
-    st.markdown('''<div style="background:#EFF6FF;border-radius:10px;padding:12px 16px;border:0.5px solid #BFDBFE;font-size:var(--fs-texto,14px);color:#1B3A6B;text-align:center;margin-top:8px"> 💡 Tu director de proyecto te indicará cuándo acceder a cada etapa <span style="color:#94A3B8;font-size:var(--fs-aux,12px)"> · v2026.07.06-5</span></div>''', unsafe_allow_html=True)
+    st.markdown('''<div style="background:#EFF6FF;border-radius:10px;padding:12px 16px;border:0.5px solid #BFDBFE;font-size:var(--fs-texto,14px);color:#0D4170;text-align:center;margin-top:8px"> 💡 Tu director de proyecto te indicará cuándo acceder a cada etapa <span style="color:#94A3B8;font-size:var(--fs-aux,12px)"> · v2026.07.06-5</span></div>''', unsafe_allow_html=True)
     # ── Revelar el panel completo de una sola vez (con fade suave) ──
     # Contraparte del 'visibility:hidden' inyectado al inicio del script:
     # este CSS llega al navegador cuando ya se generó todo el panel de inicio.
@@ -9831,7 +9848,7 @@ def render_asistente(cfg):
     _ayuda_html = (f'<div style="font-size:var(--fs-texto,14px);color:#DBEAFE;margin-top:4px">{_ayuda}</div>'
                    if _ayuda else '')
     st.markdown(
-        f'<div style="background:linear-gradient(135deg,#1B3A6B,#2d5aa0);border-radius:14px;'
+        f'<div style="background:linear-gradient(135deg,#0D4170,#2d5aa0);border-radius:14px;'
         f'padding:18px 24px;margin-bottom:6px;color:white">'
         f'<div style="font-size:var(--fs-texto,14px);color:#BFDBFE;letter-spacing:1px;text-transform:uppercase">'
         f'{cfg["titulo"]} · Paso {i+1} de {total}</div>'
@@ -10326,7 +10343,7 @@ def _apuc_p6(d):
         ('⏱️ Plazo', 'Activo, Pasivo y Patrimonio en 1 (corto plazo)'),
     ]
     html = ''.join(f'<div style="display:flex;gap:12px;padding:7px 0;border-bottom:1px solid #EFF6FF">'
-                   f'<div style="min-width:230px;font-weight:600;color:#1B3A6B">{a}</div>'
+                   f'<div style="min-width:230px;font-weight:600;color:#0D4170">{a}</div>'
                    f'<div style="color:#334155">{b}</div></div>' for a, b in filas)
     st.markdown(f'<div style="background:white;border:1px solid #BFDBFE;border-radius:12px;'
                 f'padding:16px 20px">{html}</div>', unsafe_allow_html=True)
@@ -10955,7 +10972,7 @@ def _excel_cc(df):
     ws.title = 'MIGRACION'
     cols = ['Código', 'Descripción', 'Tipo', 'Codigo Departamento', 'Codigo Ciudad', 'Mandante', 'Sucursal Administrativa']
     ws.append(cols)
-    fill = PatternFill(start_color='1B3A6B', end_color='1B3A6B', fill_type='solid')
+    fill = PatternFill(start_color='0D4170', end_color='0D4170', fill_type='solid')
     for c in ws[1]:
         c.font = Font(color='FFFFFF', bold=True)
         c.fill = fill
@@ -11395,7 +11412,7 @@ def _excel_puc(df, fiscal=False, dif_fiscal=None):
     ws.title = 'MIGRACION'
     cols = list(_COLS_PUC) + (['Equivalencia'] if fiscal else [])
     ws.append(cols)
-    fill = PatternFill(start_color='1B3A6B', end_color='1B3A6B', fill_type='solid')
+    fill = PatternFill(start_color='0D4170', end_color='0D4170', fill_type='solid')
     for c in ws[1]:
         c.font = Font(color='FFFFFF', bold=True)
         c.fill = fill
@@ -11459,10 +11476,10 @@ def _ayuda_diligenciar_plantillas_e1():
     col1, col2 = st.columns([4.4, 1.6], vertical_alignment="center")
     with col1:
         st.markdown(
-            '<div style="background:linear-gradient(135deg,#EFF6FF,#DBEAFE);border:1px solid #BFDBFE;border-left:6px solid #4A7FB5;border-radius:12px;'
+            '<div style="background:linear-gradient(135deg,#EFF6FF,#DBEAFE);border:1px solid #BFDBFE;border-left:6px solid #1F639F;border-radius:12px;'
             'padding:14px 18px;display:flex;align-items:center;gap:14px">'
             '<div style="font-size:var(--fs-pagina,24px);line-height:1">🎬</div>'
-            '<div><div style="font-size:var(--fs-texto,14px);font-weight:700;color:#1B3A6B">Mira cómo diligenciar tus plantillas</div>'
+            '<div><div style="font-size:var(--fs-texto,14px);font-weight:700;color:#0D4170">Mira cómo diligenciar tus plantillas</div>'
             '<div style="font-size:var(--fs-texto,14px);color:#33527A;margin-top:3px;line-height:1.45">'
             f'Video, plantilla en blanco y ejemplo de: <b>{detalle}</b> Revísalos antes de cargar tus archivos y evita errores.</div></div></div>',
             unsafe_allow_html=True
@@ -11470,8 +11487,8 @@ def _ayuda_diligenciar_plantillas_e1():
     with col2:
         st.markdown(
             '<style>div.st-key-btn_diligenciar_e1 button {'
-            'background:#1B3A6B!important;border:none!important;border-radius:10px!important;'
-            'box-shadow:0 2px 8px rgba(27,58,107,.35)!important;padding:12px 16px!important;min-height:0!important;height:auto!important} '
+            'background:#0D4170!important;border:none!important;border-radius:10px!important;'
+            'box-shadow:0 2px 8px rgba(13,65,112,.35)!important;padding:12px 16px!important;min-height:0!important;height:auto!important} '
             'div.st-key-btn_diligenciar_e1 button:hover {background:#2D5A9B!important} '
             'div.st-key-btn_diligenciar_e1 button p {color:#FFFFFF!important;font-weight:700!important;font-size:var(--fs-texto,14px)!important}'
             '</style>', unsafe_allow_html=True
@@ -11514,7 +11531,7 @@ if etapa_sel == "Etapa 1 — Maestro de Cuentas, Terceros y C. Costos":
 
     # ── ¿Cómo quiere trabajar? Asistente guiado (PUC o Centros de Costos) o solo validar ──
     if not hay_e1:
-        st.markdown('<div style="font-size:var(--fs-texto,14px);font-weight:700;color:#1B3A6B;margin-bottom:4px">'
+        st.markdown('<div style="font-size:var(--fs-texto,14px);font-weight:700;color:#0D4170;margin-bottom:4px">'
                     '¿Cómo quieres trabajar tus plantillas maestras?</div>', unsafe_allow_html=True)
         _modo_e1 = st.radio(
             "Modo de trabajo Etapa 1",
@@ -11534,16 +11551,16 @@ if etapa_sel == "Etapa 1 — Maestro de Cuentas, Terceros y C. Costos":
         with st.expander("¿Necesitas ayuda con esta etapa? ›", expanded=False):
           st.markdown(
             '<div style="background:linear-gradient(135deg,#EFF6FF,#DBEAFE);border-radius:14px;'
-            'padding:28px 32px;margin-bottom:24px;border-left:6px solid #1B3A6B;'
-            'box-shadow:0 4px 16px rgba(27,58,107,0.10);font-family:Inter,Segoe UI,sans-serif;">'
-            '<div style="font-size:var(--fs-pagina,24px);font-weight:600;color:#1B3A6B;margin-bottom:8px;">'
+            'padding:28px 32px;margin-bottom:24px;border-left:6px solid #0D4170;'
+            'box-shadow:0 4px 16px rgba(13,65,112,0.10);font-family:Roboto,Segoe UI,sans-serif;">'
+            '<div style="font-size:var(--fs-pagina,24px);font-weight:600;color:#0D4170;margin-bottom:8px;">'
             '📋 Etapa 1 — Maestro de Cuentas, Terceros y Centros de Costos</div>'
             '<div style="font-size:var(--fs-texto,14px);color:#374151;margin-bottom:18px;line-height:1.6">'
             'Esta herramienta validará tus plantillas <b>antes de importarlas a SINCO A&amp;F</b>. '
             'Si encuentra alguna inconsistencia, te indicará exactamente qué debes corregir para que puedas '
             'realizar los ajustes y continuar con el proceso de migración.'
             '</div>'
-            '<div style="font-size:var(--fs-tarjeta,16px);font-weight:600;color:#1B3A6B;margin-bottom:10px;">🚀 ¿Cómo empezar?</div>'
+            '<div style="font-size:var(--fs-tarjeta,16px);font-weight:600;color:#0D4170;margin-bottom:10px;">🚀 ¿Cómo empezar?</div>'
             '<div style="display:flex;flex-direction:column;gap:8px;font-size:var(--fs-texto,14px);color:#1E293B;line-height:1.5">'
             '<div>🏢 <b>Paso 1:</b> Registra el nombre de tu empresa y su NIT en el menú izquierdo (son obligatorios para validar).</div>'
             '<div>📂 <b>Paso 2:</b> Carga una o varias plantillas (PUC, Terceros, Centros de Costos) desde el menú izquierdo.</div>'
@@ -11567,7 +11584,7 @@ if etapa_sel == "Etapa 1 — Maestro de Cuentas, Terceros y C. Costos":
                           "Mantén esta página abierta: los resultados aparecerán debajo.")
 
     if nombre_cliente or nit_cliente:
-        st.markdown(f'<div style="background:white;border-radius:12px;padding:14px 22px;margin-bottom:18px;border-left:5px solid #4A7FB5;box-shadow:0 2px 10px rgba(0,0,0,0.06)"><span style="font-size:var(--fs-seccion,18px);font-weight:700;color:#1B3A6B">{nombre_cliente or "Cliente"}</span>{f" <span style='background:#4A7FB5;color:white;padding:3px 12px;border-radius:20px;font-size:var(--fs-aux,12px);font-weight:600'>NIT {nit_cliente}</span>" if nit_cliente else ""}</div>', unsafe_allow_html=True)
+        st.markdown(f'<div style="background:white;border-radius:12px;padding:14px 22px;margin-bottom:18px;border-left:5px solid #1F639F;box-shadow:0 2px 10px rgba(0,0,0,0.06)"><span style="font-size:var(--fs-seccion,18px);font-weight:700;color:#0D4170">{nombre_cliente or "Cliente"}</span>{f" <span style='background:#1F639F;color:white;padding:3px 12px;border-radius:20px;font-size:var(--fs-aux,12px);font-weight:600'>NIT {nit_cliente}</span>" if nit_cliente else ""}</div>', unsafe_allow_html=True)
 
     total_errores_e1 = 0
     total_plantillas_e1 = 0
@@ -11576,7 +11593,7 @@ if etapa_sel == "Etapa 1 — Maestro de Cuentas, Terceros y C. Costos":
     _plantillas_e1_export = []  # (nombre, errores_reales, archivo, df) para descarga agrupada (Excel marcado)
     _plantillas_e1_pdf    = []  # (nombre, errores_completos) para el Reporte PDF: incluye inconsistencias Y recomendaciones
     if archivo_puc_principal:
-        st.markdown('<div style="font-size:var(--fs-tarjeta,16px);font-weight:700;color:#1B3A6B;border-left:6px solid #4A7FB5;padding:12px 18px;background:#EFF6FF;border-radius:0 10px 10px 0;margin:16px 0">📋 PUC Principal (NIF)</div>', unsafe_allow_html=True)
+        st.markdown('<div style="font-size:var(--fs-tarjeta,16px);font-weight:700;color:#0D4170;border-left:6px solid #1F639F;padding:12px 18px;background:#EFF6FF;border-radius:0 10px 10px 0;margin:16px 0">📋 PUC Principal (NIF)</div>', unsafe_allow_html=True)
         _ayuda_video_plantilla('puc_principal', key='video_puc_principal')
         with st.expander("📖 ¿Cómo diligenciar esta plantilla?", expanded=False):
             st.markdown("""
@@ -11617,7 +11634,7 @@ Esta plantilla define el maestro de cuentas contables bajo normativa NIIF. Es la
 
     # PUC Fiscal
     if archivo_puc_fiscal:
-        st.markdown('<div style="font-size:var(--fs-tarjeta,16px);font-weight:700;color:#1B3A6B;border-left:6px solid #4A7FB5;padding:12px 18px;background:#EFF6FF;border-radius:0 10px 10px 0;margin:16px 0">📋 PUC Fiscal</div>', unsafe_allow_html=True)
+        st.markdown('<div style="font-size:var(--fs-tarjeta,16px);font-weight:700;color:#0D4170;border-left:6px solid #1F639F;padding:12px 18px;background:#EFF6FF;border-radius:0 10px 10px 0;margin:16px 0">📋 PUC Fiscal</div>', unsafe_allow_html=True)
         _ayuda_video_plantilla('puc_fiscal', key='video_puc_fiscal')
         with st.expander("📖 ¿Cómo diligenciar esta plantilla?", expanded=False):
             st.markdown("""
@@ -11649,7 +11666,7 @@ Esta plantilla es igual al PUC Principal, con una columna adicional:
 
     # Terceros
     if archivo_terceros_e1:
-        st.markdown('<div style="font-size:var(--fs-tarjeta,16px);font-weight:700;color:#1B3A6B;border-left:6px solid #4A7FB5;padding:12px 18px;background:#EFF6FF;border-radius:0 10px 10px 0;margin:16px 0">👥 Terceros</div>', unsafe_allow_html=True)
+        st.markdown('<div style="font-size:var(--fs-tarjeta,16px);font-weight:700;color:#0D4170;border-left:6px solid #1F639F;padding:12px 18px;background:#EFF6FF;border-radius:0 10px 10px 0;margin:16px 0">👥 Terceros</div>', unsafe_allow_html=True)
         _ayuda_video_plantilla('terceros', key='video_terceros')
         with st.expander("📖 ¿Cómo diligenciar esta plantilla?", expanded=False):
             st.markdown("""
@@ -11691,7 +11708,7 @@ Esta plantilla contiene todos los proveedores, clientes y demás terceros que se
 
     # Centros de Costos
     if archivo_cc_e1:
-        st.markdown('<div style="font-size:var(--fs-tarjeta,16px);font-weight:700;color:#1B3A6B;border-left:6px solid #4A7FB5;padding:12px 18px;background:#EFF6FF;border-radius:0 10px 10px 0;margin:16px 0">🏗️ Centros de Costos</div>', unsafe_allow_html=True)
+        st.markdown('<div style="font-size:var(--fs-tarjeta,16px);font-weight:700;color:#0D4170;border-left:6px solid #1F639F;padding:12px 18px;background:#EFF6FF;border-radius:0 10px 10px 0;margin:16px 0">🏗️ Centros de Costos</div>', unsafe_allow_html=True)
         _ayuda_video_plantilla('centros_costos', key='video_centros_costos')
         with st.expander("📖 Puntos clave para diligenciar esta plantilla", expanded=False):
             st.markdown("""
@@ -11721,10 +11738,10 @@ Esta plantilla contiene todos los proveedores, clientes y demás terceros que se
 
     # Resumen Etapa 1
     if total_plantillas_e1 > 0:
-        st.markdown('<div style="font-size:var(--fs-tarjeta,16px);font-weight:700;color:#1B3A6B;border-left:6px solid #4A7FB5;padding:12px 18px;background:#EFF6FF;border-radius:0 10px 10px 0;margin:28px 0 16px 0">📊 Resumen Etapa 1</div>', unsafe_allow_html=True)
+        st.markdown('<div style="font-size:var(--fs-tarjeta,16px);font-weight:700;color:#0D4170;border-left:6px solid #1F639F;padding:12px 18px;background:#EFF6FF;border-radius:0 10px 10px 0;margin:28px 0 16px 0">📊 Resumen Etapa 1</div>', unsafe_allow_html=True)
         c1, c2 = st.columns(2)
         with c1:
-            st.markdown(f'<div style="background:white;border-radius:12px;padding:18px;border-top:4px solid #4A7FB5;box-shadow:0 2px 10px rgba(0,0,0,0.06)"><div style="font-size:var(--fs-aux,12px);color:#64748B;font-weight:700;text-transform:uppercase">PLANTILLAS REVISADAS</div><div style="font-size:var(--fs-pagina,24px);font-weight:700;color:#1E293B;margin:6px 0">{total_plantillas_e1}</div></div>', unsafe_allow_html=True)
+            st.markdown(f'<div style="background:white;border-radius:12px;padding:18px;border-top:4px solid #1F639F;box-shadow:0 2px 10px rgba(0,0,0,0.06)"><div style="font-size:var(--fs-aux,12px);color:#64748B;font-weight:700;text-transform:uppercase">PLANTILLAS REVISADAS</div><div style="font-size:var(--fs-pagina,24px);font-weight:700;color:#1E293B;margin:6px 0">{total_plantillas_e1}</div></div>', unsafe_allow_html=True)
         with c2:
             color = "#16A34A" if total_errores_e1 == 0 else "#DC2626"
             estado = "✅ Listas para importar" if total_errores_e1 == 0 else "⚠️ Corrige antes de importar"
@@ -11804,14 +11821,14 @@ if etapa_sel == "Etapa 2 — Saldos CxC / CxP":
 
     if nombre_cliente or nit_cliente:
         st.markdown(
-            f'<div style="background:white;border-radius:12px;padding:14px 22px;margin-bottom:18px;'            f'border-left:5px solid #4A7FB5;box-shadow:0 2px 10px rgba(0,0,0,0.06)">'            f'<span style="font-size:var(--fs-seccion,18px);font-weight:700;color:#1B3A6B">{nombre_cliente or "Cliente"}</span>'            f'{f" <span style='background:#4A7FB5;color:white;padding:3px 12px;border-radius:20px;font-size:var(--fs-aux,12px);font-weight:600'>NIT {nit_cliente}</span>" if nit_cliente else ""}'            f'</div>',
+            f'<div style="background:white;border-radius:12px;padding:14px 22px;margin-bottom:18px;'            f'border-left:5px solid #1F639F;box-shadow:0 2px 10px rgba(0,0,0,0.06)">'            f'<span style="font-size:var(--fs-seccion,18px);font-weight:700;color:#0D4170">{nombre_cliente or "Cliente"}</span>'            f'{f" <span style='background:#1F639F;color:white;padding:3px 12px;border-radius:20px;font-size:var(--fs-aux,12px);font-weight:600'>NIT {nit_cliente}</span>" if nit_cliente else ""}'            f'</div>',
             unsafe_allow_html=True
         )
 
     if not archivo_cxc and not archivo_cxp and not archivo_cxc_me and not archivo_cxp_me:
         with st.expander("Como utilizar esta etapa", expanded=False):
           st.markdown(
-            '<div style="background:linear-gradient(135deg,#EFF6FF,#DBEAFE);border-radius:14px;'            'padding:28px 32px;margin-bottom:24px;border-left:6px solid #1B3A6B;'            'box-shadow:0 4px 16px rgba(27,58,107,0.10);font-family:Inter,Segoe UI,sans-serif;">'            '<div style="font-size:var(--fs-pagina,24px);font-weight:600;color:#1B3A6B;margin-bottom:8px;">'            '🏦 Etapa 2 — Saldos Cuentas por Cobrar / Cuentas por Pagar</div>'            '<div style="font-size:var(--fs-texto,14px);color:#374151;margin-bottom:18px;line-height:1.6">'            'En esta etapa validamos los saldos de tus cuentas por cobrar y por pagar '            '<b>antes de importarlos al sistema</b>. Carga una o ambas plantillas desde el menú izquierdo.'            '</div>'            '<div style="font-size:var(--fs-tarjeta,16px);font-weight:600;color:#1B3A6B;margin-bottom:10px;">📋 ¿Cómo usarlo?</div>'            '<div style="display:flex;flex-direction:column;gap:8px;font-size:var(--fs-texto,14px);color:#1E293B;line-height:1.5">'            '<div>🏢 <b>Paso 1:</b> Registra el nombre de tu empresa y su NIT en el menú izquierdo.</div>'            '<div>📥 <b>Paso 2:</b> Carga los <b>informes del sistema</b> en el menú izquierdo — el de <b>Cuentas Cruce (Excel)</b> es obligatorio.</div>'            '<div>📂 <b>Paso 3:</b> Carga la plantilla de <b>Saldos CxC</b> y/o <b>Saldos CxP</b> desde el menú izquierdo.</div>'            '<div>🔍 <b>Paso 4:</b> El validador te indicará exactamente qué corregir y en qué fila.</div>'            '<div>✏️ <b>Paso 5:</b> Corrige los errores en tu Excel y vuelve a cargarlo hasta que no haya problemas.</div>'            '<div>✅ <b>Paso 6:</b> Una vez que todo esté listo, comunícaselo a tu director de proyecto para continuar con la importación en el sistema.</div>'            '</div></div>',
+            '<div style="background:linear-gradient(135deg,#EFF6FF,#DBEAFE);border-radius:14px;'            'padding:28px 32px;margin-bottom:24px;border-left:6px solid #0D4170;'            'box-shadow:0 4px 16px rgba(13,65,112,0.10);font-family:Roboto,Segoe UI,sans-serif;">'            '<div style="font-size:var(--fs-pagina,24px);font-weight:600;color:#0D4170;margin-bottom:8px;">'            '🏦 Etapa 2 — Saldos Cuentas por Cobrar / Cuentas por Pagar</div>'            '<div style="font-size:var(--fs-texto,14px);color:#374151;margin-bottom:18px;line-height:1.6">'            'En esta etapa validamos los saldos de tus cuentas por cobrar y por pagar '            '<b>antes de importarlos al sistema</b>. Carga una o ambas plantillas desde el menú izquierdo.'            '</div>'            '<div style="font-size:var(--fs-tarjeta,16px);font-weight:600;color:#0D4170;margin-bottom:10px;">📋 ¿Cómo usarlo?</div>'            '<div style="display:flex;flex-direction:column;gap:8px;font-size:var(--fs-texto,14px);color:#1E293B;line-height:1.5">'            '<div>🏢 <b>Paso 1:</b> Registra el nombre de tu empresa y su NIT en el menú izquierdo.</div>'            '<div>📥 <b>Paso 2:</b> Carga los <b>informes del sistema</b> en el menú izquierdo — el de <b>Cuentas Cruce (Excel)</b> es obligatorio.</div>'            '<div>📂 <b>Paso 3:</b> Carga la plantilla de <b>Saldos CxC</b> y/o <b>Saldos CxP</b> desde el menú izquierdo.</div>'            '<div>🔍 <b>Paso 4:</b> El validador te indicará exactamente qué corregir y en qué fila.</div>'            '<div>✏️ <b>Paso 5:</b> Corrige los errores en tu Excel y vuelve a cargarlo hasta que no haya problemas.</div>'            '<div>✅ <b>Paso 6:</b> Una vez que todo esté listo, comunícaselo a tu director de proyecto para continuar con la importación en el sistema.</div>'            '</div></div>',
             unsafe_allow_html=True
           )
         st.stop()
@@ -11894,14 +11911,14 @@ if etapa_sel == "Etapa 2 — Saldos CxC / CxP":
         )
         st.markdown(
             '<div style="background:linear-gradient(135deg,#EFF6FF,#DBEAFE);border:1px solid #BFDBFE;'
-            'border-left:6px solid #4A7FB5;border-radius:12px;padding:18px 22px;margin:12px 0">'
-            '<div style="font-size:var(--fs-texto,14px);font-weight:700;color:#1B3A6B;margin-bottom:6px">'
+            'border-left:6px solid #1F639F;border-radius:12px;padding:18px 22px;margin:12px 0">'
+            '<div style="font-size:var(--fs-texto,14px);font-weight:700;color:#0D4170;margin-bottom:6px">'
             '📥 ¡Vas muy bien! Sigue cargando tus archivos</div>'
             '<div style="font-size:var(--fs-texto,14px);color:#374151;line-height:1.6;margin-bottom:10px">'
             'Carga el <b>informe de Cuentas Cruce (Excel)</b> en el menú izquierdo, dentro de "Informes del sistema", '
             'para poder validar. Este es tu avance:</div>'
             + _filas_chk +
-            '<div style="font-size:var(--fs-texto,14px);color:#4A7FB5;margin-top:10px">'
+            '<div style="font-size:var(--fs-texto,14px);color:#1F639F;margin-top:10px">'
             '📍 Descarga el informe de Cuentas Cruce desde: <b>A&F / Contabilidad / Configuración / Cuentas Contables / Cuentas Cruce</b></div></div>',
             unsafe_allow_html=True
         )
@@ -11927,8 +11944,8 @@ if etapa_sel == "Etapa 2 — Saldos CxC / CxP":
         )
         st.markdown(
             '<div style="background:linear-gradient(135deg,#EFF6FF,#DBEAFE);border:1px solid #BFDBFE;'
-            'border-left:6px solid #4A7FB5;border-radius:12px;padding:18px 22px;margin:12px 0">'
-            '<div style="font-size:var(--fs-texto,14px);font-weight:700;color:#1B3A6B;margin-bottom:6px">'
+            'border-left:6px solid #1F639F;border-radius:12px;padding:18px 22px;margin:12px 0">'
+            '<div style="font-size:var(--fs-texto,14px);font-weight:700;color:#0D4170;margin-bottom:6px">'
             '📥 Ya tienes lo obligatorio cargado</div>'
             '<div style="font-size:var(--fs-texto,14px);color:#374151;line-height:1.6;margin-bottom:10px">'
             'Si te falta cargar alguna otra plantilla o informe, hazlo ahora desde el menú izquierdo. '
@@ -11966,7 +11983,7 @@ if etapa_sel == "Etapa 2 — Saldos CxC / CxP":
         if not _arch_e2:
             continue
         st.markdown(
-            f'<div style="font-size:var(--fs-tarjeta,16px);font-weight:700;color:#1B3A6B;border-left:6px solid #4A7FB5;padding:12px 18px;background:#EFF6FF;border-radius:0 10px 10px 0;margin:16px 0">{"💱" if _es_me_e2 else "📄"} {_nombre_e2}</div>',
+            f'<div style="font-size:var(--fs-tarjeta,16px);font-weight:700;color:#0D4170;border-left:6px solid #1F639F;padding:12px 18px;background:#EFF6FF;border-radius:0 10px 10px 0;margin:16px 0">{"💱" if _es_me_e2 else "📄"} {_nombre_e2}</div>',
             unsafe_allow_html=True
         )
         _df_e2, _err_e2 = leer_migracion(_arch_e2, ignorar_notas=True)
@@ -11990,13 +12007,13 @@ if etapa_sel == "Etapa 2 — Saldos CxC / CxP":
 
     if total_plantillas_e2 > 0:
         st.markdown(
-            '<div style="font-size:var(--fs-tarjeta,16px);font-weight:700;color:#1B3A6B;border-left:6px solid #4A7FB5;'            'padding:12px 18px;background:#EFF6FF;border-radius:0 10px 10px 0;margin:28px 0 16px 0">'            '📊 Resumen Etapa 2</div>',
+            '<div style="font-size:var(--fs-tarjeta,16px);font-weight:700;color:#0D4170;border-left:6px solid #1F639F;'            'padding:12px 18px;background:#EFF6FF;border-radius:0 10px 10px 0;margin:28px 0 16px 0">'            '📊 Resumen Etapa 2</div>',
             unsafe_allow_html=True
         )
         c1, c2 = st.columns(2)
         with c1:
             st.markdown(
-                f'<div style="background:white;border-radius:12px;padding:18px;border-top:4px solid #4A7FB5;'                f'box-shadow:0 2px 10px rgba(0,0,0,0.06)">'                f'<div style="font-size:var(--fs-aux,12px);color:#64748B;font-weight:700;text-transform:uppercase">PLANTILLAS REVISADAS</div>'                f'<div style="font-size:var(--fs-pagina,24px);font-weight:700;color:#1E293B;margin:6px 0">{total_plantillas_e2}</div>'                f'</div>',
+                f'<div style="background:white;border-radius:12px;padding:18px;border-top:4px solid #1F639F;'                f'box-shadow:0 2px 10px rgba(0,0,0,0.06)">'                f'<div style="font-size:var(--fs-aux,12px);color:#64748B;font-weight:700;text-transform:uppercase">PLANTILLAS REVISADAS</div>'                f'<div style="font-size:var(--fs-pagina,24px);font-weight:700;color:#1E293B;margin:6px 0">{total_plantillas_e2}</div>'                f'</div>',
                 unsafe_allow_html=True
             )
         with c2:
@@ -12124,8 +12141,8 @@ if _algo_cargado_e3 and _faltantes_ref:
     )
     st.markdown(
         '<div style="background:linear-gradient(135deg,#EFF6FF,#DBEAFE);border:1px solid #BFDBFE;'
-        'border-left:6px solid #4A7FB5;border-radius:12px;padding:18px 22px;margin:12px 0">'
-        '<div style="font-size:var(--fs-texto,14px);font-weight:700;color:#1B3A6B;margin-bottom:6px">'
+        'border-left:6px solid #1F639F;border-radius:12px;padding:18px 22px;margin:12px 0">'
+        '<div style="font-size:var(--fs-texto,14px);font-weight:700;color:#0D4170;margin-bottom:6px">'
         '📥 ¡Vas muy bien! Sigue cargando tus archivos</div>'
         '<div style="font-size:var(--fs-texto,14px);color:#374151;line-height:1.6;margin-bottom:10px">'
         'La validación iniciará automáticamente cuando cargues los <b>informes del sistema</b> pendientes '
@@ -12145,7 +12162,7 @@ if tiene_principal: libros_sel.append("📘 Principal")
 if tiene_fiscal:    libros_sel.append("📙 Fiscal")
 if tiene_nif:       libros_sel.append("📗 NIF")
 with st.expander("Como utilizar esta etapa", expanded=False):
-  st.markdown(f'''<div style="background:linear-gradient(135deg,#EFF6FF,#DBEAFE);border-radius:14px;padding:24px 28px;margin-bottom:20px;border-left:6px solid #1B3A6B;box-shadow:0 4px 16px rgba(27,58,107,0.10);"> <div style="font-size:var(--fs-pagina,24px);font-weight:600;color:#1B3A6B;margin-bottom:8px;"> 📊 Etapa 3 — Saldos Iniciales y Movimientos </div> <div style="font-size:var(--fs-texto,14px);color:#374151;margin-bottom:18px;line-height:1.6"> Esta herramienta revisa tus plantillas <b>antes de importarlas al sistema</b>. Detecta errores con precisión y te indica <b>qué debes corregir, en qué fila se encuentra el error y por qué</b>, para que llegues a la conciliación sin contratiempos. </div> <div style="font-size:var(--fs-tarjeta,16px);font-weight:600;color:#1B3A6B;margin-bottom:10px;">📋 ¿Cómo usarlo?</div> <div style="display:flex;flex-direction:column;gap:8px;font-size:var(--fs-texto,14px);color:#1E293B;line-height:1.5"> <div>📥 <b>Paso 1:</b> Desde el menú izquierdo, carga los informes requeridos (PUC Principal, PUC Fiscal, Centros de Costos, Terceros).</div> <div>📚 <b>Paso 2:</b> Selecciona los <b>libros contables</b> que aplican a tu empresa (Principal, Fiscal o NIF).</div> <div>📂 <b>Paso 3:</b> Carga las plantillas de <b>Saldos Iniciales</b> y/o <b>Movimientos</b> según cada libro — si vas a migrar Movimientos, también carga los informes de Consecutivos y Tipos de Documentos que aparecen junto a esa plantilla.</div> <div>🔍 <b>Paso 4:</b> El validador te indicará qué debes corregir, en qué fila está el error y la razón.</div> <div>✏️ <b>Paso 5:</b> Corrige los errores en tu archivo Excel y vuelve a cargarlo.</div> <div>✅ <b>Paso 6:</b> Cuando no existan errores, tu plantilla estará lista para la conciliación.</div> </div> <div style="margin-top:14px;padding-top:12px;border-top:1px solid #BFDBFE;font-size:var(--fs-aux,12px);color:#4A7FB5;"> 📚 <b>Libros seleccionados:</b> {" &nbsp;·&nbsp; ".join(libros_sel) if libros_sel else "<span style='color:#DC2626'>Ninguno — selecciona al menos uno en el menú izquierdo</span>"} </div> </div>''', unsafe_allow_html=True)
+  st.markdown(f'''<div style="background:linear-gradient(135deg,#EFF6FF,#DBEAFE);border-radius:14px;padding:24px 28px;margin-bottom:20px;border-left:6px solid #0D4170;box-shadow:0 4px 16px rgba(13,65,112,0.10);"> <div style="font-size:var(--fs-pagina,24px);font-weight:600;color:#0D4170;margin-bottom:8px;"> 📊 Etapa 3 — Saldos Iniciales y Movimientos </div> <div style="font-size:var(--fs-texto,14px);color:#374151;margin-bottom:18px;line-height:1.6"> Esta herramienta revisa tus plantillas <b>antes de importarlas al sistema</b>. Detecta errores con precisión y te indica <b>qué debes corregir, en qué fila se encuentra el error y por qué</b>, para que llegues a la conciliación sin contratiempos. </div> <div style="font-size:var(--fs-tarjeta,16px);font-weight:600;color:#0D4170;margin-bottom:10px;">📋 ¿Cómo usarlo?</div> <div style="display:flex;flex-direction:column;gap:8px;font-size:var(--fs-texto,14px);color:#1E293B;line-height:1.5"> <div>📥 <b>Paso 1:</b> Desde el menú izquierdo, carga los informes requeridos (PUC Principal, PUC Fiscal, Centros de Costos, Terceros).</div> <div>📚 <b>Paso 2:</b> Selecciona los <b>libros contables</b> que aplican a tu empresa (Principal, Fiscal o NIF).</div> <div>📂 <b>Paso 3:</b> Carga las plantillas de <b>Saldos Iniciales</b> y/o <b>Movimientos</b> según cada libro — si vas a migrar Movimientos, también carga los informes de Consecutivos y Tipos de Documentos que aparecen junto a esa plantilla.</div> <div>🔍 <b>Paso 4:</b> El validador te indicará qué debes corregir, en qué fila está el error y la razón.</div> <div>✏️ <b>Paso 5:</b> Corrige los errores en tu archivo Excel y vuelve a cargarlo.</div> <div>✅ <b>Paso 6:</b> Cuando no existan errores, tu plantilla estará lista para la conciliación.</div> </div> <div style="margin-top:14px;padding-top:12px;border-top:1px solid #BFDBFE;font-size:var(--fs-aux,12px);color:#1F639F;"> 📚 <b>Libros seleccionados:</b> {" &nbsp;·&nbsp; ".join(libros_sel) if libros_sel else "<span style='color:#DC2626'>Ninguno — selecciona al menos uno en el menú izquierdo</span>"} </div> </div>''', unsafe_allow_html=True)
 
 if not hay_archivos:
     st.stop()
@@ -12268,7 +12285,7 @@ if nombre_cliente or nit_cliente:
 
 # Leyenda de categorías — debajo del nombre de la empresa (solo Etapa 3)
 if etapa_sel == "Etapa 3 — SI y Movimientos":
-    st.markdown('<div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:12px 16px;margin-bottom:18px;font-size:var(--fs-texto,14px);color:#374151"><b style="color:#1B3A6B">¿Qué significa cada categoría?</b><br><span style="display:inline-block;margin-top:6px">🔴 <b>Dato inválido</b> → Error de formato o captura.</span><br><span>🔵 <b>Dato no encontrado</b> → No existe en catálogos o registros.</span><br><span>🟡 <b>Balance</b> → La información no cumple el equilibrio contable.</span></div>', unsafe_allow_html=True)
+    st.markdown('<div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:12px 16px;margin-bottom:18px;font-size:var(--fs-texto,14px);color:#374151"><b style="color:#0D4170">¿Qué significa cada categoría?</b><br><span style="display:inline-block;margin-top:6px">🔴 <b>Dato inválido</b> → Error de formato o captura.</span><br><span>🔵 <b>Dato no encontrado</b> → No existe en catálogos o registros.</span><br><span>🟡 <b>Balance</b> → La información no cumple el equilibrio contable.</span></div>', unsafe_allow_html=True)
 
 # ─────────────────────────────────────────────────────────────────────────────
 # PROCESAMIENTO Y RESULTADOS

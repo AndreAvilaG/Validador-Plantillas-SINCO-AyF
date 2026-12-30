@@ -230,14 +230,14 @@ def _dar_acceso(datos, correo, registrada=False):
 # Pantalla inicial compacta: logo, títulos, correo, nombre, nombre de la empresa, aviso corto de «Protección de datos personales», botón secundario para
 # consultar el aviso y botón «Continuar». Al continuar, si el correo NO ha aceptado el aviso vigente, se abre una ventana modal con el aviso y las dos casillas
 # obligatorias (los textos legales no cambian). Si el correo ya había aceptado, entra directo (no se muestra el modal).
-# Tipografía de toda la aplicación (23-dic-2026): UNA sola familia (Inter) y una escala con variables CSS. Los componentes usan var(--fs-…) y no definen tamaños propios.
+# Tipografía de toda la aplicación (23-dic-2026): UNA sola familia (Roboto, la del brand book) y una escala con variables CSS. Los componentes usan var(--fs-…) y no definen tamaños propios.
 # Escala: página 24 px · sección y ventanas 18 px · tarjetas y observaciones 16 px · texto, instrucciones, botones y etiquetas 14 px · información complementaria 12 px (nada menor).
 # El validador define las MISMAS variables en su CSS global (la pantalla de consentimiento se dibuja ANTES de ese CSS); una prueba verifica que los valores coincidan.
-TIPOGRAFIA_CSS = ("@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');\n"
-                  ":root{--fuente:'Inter','Segoe UI',sans-serif;--fs-pagina:24px;--fs-seccion:18px;--fs-tarjeta:16px;--fs-texto:14px;--fs-aux:12px;--lh-lectura:1.5;--fw-titulo:600;--fw-boton:500;--fw-texto:400;}\n"
+TIPOGRAFIA_CSS = ("@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap');\n"
+                  ":root{--fuente:'Roboto','Segoe UI',sans-serif;--fs-pagina:24px;--fs-seccion:18px;--fs-tarjeta:16px;--fs-texto:14px;--fs-aux:12px;--lh-lectura:1.5;--fw-titulo:600;--fw-boton:500;--fw-texto:400;}\n"
                   "html,body,[class*=\"css\"],button,input,textarea,select{font-family:var(--fuente);}\n"
                   "html,body,[class*=\"css\"]{font-size:var(--fs-texto);line-height:var(--lh-lectura);}\n"
-                  "/* Textos de Streamlit que traen su propia fuente («Source Sans») o tamaño: se llevan a la escala (Inter; 14 px; botones en peso Medium). Los íconos (Material) no se tocan. */\n"
+                  "/* Textos de Streamlit que traen su propia fuente («Source Sans») o tamaño: se llevan a la escala (Roboto; 14 px; botones en peso Medium). Los íconos (Material) no se tocan. */\n"
                   ".stApp [data-testid=\"stMarkdownContainer\"],.stApp [data-testid=\"stMarkdownContainer\"] *:not(code):not(pre),.stApp [data-testid=\"stExpander\"] summary *:not([data-testid=\"stIconMaterial\"]),.stApp [data-testid=\"stAlert\"] *:not(code),\n"
                   ".stApp .stButton button *:not([data-testid=\"stIconMaterial\"]),.stApp [data-testid=\"stDownloadButton\"] button *:not([data-testid=\"stIconMaterial\"]),.stApp label *:not([data-testid=\"stIconMaterial\"]){font-family:var(--fuente)!important;}\n"
                   ".stApp [data-testid=\"stExpander\"] summary p,.stApp .stButton button p,.stApp [data-testid=\"stDownloadButton\"] button p,.stApp [data-testid=\"stCheckbox\"] label p{font-size:var(--fs-texto);}\n"
@@ -248,7 +248,7 @@ _CSS = "<style>" + TIPOGRAFIA_CSS + """
 .stApp { background: #F1F4F9 !important; }
 [data-testid="stMain"] { display: flex !important; flex-direction: column !important; padding: 64px 0 24px !important; }
 [data-testid="stMainBlockContainer"] { max-width: 880px !important; width: 100% !important; margin: auto !important; padding: 40px 56px 36px !important;
-    background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 18px; box-shadow: 0 10px 34px rgba(27, 58, 107, .13); }
+    background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 18px; box-shadow: 0 10px 34px rgba(13,65,112, .13); }
 [data-testid="stMainBlockContainer"] [data-testid="stVerticalBlock"] { gap: .8rem !important; }
 .cs-cab { background: #2A426E; color: #fff; border-radius: 14px; padding: 34px 20px 30px; text-align: center; margin-bottom: 12px; }
 .cs-cab .t1 { font-size: var(--fs-seccion,18px); font-weight: 800; letter-spacing: .2px; }
@@ -267,12 +267,12 @@ _CSS = "<style>" + TIPOGRAFIA_CSS + """
 .cs-prog { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 0 0 16px; }
 .cs-prog .ps { display: flex; align-items: center; gap: 8px; color: #94A3B8; font-size: var(--fs-texto,14px); font-weight: 600; }
 .cs-prog .ps .c { width: 28px; height: 28px; border-radius: 50%; border: 2px solid #CBD5E1; display: inline-flex; align-items: center; justify-content: center; font-size: var(--fs-texto,14px); font-weight: 700; color: #94A3B8; background: #fff; }
-.cs-prog .ps.act { color: #1B3A6B; }
-.cs-prog .ps.act .c { border-color: #1B3A6B; background: #1B3A6B; color: #fff; }
-.cs-prog .ps.ok { color: #1B3A6B; }
-.cs-prog .ps.ok .c { border-color: #1B3A6B; background: #fff; color: #1B3A6B; }
+.cs-prog .ps.act { color: #0D4170; }
+.cs-prog .ps.act .c { border-color: #0D4170; background: #0D4170; color: #fff; }
+.cs-prog .ps.ok { color: #0D4170; }
+.cs-prog .ps.ok .c { border-color: #0D4170; background: #fff; color: #0D4170; }
 .cs-prog .ln { flex: 0 1 70px; height: 3px; border-radius: 2px; background: #CBD5E1; }
-.cs-prog .ln.ok { background: #1B3A6B; }
+.cs-prog .ln.ok { background: #0D4170; }
 @media (max-width: 640px) { .cs-prog { gap: 6px; } .cs-prog .ps { font-size: var(--fs-aux,12px); } .cs-prog .ln { flex-basis: 24px; } }
 [data-testid="stMainBlockContainer"] [data-testid="stExpander"] { border: 2px solid #1D5FB8 !important; background: #EAF2FD !important; border-radius: 12px !important; box-shadow: 0 2px 8px rgba(29,95,184,.18); }
 [data-testid="stMainBlockContainer"] [data-testid="stExpander"] summary { padding: 14px 16px !important; }
@@ -294,7 +294,7 @@ _CSS = "<style>" + TIPOGRAFIA_CSS + """
 .cs-modal-logo img { height: 34px; }
 .cs-info { display: flex; gap: 10px; align-items: flex-start; background: #EEF4FB; border: 1px solid #D5E2F3; border-radius: 12px; padding: 10px 12px; margin: 2px 0 10px; }
 .cs-info svg { flex: 0 0 auto; margin-top: 2px; }
-.cs-info .a { font-weight: 700; color: #1B3A6B; font-size: var(--fs-texto,14px); }
+.cs-info .a { font-weight: 700; color: #0D4170; font-size: var(--fs-texto,14px); }
 .cs-info .b { color: #475569; font-size: var(--fs-texto,14px); line-height: 1.35; margin-top: 1px; }
 .cs-doc { border: 1px solid #D5DEEA; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; background: #F8FAFD; }
 .cs-doc .n { font-weight: 700; color: #0F172A; font-size: var(--fs-texto,14px); }
@@ -303,8 +303,8 @@ _CSS = "<style>" + TIPOGRAFIA_CSS + """
 .cs-doc a { font-size: var(--fs-texto,14px); font-weight: 700; color: #1D5FB8 !important; text-decoration: none; }
 .cs-campo-err { color: #B91C1C; font-size: var(--fs-texto,14px); font-weight: 600; margin: -4px 0 2px; }
 .cs-aviso { border: 1px solid #FCA5A5; background: #FEF2F2; color: #7F1D1D; border-radius: 10px; padding: 10px 12px; margin: 6px 0; font-size: var(--fs-texto,14px); }
-[data-testid="stMainBlockContainer"] [data-baseweb="checkbox"]:has(input[aria-checked="true"]) > span:first-child, [data-testid="stDialog"] [data-baseweb="checkbox"]:has(input[aria-checked="true"]) > span:first-child { background-color: #1B3A6B !important; border-color: #1B3A6B !important; }
-[data-testid="stMainBlockContainer"] [data-testid="stCheckbox"] label[data-selected="true"] > div:nth-of-type(1), [data-testid="stDialog"] [data-testid="stCheckbox"] label[data-selected="true"] > div:nth-of-type(1) { background-color: #1B3A6B !important; border-color: #1B3A6B !important; }
+[data-testid="stMainBlockContainer"] [data-baseweb="checkbox"]:has(input[aria-checked="true"]) > span:first-child, [data-testid="stDialog"] [data-baseweb="checkbox"]:has(input[aria-checked="true"]) > span:first-child { background-color: #0D4170 !important; border-color: #0D4170 !important; }
+[data-testid="stMainBlockContainer"] [data-testid="stCheckbox"] label[data-selected="true"] > div:nth-of-type(1), [data-testid="stDialog"] [data-testid="stCheckbox"] label[data-selected="true"] > div:nth-of-type(1) { background-color: #0D4170 !important; border-color: #0D4170 !important; }
 .cs-bien { background: #F0F7F1; border: 1px solid #BFE0C6; border-radius: 12px; padding: 14px 16px; text-align: center; margin: 4px 0 6px; }
 .cs-bien .t { font-size: var(--fs-seccion,18px); font-weight: 800; color: #14532D; margin-top: 4px; }
 .st-key-cs_aviso_ok { background: #F0F7F1; border: 1px solid #BFE0C6; border-radius: 12px; padding: 14px 16px 6px; margin: 0 0 10px; }
@@ -321,21 +321,21 @@ _CSS = "<style>" + TIPOGRAFIA_CSS + """
 .cs-bien .e { font-size: var(--fs-texto,14px); font-weight: 600; color: #334155; margin-top: 2px; }
 .cs-bien .s { font-size: var(--fs-texto,14px); color: #475569; margin-top: 6px; }
 .cs-nota { font-size: var(--fs-texto,14px); color: #64748B; margin: 2px 0 14px; padding-bottom: 12px; border-bottom: 1px solid #E2E8F0; }
-.cs-sec { font-size: var(--fs-pagina,24px); font-weight: 700; color: #1B3A6B; margin: 6px 0 2px; }
+.cs-sec { font-size: var(--fs-pagina,24px); font-weight: 700; color: #0D4170; margin: 6px 0 2px; }
 .cs-correo { font-size: var(--fs-texto,14px); color: #334155; margin: 6px 0 4px; }
 .cs-lec-intro { font-size: var(--fs-texto,14px); color: #475569; margin: 2px 0 8px; line-height: 1.5; }
 .cs-lec-ver { font-size: var(--fs-aux,12px); color: #64748B; margin: 0 0 10px; }
 [data-testid="stMainBlockContainer"] label p, [data-testid="stDialog"] label p { font-size: var(--fs-tarjeta,16px) !important; }
 [data-testid="stMainBlockContainer"] input { font-size: var(--fs-tarjeta,16px) !important; min-height: 54px !important; }
 [data-testid="stMainBlockContainer"] .stButton button { min-height: 54px !important; font-size: var(--fs-seccion,18px) !important; }
-[data-testid="stMainBlockContainer"] button[kind="primary"], [data-testid="stDialog"] button[kind="primary"] { background: #1B3A6B !important; border-color: #1B3A6B !important; color: #fff !important; font-weight: 700 !important; border-radius: 10px !important; }
+[data-testid="stMainBlockContainer"] button[kind="primary"], [data-testid="stDialog"] button[kind="primary"] { background: #0D4170 !important; border-color: #0D4170 !important; color: #fff !important; font-weight: 700 !important; border-radius: 10px !important; }
 [data-testid="stMainBlockContainer"] button[kind="primary"]:hover:not(:disabled), [data-testid="stDialog"] button[kind="primary"]:hover:not(:disabled) { background: #14305C !important; }
 [data-testid="stMainBlockContainer"] button[kind="primary"]:disabled, [data-testid="stDialog"] button[kind="primary"]:disabled { background: #CBD5E1 !important; border-color: #CBD5E1 !important; color: #64748B !important; }
-[data-testid="stMainBlockContainer"] button[kind="secondary"], [data-testid="stDialog"] button[kind="secondary"] { border-radius: 10px !important; border: 1px solid #BFCBDD !important; color: #1B3A6B !important; background: #fff !important; font-weight: 600 !important; }
+[data-testid="stMainBlockContainer"] button[kind="secondary"], [data-testid="stDialog"] button[kind="secondary"] { border-radius: 10px !important; border: 1px solid #BFCBDD !important; color: #0D4170 !important; background: #fff !important; font-weight: 600 !important; }
 @media (max-width: 640px) { [data-testid="stMainBlockContainer"] { padding: 18px 16px 18px !important; border-radius: 14px; margin: 0 .35rem !important; width: auto !important; } .cs-cab .t1 { font-size: var(--fs-seccion,18px); } }
 </style>"""
 
-_ESCUDO = ('<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1B3A6B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+_ESCUDO = ('<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0D4170" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
            '<path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>')
 
 _LOGO = {"b64": ""}          # logo de SINCO que la app le pasa a exigir(); sin logo, la pantalla sale igual (solo con texto)
@@ -449,8 +449,8 @@ def aviso_a_pdf(texto, version="", fecha=""):
         from reportlab.lib.units import inch
         from reportlab.platypus import ListFlowable, ListItem, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
         base = ParagraphStyle("b", fontName="Helvetica", fontSize=9.5, leading=13, alignment=TA_JUSTIFY, spaceAfter=6)
-        h1 = ParagraphStyle("h1", parent=base, fontName="Helvetica-Bold", fontSize=14, leading=18, alignment=0, textColor=colors.HexColor("#1E3A5F"), spaceAfter=8)
-        h2 = ParagraphStyle("h2", parent=base, fontName="Helvetica-Bold", fontSize=11, leading=14, alignment=0, textColor=colors.HexColor("#1E3A5F"), spaceBefore=8, spaceAfter=4)
+        h1 = ParagraphStyle("h1", parent=base, fontName="Helvetica-Bold", fontSize=14, leading=18, alignment=0, textColor=colors.HexColor("#164E80"), spaceAfter=8)
+        h2 = ParagraphStyle("h2", parent=base, fontName="Helvetica-Bold", fontSize=11, leading=14, alignment=0, textColor=colors.HexColor("#164E80"), spaceBefore=8, spaceAfter=4)
         celda = ParagraphStyle("c", parent=base, fontSize=8, leading=10, alignment=0, spaceAfter=0)
         celda_h = ParagraphStyle("ch", parent=celda, fontName="Helvetica-Bold", textColor=colors.white)
         piezas, vinetas, tabla = [], [], []
@@ -465,7 +465,7 @@ def aviso_a_pdf(texto, version="", fecha=""):
                 filas = [[Paragraph(_md_inline(c), celda_h if i == 0 else celda) for c in f] for i, f in enumerate(tabla)]
                 ancho = 7.0 * inch
                 t = Table(filas, colWidths=[ancho * 0.2, ancho * 0.45, ancho * 0.35], repeatRows=1)
-                t.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1E3A5F")), ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#94A3B8")),
+                t.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#164E80")), ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#94A3B8")),
                                        ("VALIGN", (0, 0), (-1, -1), "TOP")]))
                 piezas.extend([t, Spacer(1, 6)])
                 tabla.clear()
