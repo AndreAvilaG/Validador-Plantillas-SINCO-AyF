@@ -388,7 +388,7 @@ _TEXTO_PROCESO_SECUNDARIO = "Por favor, espera unos momentos."
 _MENSAJES_PROCESO = {
     "Etapa 1": ("Actualizando validación", "Estamos procesando la nueva plantilla y actualizando los resultados."),
     "Etapa 2": ("Actualizando saldos", "Estamos procesando la nueva plantilla y actualizando los resultados."),
-    "Etapa 3": ("Actualizando saldos y movimientos", "Estamos procesando la nueva plantilla y actualizando los resultados."),
+    "Etapa 3": ("Actualizando saldos iniciales y movimientos", "Estamos procesando la nueva plantilla y actualizando los resultados."),
     "Etapa 4": ("Actualizando conciliación", "Estamos procesando la nueva plantilla y actualizando los resultados."),
 }
 
@@ -9183,7 +9183,7 @@ if not etapa_sel:
             '<div style="font-size:var(--fs-texto,14px);color:#64748B;margin-top:2px">Saldos de cuentas por cobrar y por pagar. Requiere código de acceso.</div></div></div>'
             '<div style="display:flex;gap:14px;align-items:flex-start">'
             '<div style="min-width:40px;height:40px;background:#FFFBEB;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:var(--fs-seccion,18px)">📊</div>'
-            '<div><div style="font-size:var(--fs-texto,14px);font-weight:700;color:#D97706">Etapa 3 — Saldos y Movimientos</div>'
+            '<div><div style="font-size:var(--fs-texto,14px);font-weight:700;color:#D97706">Etapa 3 — Saldos Iniciales y Movimientos</div>'
             '<div style="font-size:var(--fs-texto,14px);color:#64748B;margin-top:2px">Saldos iniciales y movimientos contables por libro. Requiere código de acceso.</div></div></div>'
             '<div style="display:flex;gap:14px;align-items:flex-start">'
             '<div style="min-width:40px;height:40px;background:#F5F3FF;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:var(--fs-seccion,18px)">🔗</div>'
@@ -9297,10 +9297,10 @@ if not etapa_sel:
         (1, "#1D4ED8", "#1D4ED8", "#EFF6FF", "📋", "🔓 Libre · Sin código", "Maestros Contables",
          "Prepara y valida tus plantillas de plan de cuentas, terceros y centros de costos para avanzar con las capacitaciones de tu compañía.",
          ("PUC Principal", "PUC Fiscal", "Terceros", "C. Costos"), "Etapa 1 — Maestro de Cuentas, Terceros y C. Costos", None, None),
-        (2, "#16A34A", "#15803D", "#F0FDF4", "🏦", "🔑 Requiere código", "Cuentas por cobrar y cuentas por pagar",
+        (2, "#16A34A", "#15803D", "#F0FDF4", "🏦", "🔑 Requiere código", "Saldos de cuentas por cobrar y cuentas por pagar",
          "Valida los saldos pendientes de tus clientes y proveedores antes de importarlos al sistema.",
          ("Saldos CxC", "Saldos CxP"), "Etapa 2 — Saldos CxC / CxP", "codigo_e2", "SINCO2"),
-        (3, "#F59E0B", "#B45309", "#FFFBEB", "📊", "🔑 Requiere código", "Saldos y Movimientos",
+        (3, "#F59E0B", "#B45309", "#FFFBEB", "📊", "🔑 Requiere código", "Saldos Iniciales y Movimientos",
          "Valida los saldos iniciales y movimientos contables de cada libro antes de la puesta en operación.",
          ("Saldos Iniciales", "Movimientos"), "Etapa 3 — SI y Movimientos", "codigo_e3", "SINCO3"),
         (4, "#7C3AED", "#6D28D9", "#F5F3FF", "🔗", "🔑 Requiere código", "Conciliación",
