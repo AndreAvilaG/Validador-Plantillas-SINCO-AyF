@@ -8291,7 +8291,7 @@ def _validar_terceros_cacheado(contenido, _tipos_id, _bancos, _ciudades_depto, _
     df = _restaurar_errores_de_excel_en_calidades(df, contenido)      # #N/A de fórmula en Responsable de IVA y demás S/N: valor no válido (pandas los vuelve vacíos)
     df = _quitar_filas_sin_datos_terceros(df)
     _ciiu = _ciiu_de_la_hoja(contenido) or _ciiu           # el código debe existir en la hoja CIIU del propio archivo; si no se puede leer, se usa el catálogo interno
-    errores = list(validar_terceros(df, _tipos_id, _bancos, _ciudades_depto, _ciiu, tributarios=('0', '1') if _estructura == 'SINCO' else ('S', 'N'))) + errores_filas_tras_hueco(df)
+    errores = list(validar_terceros(df, _tipos_id, _bancos, _ciudades_depto, _ciiu, tributarios=('S', 'N'))) + errores_filas_tras_hueco(df)
     if _faltan:
         errores.insert(0, _error_columnas_no_reconocidas(df, _faltan))
     return df, None, errores
