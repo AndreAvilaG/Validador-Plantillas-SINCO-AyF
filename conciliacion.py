@@ -2785,8 +2785,8 @@ def _lista_con_vista_previa(st_mod, observaciones):
 
 
 def render_etapa4(reiniciar_consulta=None):
-    _reiniciar = reiniciar_consulta or _reinicio_basico
     """Renderiza la Etapa 4 — Conciliación dentro del Asistente y Validador de Migración."""
+    _reiniciar = reiniciar_consulta or _reinicio_basico
     st.markdown(f"""<style>
 @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap');
 html,body,[class*="css"]{{font-family:'Roboto','Segoe UI',sans-serif;font-size:var(--fs-texto,14px);line-height:1.5;}}

@@ -3318,6 +3318,19 @@ def render_resultado(errores, nombre_libro, tipo, total_deb=None, total_cre=None
 
 
 def generar_pdf_inconsistencias(titulo_reporte, plantillas, nombre_cliente='', nit_cliente=''):
+    """Genera el Reporte de Inconsistencias en PDF de lo que se esté revisando.
+
+    titulo_reporte: lo que se está revisando, ej. 'Saldos Iniciales' o 'Plantillas Maestras: PUC, Terceros y C. Costos'.
+    Lo que va antes de ':' se usa como título corto de la portada.
+    plantillas:   lista de (nombre_plantilla, errores) donde errores son tuplas
+                  (fila, columna, tipo, mensaje, clave) como las de los validadores.
+    Devuelve los bytes del PDF, o None si falla la generación.
+
+    Diseño: cada inconsistencia se presenta como una tarjeta con estructura uniforme
+    (categoría + título → descripción breve → datos afectados → caja de acción), con
+    jerarquía tipográfica clara y tablas de ancho/columnas dinámico. La lógica de
+    validación y de agrupamiento de errores (_analizar) no se modifica.
+    """
     _F_R, _F_B, _F_I, _F_BI = 'Helvetica', 'Helvetica-Bold', 'Helvetica-Oblique', 'Helvetica-BoldOblique'
     try:   # Roboto (brand book); si faltan los .ttf de la carpeta «fuentes», el PDF sigue en Helvetica
         import os as _os
@@ -3335,19 +3348,6 @@ def generar_pdf_inconsistencias(titulo_reporte, plantillas, nombre_cliente='', n
         _F_R, _F_B, _F_I, _F_BI = 'ADA-Roboto', 'ADA-Roboto-Bold', 'ADA-Roboto-Italic', 'ADA-Roboto-BoldItalic'
     except Exception:
         pass
-    """Genera el Reporte de Inconsistencias en PDF de lo que se esté revisando.
-
-    titulo_reporte: lo que se está revisando, ej. 'Saldos Iniciales' o 'Plantillas Maestras: PUC, Terceros y C. Costos'.
-    Lo que va antes de ':' se usa como título corto de la portada.
-    plantillas:   lista de (nombre_plantilla, errores) donde errores son tuplas
-                  (fila, columna, tipo, mensaje, clave) como las de los validadores.
-    Devuelve los bytes del PDF, o None si falla la generación.
-
-    Diseño: cada inconsistencia se presenta como una tarjeta con estructura uniforme
-    (categoría + título → descripción breve → datos afectados → caja de acción), con
-    jerarquía tipográfica clara y tablas de ancho/columnas dinámico. La lógica de
-    validación y de agrupamiento de errores (_analizar) no se modifica.
-    """
     try:
         import re as _re
         from reportlab.lib.pagesizes import letter
@@ -8291,7 +8291,7 @@ def _validar_terceros_cacheado(contenido, _tipos_id, _bancos, _ciudades_depto, _
     df = _restaurar_errores_de_excel_en_calidades(df, contenido)      # #N/A de fórmula en Responsable de IVA y demás S/N: valor no válido (pandas los vuelve vacíos)
     df = _quitar_filas_sin_datos_terceros(df)
     _ciiu = _ciiu_de_la_hoja(contenido) or _ciiu           # el código debe existir en la hoja CIIU del propio archivo; si no se puede leer, se usa el catálogo interno
-    errores = list(validar_terceros(df, _tipos_id, _bancos, _ciudades_depto, _ciiu, tributarios=('S', 'N'))) + errores_filas_tras_hueco(df)
+    errores = list(validar_terceros(df, _tipos_id, _bancos, _ciudades_depto, _ciiu, tributarios=('0', '1') if _estructura == 'SINCO' else ('S', 'N'))) + errores_filas_tras_hueco(df)
     if _faltan:
         errores.insert(0, _error_columnas_no_reconocidas(df, _faltan))
     return df, None, errores
