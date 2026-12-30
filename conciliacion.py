@@ -948,7 +948,16 @@ def extraer_info_cliente(raw):
         tipo = str(raw.iloc[3, 0])
         info['tipo']       = 'CxC' if 'cobrar' in tipo.lower() else 'CxP'
         info['tipo_label'] = 'Cuentas por Cobrar' if info['tipo'] == 'CxC' else 'Cuentas por Pagar'
-        mf = re.search(r'(\d{2}/\d{2}/\d{4})', str(raw.iloc[5, 0]))
+        # La fecha se busca primero en la fila que dice «Fecha de corte» (el informe de SINCO
+        # trae filas de encabezado que pueden cambiar de posición); si no, en la fila 6 como antes.
+        mf = None
+        for _i in range(min(12, len(raw))):
+            _c = str(raw.iloc[_i, 0]) if pd.notna(raw.iloc[_i, 0]) else ''
+            if re.search(r'fecha\s+de\s+corte', _c, re.IGNORECASE):
+                mf = re.search(r'(\d{2}/\d{2}/\d{4})', _c)
+                if mf: break
+        if not mf:
+            mf = re.search(r'(\d{2}/\d{2}/\d{4})', str(raw.iloc[5, 0]))
         info['fecha_corte'] = mf.group(1) if mf else ''
         # Detectar moneda desde encabezado — buscar fila que contenga "Moneda:"
         info['moneda'] = ''

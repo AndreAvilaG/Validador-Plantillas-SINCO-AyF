@@ -230,6 +230,10 @@ st.markdown(f"""<style>
    (elementos viejos atenuados = data-stale): fondo atenuado que bloquea la interacción + tarjeta blanca centrada con indicador circular. Al terminar (o fallar) deja de existir el estado stale y desaparece sola. */
 .ada-proceso{{display:none;}}
 div.st-key-ada_guia_js,div:has(> div.st-key-ada_guia_js){{display:none!important;}}
+[data-testid="InputInstructions"] span{{visibility:hidden;position:relative;}}
+[data-testid="InputInstructions"] span::after{{visibility:visible;position:absolute;right:0;top:0;white-space:nowrap;content:"Presiona Enter para aplicar";}}
+[data-testid="stForm"] [data-testid="InputInstructions"] span::after{{content:"Presiona Enter para enviar";}}
+div[class*="st-key-card_e"] [data-testid="InputInstructions"] span::after{{content:"Presiona Enter para ingresar";}}
 .stApp:has([data-stale="true"]) .ada-proceso{{display:flex;position:fixed;inset:0;z-index:999999;align-items:center;justify-content:center;background:rgba(15,23,42,0.45);animation:ada-proceso-entra .2s ease .4s both;}}
 .ada-proceso-tarjeta{{background:#FFFFFF;border-radius:16px;box-shadow:0 12px 40px rgba(15,23,42,0.22);padding:32px 40px;width:min(92vw,420px);box-sizing:border-box;text-align:center;font-family:var(--fuente,Inter,Segoe UI,sans-serif);}}
 .ada-proceso-spinner{{width:48px;height:48px;margin:0 auto 20px auto;border:4px solid #E2E8F0;border-top-color:#1B3A6B;border-radius:50%;animation:ada-proceso-gira 0.9s linear infinite;}}
@@ -9013,10 +9017,12 @@ if not etapa_sel:
     <style>
     /* Selector por key: Streamlit añade la clase st-key-<key> al contenedor */
     div.st-key-btn_guia_modal {
-        position:fixed!important; top:68px!important; right:48px!important;
+        position:absolute!important; top:54px!important; right:48px!important;
         width:auto!important; height:auto!important; min-height:0!important;
-        z-index:999999!important;
+        z-index:20!important;
     }
+    [data-testid="stMainBlockContainer"] { position:relative!important; }
+    @media (max-width:700px) { div.st-key-btn_guia_modal { right:16px!important; } }
     div.st-key-btn_guia_modal button {
         background:#FFFFFF!important;
         border:1px solid #1B3A6B!important;

@@ -19,8 +19,49 @@ TEXTOS = {
         ("Modo de trabajo", "Utiliza el asistente para crear tu plan de cuentas o centros de costos. Si ya tienes tus plantillas diligenciadas, selecciona «Ya tengo mis plantillas»."),
         ("Videos y plantillas", "Consulta los videos explicativos y descarga las plantillas y ejemplos que te ayudarán a preparar tu información."),
         ("Manejo de múltiples libros", "Si tu compañía maneja varios libros contables, consulta este video antes de preparar tus plantillas del plan de cuentas."),
-        ("Plan de cuentas principal", "Carga la plantilla correspondiente al plan de cuentas principal de tu compañía."),
-        ("Otras plantillas maestras", "Carga las plantillas de PUC fiscal, terceros y centros de costos, según corresponda al proceso de implementación de tu compañía."),
+        ("Carga de plantillas", "Utiliza el botón “Subir archivo” de la barra lateral izquierda para cargar la plantilla que deseas validar. Recuerda utilizar el formato correspondiente."),
+        ("Otras plantillas maestras", "Puedes cargar una o varias plantillas de acuerdo con las necesidades de tu compañía. No es necesario cargarlas todas al mismo tiempo."),
+    ],
+    "e2_prep": [
+        ("Saldos CxC y CxP", "Carga la plantilla de Saldos CxC, la de Saldos CxP o ambas: cada una puede validarse de manera independiente. Antes de diligenciarlas, consulta la plantilla y el ejemplo."),
+        ("Moneda extranjera", "Actívala solo si tu compañía maneja saldos en moneda extranjera. Se habilitarán los cargadores para esas plantillas."),
+        ("Fecha de corte", "Indica la fecha hasta la cual se migran los saldos. Ningún documento puede tener una fecha posterior a ella."),
+        ("Informe de Cuentas Cruce", "Es obligatorio. Descárgalo desde SINCO ERP en A&F / Contabilidad / Configuración / Cuentas Contables / Cuentas Cruce y cárgalo sin modificar su estructura ni su contenido."),
+        ("Informes de apoyo", "Son opcionales. Si cargas el PUC principal, los centros de costos y el informe de terceros, tal como se descargan de SINCO ERP, la validación también verifica esos datos."),
+        ("Validar plantillas", "Cuando termines de cargar tus archivos, pulsa «Validar plantillas» para ver los resultados."),
+    ],
+    "e2_res": [
+        ("Inconsistencias", "Revisa las inconsistencias de cada plantilla: son errores que debes corregir antes de importar. Cada tarjeta indica qué ocurre y cómo corregirlo."),
+        ("Resumen de la etapa", "Consulta cuántas plantillas se revisaron y si están listas para importar."),
+        ("Plantilla marcada y reporte", "Descarga la plantilla marcada: las celdas con inconsistencias aparecen resaltadas en rojo con un comentario que explica qué corregir. Corrígelas en Excel y vuelve a cargarla. El reporte en PDF resume todas las inconsistencias."),
+        ("Cargar más archivos", "Vuelve a la carga para agregar o cambiar plantillas y validar de nuevo."),
+        ("Nueva consulta", "Utiliza esta opción cuando necesites iniciar una validación para otra compañía."),
+    ],
+    "e3_prep": [
+        ("Informes del sistema", "Descarga desde SINCO ERP los cuatro informes obligatorios (PUC principal, PUC fiscal, centros de costos y terceros) y cárgalos sin modificar su estructura ni su contenido."),
+        ("Libros contables", "Selecciona los libros para los que migrarás información. Se habilitará la carga de las plantillas de cada libro seleccionado."),
+        ("Saldos iniciales y movimientos", "Consulta la plantilla y el ejemplo, diligéncialas y cárgalas por cada libro. Los saldos iniciales y los movimientos se validan por separado."),
+        ("Moneda extranjera", "Actívala solo si tu compañía maneja moneda extranjera. Se habilitarán las plantillas correspondientes para cada libro."),
+        ("Informes de movimientos", "Consecutivos y Tipos de documentos son obligatorios solo si migras Movimientos. Descárgalos desde SINCO ERP y cárgalos sin modificarlos."),
+    ],
+    "e3_res": [
+        ("Inconsistencias", "Revisa las inconsistencias de cada plantilla; la leyenda «¿Qué significa cada categoría?» explica cada tipo. Corrígelas antes de continuar. Si aparecen recomendaciones, te ayudan a mejorar la información y no bloquean el proceso."),
+        ("Resumen de la validación", "Consulta cuántas plantillas se revisaron y el estado general de la validación."),
+        ("Plantilla marcada y reporte", "Descarga la plantilla marcada: las celdas con inconsistencias aparecen resaltadas en rojo con un comentario que explica qué corregir. Corrígelas en Excel y vuelve a cargarla. El reporte en PDF resume las inconsistencias."),
+        ("Nueva consulta", "Utiliza esta opción cuando necesites iniciar una validación para otra compañía."),
+    ],
+    "e4_prep": [
+        ("Informes de los módulos", "Descarga desde SINCO ERP el informe de Cuentas por Cobrar, el de Cuentas por Pagar o ambos, y cárgalos sin modificar su estructura ni su contenido. Debes cargar al menos uno."),
+        ("Plantillas contables", "Carga la plantilla de Saldos Iniciales, la de Movimientos o ambas. Debes cargar al menos una para compararla con los informes."),
+        ("Excel de Cuentas Cruce", "Es opcional, pero importante: si lo cargas, las cuentas cruce se incluyen automáticamente en la conciliación. Descárgalo desde SINCO ERP en Financiero / Contabilidad / Configuración / Cuentas Contables / Cuentas Cruce."),
+        ("Maestro de terceros", "Es opcional. Cárgalo para enriquecer los nombres de los terceros en los resultados."),
+        ("Moneda extranjera", "Actívala solo si tu compañía maneja moneda extranjera. Se habilitarán los archivos correspondientes."),
+    ],
+    "e4_res": [
+        ("Cuentas Cruce", "Verifica que estén incluidas todas las cuentas contables que deben participar en la conciliación. Si identificas alguna faltante, puedes agregarla manualmente."),
+        ("Resultados de la conciliación", "Revisa las diferencias entre los módulos operativos y la contabilidad a nivel de cuenta contable, tercero y centro de costos."),
+        ("Descarga de archivos", "Descarga el Excel para consultar el detalle de las diferencias y el PDF para conocer los resultados de la conciliación."),
+        ("Nueva consulta", "Utiliza esta opción cuando necesites iniciar una conciliación para otra compañía."),
     ],
     "e1_res": [
         ("Resultados de la validación", "Revisa las inconsistencias y recomendaciones identificadas. Corrige las inconsistencias en tu plantilla de Excel y vuelve a cargarla. Las recomendaciones te ayudarán a mejorar la calidad de tu información."),
@@ -31,6 +72,12 @@ INVITACIONES = {
     "inicio": "¿Quieres un recorrido rápido por esta pantalla?",
     "e1_prep": "¿Quieres un recorrido rápido por esta pantalla?",
     "e1_res": "¿Quieres conocer cómo interpretar los resultados de tu validación?",
+    "e2_prep": "¿Quieres un recorrido rápido por esta pantalla?",
+    "e2_res": "¿Quieres conocer cómo interpretar los resultados de tu validación?",
+    "e3_prep": "¿Quieres un recorrido rápido por esta pantalla?",
+    "e3_res": "¿Quieres conocer cómo interpretar los resultados de tu validación?",
+    "e4_prep": "¿Quieres un recorrido rápido por esta pantalla?",
+    "e4_res": "¿Quieres conocer cómo interpretar los resultados de tu conciliación?",
 }
 
 _JS = r"""
@@ -42,8 +89,9 @@ if(W.__adaGuia && W.__adaGuia.v===V){return;}
 if(W.__adaGuia && W.__adaGuia.parar){try{W.__adaGuia.parar();}catch(e){}}
 var T=__TEXTOS__;
 var INV=__INVITACIONES__;
-var CLAVES={inicio:'ada_guia_inicio',e1_prep:'ada_guia_e1_prep',e1_res:'ada_guia_e1_res'};
-var S={tour:null,paso:0,pasos:[],el:{},inv:null,menu:null,timer:null,foco:null,pant:null,res:false};
+var CLAVES={}; Object.keys(T).forEach(function(k){CLAVES[k]='ada_guia_'+k;});
+var FUERTE={e4_prep:[2]};
+var S={abrio:false,reub:-1,tour:null,paso:0,pasos:[],el:{},inv:null,menu:null,timer:null,foco:null,pant:null,res:false};
 var MOV=false; try{MOV=W.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){}
 
 function $(s,r){return (r||D).querySelector(s);}
@@ -67,7 +115,7 @@ st=D.createElement('style'); st.id='ada-guia-css';
 st.textContent=
 '.ada-g-capa{position:fixed;inset:0;z-index:1000001;background:transparent;}'+
 '.ada-g-marco{position:fixed;z-index:1000002;border:3px solid #4A7FB5;border-radius:14px;box-shadow:0 0 0 9999px rgba(15,23,42,0.45);pointer-events:none;transition:left .25s ease,top .25s ease,width .25s ease,height .25s ease;}'+
-'.ada-g-pop{position:fixed;z-index:1000003;width:min(380px,calc(100vw - 24px));min-width:min(320px,calc(100vw - 24px));box-sizing:border-box;background:#FFFFFF;border-radius:16px;box-shadow:0 12px 40px rgba(15,23,42,0.35);padding:20px 22px 18px 22px;font-family:Inter,"Segoe UI",sans-serif;color:#1E293B;}'+
+'.ada-g-pop{position:fixed;z-index:1000003;width:min(380px,calc(100vw - 32px));min-width:min(320px,calc(100vw - 32px));box-sizing:border-box;background:#FFFFFF;border-radius:16px;box-shadow:0 12px 40px rgba(15,23,42,0.35);padding:20px 22px 18px 22px;font-family:Inter,"Segoe UI",sans-serif;color:#1E293B;}'+
 '.ada-g-pop *{font-family:inherit;box-sizing:border-box;}'+
 '.ada-g-paso{font-size:12px;font-weight:600;color:#475569;margin-bottom:6px;padding-right:36px;}'+
 '.ada-g-barra{height:4px;background:#E2E8F0;border-radius:4px;margin-bottom:12px;}'+
@@ -85,7 +133,7 @@ st.textContent=
 '.ada-g-x{position:absolute;top:10px;right:10px;width:32px;height:32px;border:none;border-radius:8px;background:transparent;color:#475569;font-size:20px;line-height:1;cursor:pointer;}'+
 '.ada-g-x:hover{background:#F1F5F9;color:#1B3A6B;}'+
 '.ada-g-pop button:focus-visible,.ada-g-inv button:focus-visible,.ada-g-boton:focus-visible,.ada-g-menu button:focus-visible{outline:3px solid #4A7FB5;outline-offset:2px;}'+
-'.ada-g-boton{position:fixed;z-index:999990;display:none;align-items:center;gap:6px;min-height:40px;padding:8px 18px;background:#FFFFFF;border:1px solid #1B3A6B;border-radius:12px;color:#1B3A6B;font:600 14px Inter,"Segoe UI",sans-serif;cursor:pointer;box-shadow:0 1px 2px rgba(27,58,107,0.08);white-space:nowrap;}'+
+'.ada-g-boton{position:fixed;z-index:20;display:none;align-items:center;gap:6px;min-height:40px;padding:8px 18px;background:#FFFFFF;border:1px solid #1B3A6B;border-radius:12px;color:#1B3A6B;font:600 14px Inter,"Segoe UI",sans-serif;cursor:pointer;box-shadow:0 1px 2px rgba(27,58,107,0.08);white-space:nowrap;}'+
 '.ada-g-boton:hover{background:#EFF6FF;}'+
 '.ada-g-inv{position:fixed;z-index:999995;right:24px;bottom:24px;width:min(340px,calc(100vw - 32px));background:#FFFFFF;border-radius:16px;border-left:4px solid #4A7FB5;box-shadow:0 12px 40px rgba(15,23,42,0.28);padding:18px 20px;font-family:Inter,"Segoe UI",sans-serif;box-sizing:border-box;}'+
 '.ada-g-inv *{font-family:inherit;box-sizing:border-box;}'+
@@ -93,6 +141,7 @@ st.textContent=
 '.ada-g-menu{position:fixed;z-index:999996;background:#FFFFFF;border-radius:12px;box-shadow:0 8px 28px rgba(15,23,42,0.28);padding:8px;display:flex;flex-direction:column;gap:4px;min-width:240px;font-family:Inter,"Segoe UI",sans-serif;}'+
 '.ada-g-menu button{min-height:40px;text-align:left;padding:8px 12px;border:none;background:#FFFFFF;border-radius:8px;font:500 14px Inter,"Segoe UI",sans-serif;color:#1B3A6B;cursor:pointer;}'+
 '.ada-g-menu button:hover{background:#EFF6FF;}'+
+'.ada-g-fuerte{border:4px solid #1B3A6B;box-shadow:0 0 0 9999px rgba(15,23,42,0.45),0 0 0 6px rgba(74,127,181,0.55);}'+
 '@media (prefers-reduced-motion:reduce){.ada-g-marco,.ada-g-barra>div{transition:none;}}';
 D.head.appendChild(st);
 
@@ -108,17 +157,67 @@ var DEF={
   function(){return lista([$('[class*="st-key-e1_modo_sel"]')]);},
   function(){var b=$('.st-key-btn_diligenciar_e1'); return lista([b&&b.closest('[data-testid="stHorizontalBlock"]')]);},
   function(){return lista([$('.st-key-side_video_multiples_libros')]);},
-  function(){return lista([$('.st-key-side_video_puc_principal'),$('[class*="st-key-puc_principal"]')]);},
-  function(){return lista([$('.st-key-side_video_puc_fiscal'),$('[class*="st-key-puc_fiscal"]'),$('.st-key-side_video_terceros'),$('[class*="st-key-terceros_e1"]'),$('.st-key-side_video_centros_costos'),$('[class*="st-key-cc_e1"]')]);}
+  function(){return lista([$('[class*="st-key-puc_principal"]')]);},
+  function(){return lista([$('[class*="st-key-puc_fiscal"]'),$('[class*="st-key-terceros_e1"]'),$('[class*="st-key-cc_e1"]')]);}
+ ]},
+ e2_prep:{pasos:[
+  function(){return lista([$('.st-key-side_video_saldos_cxc'),$('[class*="st-key-saldos_cxc"]'),$('.st-key-side_video_saldos_cxp'),$('[class*="st-key-saldos_cxp"]')]);},
+  function(){return lista([$('[class*="st-key-e2_me"]')]);},
+  function(){return lista([$('[class*="st-key-e2_fecha_corte"]')]);},
+  function(){return lista([$('[class*="st-key-e2_cuentas_cruce"]')]);},
+  function(){return lista([$('[class*="st-key-e2_puc_principal"]'),$('[class*="st-key-e2_cc"]'),$('[class*="st-key-terceros_e2"]')]);},
+  function(){return lista([$('.st-key-e2_btn_validar')]);}
+ ]},
+ e2_res:{pasos:[
+  function(){var h=porTexto(/Saldos de Cuentas por (Cobrar|Pagar)/); if(!h){return [];} var o=[h],n=h.nextElementSibling,k=0; while(n&&k<1){o.push(n);n=n.nextElementSibling;k++;} return o;},
+  function(){var h=porTexto(/Resumen Etapa 2/); if(!h){return [];} var o=[h],n=h.nextElementSibling; if(n){o.push(n);} return o;},
+  function(){return lista([$('[class*="st-key-btn_marcada_e2"]'),$('.st-key-btn_pdf_inconsistencias_e2')]);},
+  function(){return lista([$('.st-key-e2_btn_volver_carga')]);},
+  function(){return lista([$('.st-key-nueva_consulta_sb')]);}
+ ]},
+ e3_prep:{pasos:[
+  function(){var c=$('[class*="st-key-e3_puc_principal"]'),e=c&&c.closest('[data-testid="stExpander"]'); return lista([e&&e.querySelector('summary')]);},
+  function(){return lista([$('[class*="st-key-sb_principal"]'),$('[class*="st-key-sb_fiscal"]'),$('[class*="st-key-sb_nif"]')]);},
+  function(){return lista([$('.st-key-side_video_saldos_iniciales'),$('[class*="st-key-e3_si_"]'),$('.st-key-side_video_movimientos'),$('[class*="st-key-e3_mov_"]')]);},
+  function(){return lista([$('[class*="st-key-e3_me"]')]);},
+  function(){return lista([$('[class*="st-key-e3_consecutivos"]'),$('[class*="st-key-e3_tipos_doc"]')]);}
+ ]},
+ e3_res:{pasos:[
+  function(){var h=porTexto(/Hemos (identificado|encontrado) algunas inconsistencias|Se identificaron inconsistencias/); return lista([h]);},
+  function(){var h=porTexto(/^\s*📊\s*Resumen\s*$/); if(!h){return [];} var o=[h],n=h.nextElementSibling; if(n){o.push(n);} return o;},
+  function(){return lista($$('[data-testid="stMain"] [data-testid="stDownloadButton"]').map(function(b){return b.closest('[data-testid="stElementContainer"]')||b;}));},
+  function(){return lista([$('.st-key-nueva_consulta_sb')]);}
+ ]},
+ e4_prep:{pasos:[
+  function(){return lista([$('[class*="st-key-up_cxc_"]'),$('[class*="st-key-up_cxp_"]')]);},
+  function(){return lista([$('[class*="st-key-up_si_"]'),$('[class*="st-key-up_mov_"]')]);},
+  function(){return lista([$('[class*="st-key-up_excel_cruce_"]')]);},
+  function(){return lista([$('[class*="st-key-up_maestro_"]')]);},
+  function(){return lista([$('[class*="st-key-chk_me_"]')]);}
+ ]},
+ e4_res:{pasos:[
+  function(){var h=porTexto(/^\s*🔢\s*Cuentas Cruce\s*$/); return lista([h]);},
+  function(){var h=porTexto(/Diagn[oó]stico Cuentas por (Cobrar|Pagar)/); return lista([h]);},
+  function(){return lista($$('[data-testid="stMain"] [data-testid="stDownloadButton"]').filter(function(b){return /Descargar|⬇/.test(b.textContent);}).map(function(b){return b.closest('[data-testid="stElementContainer"]')||b;}));},
+  function(){return lista([$('.st-key-btn_reiniciar_sidebar_e4')]);}
  ]},
  e1_res:{pasos:[
   function(){var h=porTexto(/Validaci[oó]n completada/); if(!h){return [];} var o=[h],n=h.nextElementSibling,k=0; while(n&&k<2){o.push(n);n=n.nextElementSibling;k++;} return o;},
   function(){return lista([$('.st-key-nueva_consulta_sb')]);}
  ]}
 };
-function resultadosVisibles(){return !!porTexto(/Validaci[oó]n completada/);}
+function resultadosVisibles(p){
+  p=p||S.pant;
+  if(p==='e2'){return !!$('.st-key-e2_btn_volver_carga');}
+  if(p==='e3'){return !!(porTexto(/^\s*📊\s*Resumen\s*$/)||$('[class*="st-key-btn_pdf_inconsistencias_e3"]')||$('[class*="st-key-btn_pasar_e4"]'));}
+  if(p==='e4'){return !!porTexto(/Exportar Diagn[oó]stico/);}
+  return !!porTexto(/Validaci[oó]n completada/);
+}
 function pantalla(){
   if($('.st-key-card_e1')){return 'inicio';}
+  if($('[class*="st-key-up_cxc_"]')&&$('[class*="st-key-up_excel_cruce_"]')){return 'e4';}
+  if($('[class*="st-key-e3_puc_principal"]')){return 'e3';}
+  if($('[class*="st-key-saldos_cxc"]')&&$('[class*="st-key-e2_fecha_corte"]')){return 'e2';}
   if($('.st-key-btn_diligenciar_e1')||$('[class*="st-key-e1_modo_sel"]')||($('.st-key-nueva_consulta_sb')&&$('[class*="st-key-nombre_empresa"]')&&$('.st-key-side_video_puc_principal'))){return 'e1';}
   return null;
 }
@@ -135,14 +234,20 @@ function enBarra(e){return !!(e&&e.closest&&e.closest('[data-testid="stSidebar"]
 function asegurarBarra(els){
   var q=els[0]; if(!q||!enBarra(q)){return;}
   var r=q.getBoundingClientRect();
-  if(r.right<=2||r.left>=W.innerWidth){var b=$('[data-testid="stExpandSidebarButton"]')||$('[data-testid="stSidebarCollapsedControl"] button')||$('[data-testid="collapsedControl"] button'); if(b){b.click();}}
+  if(r.right<=2||r.left>=W.innerWidth){var b=$('[data-testid="stExpandSidebarButton"]')||$('[data-testid="stSidebarCollapsedControl"] button')||$('[data-testid="collapsedControl"] button'); if(b){b.click();S.abrio=true;}}
+}
+function ajustar(els){
+  /* no resaltar bloques que no caben en pantalla: se conservan los primeros elementos que sí caben */
+  var lim=W.innerHeight-2*16-40, sel=[];
+  for(var i=0;i<els.length;i++){ var t=sel.concat([els[i]]), r=rectDe(t); if(!r){continue;} if(sel.length&&(r.b-r.t)>lim){break;} sel=t; }
+  return sel.length?sel:els.slice(0,1);
 }
 function colocar(){
   var p=S.pasos[S.paso]; if(!p||!S.el.pop){return;}
-  var els=p.els(); if(!els.length){cerrar('omitida');return;}
+  var els=ajustar(p.els()); if(!els.length){cerrar('omitida');return;}
   var r=rectDe(els); if(!r){return;}
   var vw=W.innerWidth, vh=W.innerHeight, pad=8, m=16, gap=16;
-  var hl={l:r.l-pad,t:r.t-pad,r:r.r+pad,b:r.b+pad};
+  var hl={l:Math.max(r.l-pad,4),t:Math.max(r.t-pad,4),r:Math.min(r.r+pad,vw-4),b:Math.min(r.b+pad,vh-4)};
   S.el.marco.style.left=hl.l+'px';S.el.marco.style.top=hl.t+'px';S.el.marco.style.width=(hl.r-hl.l)+'px';S.el.marco.style.height=(hl.b-hl.t)+'px';
   var pw=S.el.pop.offsetWidth, ph=S.el.pop.offsetHeight;
   var vis={l:Math.max(hl.l,0),t:Math.max(hl.t,0),r:Math.min(hl.r,vw),b:Math.min(hl.b,vh)};
@@ -158,6 +263,7 @@ function colocar(){
     var cost=solape(q,hl)+(fuera?1e9:0);
     if(cost<min){min=cost;mejor=c[i];} if(cost===0){break;}
   }
+  if(min>0&&S.reub!==S.paso){ S.reub=S.paso; var e0=els[0]; if(e0){ e0.style.scrollMarginTop='20px'; try{ e0.scrollIntoView({block:'start',behavior:'auto'}); }catch(x){} e0.style.scrollMarginTop=''; setTimeout(colocar,80); } }
   var L=Math.min(Math.max(mejor.l,m),Math.max(vw-pw-m,m)), Tp=Math.min(Math.max(mejor.t,m),Math.max(vh-ph-m,m));
   S.el.pop.style.left=L+'px'; S.el.pop.style.top=Tp+'px';
 }
@@ -165,7 +271,7 @@ function desplazar(els){
   var e=els[0]; if(!e){return;}
   var r=rectDe(els); if(!r){return;}
   var vh=W.innerHeight, alto=r.b-r.t;
-  var fuera=(r.t<60||r.b>vh-20);
+  var fuera=(r.t<16||r.b>vh-16);
   if(!fuera){return;}
   try{ e.scrollIntoView({block:(alto>vh*0.6?'start':'center'),inline:'nearest',behavior:MOV?'auto':'smooth'}); }catch(x){ e.scrollIntoView(); }
 }
@@ -188,6 +294,7 @@ function cerrar(estado){
   var id=S.tour; S.tour=null;
   if(estado&&!(estado==='omitida'&&lsGet(CLAVES[id])==='completada')){lsSet(CLAVES[id],estado);}
   limpiarUI();
+  if(S.abrio){S.abrio=false; var cb=$('[data-testid="stSidebarCollapseButton"] button')||$('[data-testid="stSidebarHeader"] button'); if(cb&&W.innerWidth<=800){try{cb.click();}catch(e){}}}
   var f=S.foco; S.foco=null; if(f&&f.focus){try{f.focus();}catch(e){}}
   evaluar();
 }
@@ -207,21 +314,22 @@ function iniciar(id){
   mostrar(0);
 }
 function mostrar(i){
-  S.paso=i; var p=S.pasos[i], n=S.pasos.length, ult=(i===n-1);
+  S.paso=i; S.reub=-1; var p=S.pasos[i], n=S.pasos.length, ult=(i===n-1);
   var pop=S.el.pop;
   pop.innerHTML='@lt@button type="button" class="ada-g-x" aria-label="Cerrar guía">&times;@lt@/button>'+
     '@lt@div class="ada-g-paso" aria-live="polite">Paso '+(i+1)+' de '+n+'@lt@/div>'+
     '@lt@div class="ada-g-barra">@lt@div style="width:'+(100*(i+1)/n)+'%">@lt@/div>@lt@/div>'+
     '@lt@div class="ada-g-tit">@lt@/div>@lt@div class="ada-g-desc">@lt@/div>'+
-    '@lt@div class="ada-g-fila">@lt@button type="button" class="ada-g-omitir">Omitir guía@lt@/button>@lt@div class="ada-g-der">'+
+    '@lt@div class="ada-g-fila">'+(ult?'@lt@span>@lt@/span>':'@lt@button type="button" class="ada-g-omitir">Omitir guía@lt@/button>')+'@lt@div class="ada-g-der">'+
     (i>0?'@lt@button type="button" class="ada-g-btn ada-ant">Anterior@lt@/button>':'')+
     '@lt@button type="button" class="ada-g-btn ada-prim ada-sig">'+(ult?'Finalizar':'Siguiente')+'@lt@/button>@lt@/div>@lt@/div>';
   pop.querySelector('.ada-g-tit').textContent=p.t; pop.querySelector('.ada-g-desc').textContent=p.d;
   pop.querySelector('.ada-g-x').onclick=function(){cerrar('omitida');};
-  pop.querySelector('.ada-g-omitir').onclick=function(){cerrar('omitida');};
+  var om=pop.querySelector('.ada-g-omitir'); if(om){om.onclick=function(){cerrar('omitida');};}
   var ant=pop.querySelector('.ada-ant'); if(ant){ant.onclick=function(){ir(-1);};}
   pop.querySelector('.ada-sig').onclick=function(){ if(ult){cerrar('completada');}else{ir(1);} };
-  var els=p.els(); asegurarBarra(els); desplazar(els);
+  var fz=(FUERTE[S.tour]||[]).indexOf(i)>=0; S.el.marco.className='ada-g-marco'+(fz?' ada-g-fuerte':'');
+  var els=ajustar(p.els()); asegurarBarra(els); desplazar(els);
   colocar();
   setTimeout(colocar,120); setTimeout(colocar,400); setTimeout(colocar,800);
   setTimeout(function(){ var s=pop.querySelector('.ada-sig'); if(s&&S.tour){s.focus({preventScroll:true});} },60);
@@ -266,24 +374,28 @@ function boton(){
   return b;
 }
 function posBoton(){
-  var b=boton(), g=$('.st-key-btn_guia_modal button');
-  var gr=g?g.getBoundingClientRect():null;
-  if(gr&&gr.width>0){ b.style.top=gr.top+'px'; b.style.right=(W.innerWidth-gr.left+12)+'px'; b.style.height=gr.height+'px'; }
-  else { b.style.top='56px'; b.style.right='48px'; b.style.height='40px'; }
+  var b=boton(), g=$('.st-key-btn_guia_modal button'), c=$('[data-testid="stMainBlockContainer"]');
+  var gr=g?g.getBoundingClientRect():null, cr=c?c.getBoundingClientRect():null;
+  var top=cr?cr.top+54:56, der=(W.innerWidth<=700?16:48);
+  if(gr&&gr.width>0){ top=gr.top; b.style.right=(W.innerWidth-gr.left+12)+'px'; b.style.height=gr.height+'px'; }
+  else { b.style.right=(cr?(W.innerWidth-cr.right+der):der)+'px'; b.style.height='40px'; }
+  b.style.top=top+'px';
+  /* Se mueve con el encabezado: al desplazarse la página desaparece con él */
+  b.style.visibility=(top<-44||top>W.innerHeight-8)?'hidden':'visible';
 }
 function onBoton(){
   if(S.tour){return;}
   var p=S.pant;
   if(p==='inicio'){iniciar('inicio');return;}
-  if(p==='e1'){
-    if(resultadosVisibles()){
+  if(p==='e1'||p==='e2'||p==='e3'||p==='e4'){
+    if(resultadosVisibles(p)){
       if(S.menu){cerrarMenu();return;}
       var b=boton(), r=b.getBoundingClientRect(), m=D.createElement('div'); m.className='ada-g-menu'; m.setAttribute('role','menu');
-      m.innerHTML='@lt@button type="button" role="menuitem" data-t="e1_prep">Preparación de información@lt@/button>@lt@button type="button" role="menuitem" data-t="e1_res">Interpretación de resultados@lt@/button>';
+      m.innerHTML='@lt@button type="button" role="menuitem" data-t="'+p+'_prep">Preparación de información@lt@/button>@lt@button type="button" role="menuitem" data-t="'+p+'_res">Interpretación de resultados@lt@/button>';
       m.style.top=(r.bottom+6)+'px'; m.style.right=(W.innerWidth-r.right)+'px';
       $$('button',m).forEach(function(x){x.onclick=function(){var id=x.getAttribute('data-t');cerrarMenu();iniciar(id);};});
       D.body.appendChild(m); S.menu=m; $$('button',m)[0].focus();
-    } else { iniciar('e1_prep'); }
+    } else { iniciar(p+'_prep'); }
   }
 }
 function evaluar(){
@@ -293,10 +405,10 @@ function evaluar(){
   b.style.display='inline-flex'; posBoton();
   if(hayDialogo()){ cerrarInvitacion(); return; }
   var id=null;
-  if(p==='e1'){
-    var res=resultadosVisibles();
-    if(res&&!lsGet(CLAVES.e1_res)){id='e1_res';}
-    else if(!res&&!lsGet(CLAVES.e1_prep)){id='e1_prep';}
+  if(p&&p!=='inicio'){
+    var res=resultadosVisibles(p);
+    if(res&&!lsGet(CLAVES[p+'_res'])){id=p+'_res';}
+    else if(!res&&!lsGet(CLAVES[p+'_prep'])){id=p+'_prep';}
   }
   if(id&&!ssGet('ada_inv_'+id)){ invitar(id); }
   else if(!id||(S.inv&&S.inv.getAttribute('data-id')!==id)){ if(S.inv&&S.inv.getAttribute('data-id')!==id){cerrarInvitacion();} }
@@ -304,6 +416,7 @@ function evaluar(){
 var obs=W.setInterval(evaluar,500);
 D.addEventListener('keydown',function(ev){ if(ev.key==='Escape'&&S.menu){cerrarMenu();} },true);
 W.addEventListener('resize',function(){ if(!S.tour){posBoton();} });
+D.addEventListener('scroll',function(){ if(!S.tour&&S.pant){ posBoton(); if(S.menu){cerrarMenu();} } },true);
 W.__adaGuia={v:V,iniciar:iniciar,cerrar:cerrar,estado:function(){return {tour:S.tour,paso:S.paso,pasos:S.pasos.length,pantalla:S.pant};},
   parar:function(){clearInterval(obs);limpiarUI();cerrarInvitacion();cerrarMenu();var b=D.getElementById('ada-g-boton');if(b){b.remove();}}};
 evaluar();
