@@ -19,7 +19,7 @@ TEXTOS = {
         ("Modo de trabajo", "Utiliza el asistente para crear tu plan de cuentas o centros de costos. Si ya tienes tus plantillas diligenciadas, selecciona «Ya tengo mis plantillas»."),
         ("Videos y plantillas", "Consulta los videos explicativos y descarga las plantillas y ejemplos que te ayudarán a preparar tu información."),
         ("Manejo de múltiples libros", "Si tu compañía maneja varios libros contables, consulta este video antes de preparar tus plantillas del plan de cuentas."),
-        ("Carga de plantillas", "Arrastra tu archivo al recuadro «Arrastra o sube tu archivo» de la barra lateral izquierda, o haz clic en él para seleccionarlo. Recuerda utilizar el formato correspondiente."),
+        ("Carga de plantillas", "Arrastra tu archivo al recuadro «Arrastra o selecciona tu archivo» de la barra lateral izquierda, o haz clic en él para seleccionarlo. Recuerda utilizar el formato correspondiente."),
         ("Otras plantillas maestras", "Puedes cargar una o varias plantillas de acuerdo con las necesidades de tu compañía. No es necesario cargarlas todas al mismo tiempo."),
     ],
     "e2_prep": [

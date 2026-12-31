@@ -166,7 +166,7 @@ if st.session_state.get('etapa_sel') is None:
             <img src="data:image/png;base64,@LOGO@" alt="Proyectos &amp; Servicio" style="width:300px;max-width:70vw;display:block;margin:0 auto 28px;">
             <div style="width:42px;height:42px;border:4px solid rgba(255,255,255,.25);border-top-color:#FFFFFF;
                  border-radius:50%;margin:0 auto 16px;animation:sincospin 0.9s linear infinite;"></div>
-            <div style="font-size:var(--fs-tarjeta,16px);font-weight:700;">Cargando Validador SINCO A&amp;F…</div>
+            <div style="font-size:var(--fs-subtitulo,16px);font-weight:700;">Cargando Validador SINCO A&amp;F…</div>
             <div style="font-size:var(--fs-texto,14px);opacity:.9;margin-top:6px;">Estamos preparando todo. Esto toma solo unos segundos.</div>
           </div>
         </div>
@@ -221,7 +221,7 @@ C_BG     = "#EFF6FF"; C_GRAY = "#F8FAFC"
 C_YELLOW = "#CA8A04"; C_PURPLE = "#7C3AED"
 
 # Tipografía global (23-dic-2026): MISMO texto que consentimiento.TIPOGRAFIA_CSS (la pantalla de consentimiento se dibuja antes que este CSS); test_tipografia_variables_css lo verifica.
-_TIPOGRAFIA_CSS = '@import url(\'https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap\');\n:root{--fuente:\'Roboto\',\'Segoe UI\',sans-serif;--fs-pagina:24px;--fs-seccion:18px;--fs-tarjeta:16px;--fs-texto:14px;--fs-aux:12px;--lh-lectura:1.5;--fw-titulo:600;--fw-boton:500;--fw-texto:400;}\nhtml,body,[class*="css"],button,input,textarea,select{font-family:var(--fuente);}\nhtml,body,[class*="css"]{font-size:var(--fs-texto);line-height:var(--lh-lectura);}\n/* Textos de Streamlit que traen su propia fuente («Source Sans») o tamaño: se llevan a la escala (Roboto; 14 px; botones en peso Medium). Los íconos (Material) no se tocan. */\n.stApp [data-testid="stMarkdownContainer"],.stApp [data-testid="stMarkdownContainer"] *:not(code):not(pre),.stApp [data-testid="stExpander"] summary *:not([data-testid="stIconMaterial"]),.stApp [data-testid="stAlert"] *:not(code),\n.stApp .stButton button *:not([data-testid="stIconMaterial"]),.stApp [data-testid="stDownloadButton"] button *:not([data-testid="stIconMaterial"]),.stApp label *:not([data-testid="stIconMaterial"]){font-family:var(--fuente)!important;}\n.stApp [data-testid="stExpander"] summary p,.stApp .stButton button p,.stApp [data-testid="stDownloadButton"] button p,.stApp [data-testid="stCheckbox"] label p{font-size:var(--fs-texto);}\n.stApp .stButton button p,.stApp [data-testid="stDownloadButton"] button p{font-weight:var(--fw-boton);}\n'
+_TIPOGRAFIA_CSS = '@import url(\'https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap\');\n:root{--fuente:\'Roboto\',\'Segoe UI\',sans-serif;--fs-pagina:24px;--fs-seccion:20px;--fs-tarjeta:18px;--fs-subtitulo:16px;--fs-texto:14px;--fs-aux:12px;--lh-lectura:1.5;--fw-titulo:600;--fw-boton:500;--fw-texto:400;}\nhtml,body,[class*="css"],button,input,textarea,select{font-family:var(--fuente);}\nhtml,body,[class*="css"]{font-size:var(--fs-texto);line-height:var(--lh-lectura);}\n/* Textos de Streamlit que traen su propia fuente («Source Sans») o tamaño: se llevan a la escala (Roboto; 14 px; botones en peso Medium). Los íconos (Material) no se tocan. */\n.stApp [data-testid="stMarkdownContainer"],.stApp [data-testid="stMarkdownContainer"] *:not(code):not(pre),.stApp [data-testid="stExpander"] summary *:not([data-testid="stIconMaterial"]),.stApp [data-testid="stAlert"] *:not(code),\n.stApp .stButton button *:not([data-testid="stIconMaterial"]),.stApp [data-testid="stDownloadButton"] button *:not([data-testid="stIconMaterial"]),.stApp label *:not([data-testid="stIconMaterial"]){font-family:var(--fuente)!important;}\n.stApp [data-testid="stExpander"] summary p,.stApp .stButton button p,.stApp [data-testid="stDownloadButton"] button p,.stApp [data-testid="stCheckbox"] label p{font-size:var(--fs-texto);}\n.stApp .stButton button p,.stApp [data-testid="stDownloadButton"] button p{font-weight:var(--fw-boton);}\n'
 
 st.markdown(f"""<style>
 {_TIPOGRAFIA_CSS}
@@ -237,7 +237,7 @@ div[class*="st-key-card_e"] [data-testid="InputInstructions"] span::after{{conte
 .stApp:has([data-stale="true"]) .ada-proceso{{display:flex;position:fixed;inset:0;z-index:999999;align-items:center;justify-content:center;background:rgba(15,23,42,0.45);animation:ada-proceso-entra .2s ease .4s both;}}
 .ada-proceso-tarjeta{{background:#FFFFFF;border-radius:16px;box-shadow:0 12px 40px rgba(15,23,42,0.22);padding:32px 40px;width:min(92vw,420px);box-sizing:border-box;text-align:center;font-family:var(--fuente,Roboto,Segoe UI,sans-serif);}}
 .ada-proceso-spinner{{width:48px;height:48px;margin:0 auto 20px auto;border:4px solid #E2E8F0;border-top-color:#0D4170;border-radius:50%;animation:ada-proceso-gira 0.9s linear infinite;}}
-.ada-proceso-titulo{{font-size:var(--fs-seccion,18px);font-weight:var(--fw-titulo,600);color:#0D4170;line-height:1.3;margin-bottom:8px;}}
+.ada-proceso-titulo{{font-size:var(--fs-tarjeta,18px);font-weight:var(--fw-titulo,600);color:#0D4170;line-height:1.3;margin-bottom:8px;}}
 .ada-proceso-desc{{font-size:var(--fs-texto,14px);color:#475569;line-height:var(--lh-lectura,1.5);margin-bottom:6px;}}
 .ada-proceso-sec{{font-size:var(--fs-aux,12px);color:#64748B;line-height:var(--lh-lectura,1.5);}}
 @keyframes ada-proceso-gira{{to{{transform:rotate(360deg);}}}}
@@ -246,6 +246,10 @@ div[class*="st-key-card_e"] [data-testid="InputInstructions"] span::after{{conte
 .header-box-wrap{{position:relative!important;}}
 [data-testid="stAppViewBlockContainer"]{{padding-top:1rem!important;}}
 [data-testid="stSidebar"]{{background:{C_DARK}!important;}}
+/* Barra lateral un poco más ancha (30-dic-2026): «Arrastra o selecciona tu archivo» (14 px, semibold) cabe completo sin reducir la letra */
+section[data-testid="stSidebar"]{{width:320px!important;min-width:320px!important;}}
+section[data-testid="stSidebar"][data-collapsed="true"]{{margin-left:-20px!important;}}
+[data-testid="stSidebarContent"]{{padding-left:12px!important;padding-right:12px!important;}}
 [data-testid="stSidebar"] *{{color:white!important;}}
 [data-testid="stSidebar"] p,[data-testid="stSidebar"] div,[data-testid="stSidebar"] label,[data-testid="stSidebar"] input,[data-testid="stSidebar"] button,[data-testid="stSidebar"] a,[data-testid="stSidebar"] h1,[data-testid="stSidebar"] h2,[data-testid="stSidebar"] h3,[data-testid="stSidebar"] h4,[data-testid="stSidebar"] small{{font-family:'Roboto','Segoe UI',sans-serif!important;}}
 [data-testid="stSidebar"] label{{color:white!important;font-weight:600;font-size:var(--fs-texto,14px);line-height:1.5;}}
@@ -268,7 +272,7 @@ div.st-key-nueva_consulta_sb button p{{color:white!important;}}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzone"]{{
     background:#EFF6FF!important;border:1.5px dashed #93B4E0!important;border-radius:12px!important;
     min-height:52px!important;max-height:52px!important;display:flex!important;
-    align-items:center!important;justify-content:flex-start!important;
+    align-items:center!important;justify-content:center!important;
     cursor:pointer!important;transition:all 0.2s ease!important;padding:0 14px!important;}}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzone"]:hover,[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzone"].ada-arrastrando{{
     background:#DBEAFE!important;border-color:#315E92!important;box-shadow:none!important;}}
@@ -282,13 +286,19 @@ div.st-key-nueva_consulta_sb button p{{color:white!important;}}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"] span{{font-size:0!important;}}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"] span::before{{content:"";display:inline-block;width:20px;height:20px;margin-right:8px;vertical-align:middle;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%230D4170' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 16V4'/%3E%3Cpath d='m7 9 5-5 5 5'/%3E%3Cpath d='M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3'/%3E%3C/svg%3E") center/contain no-repeat;}}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"] span::after{{content:"Subir archivo";font-size:var(--fs-texto,14px);font-weight:700;color:{C_DARK};vertical-align:middle;}}
-/* Carga por clic o arrastrando (30-dic-2026): ícono a la izquierda; «Arrastra o sube tu archivo» y, debajo, «Formato .xlsx». El cargador sigue siendo el nativo de Streamlit */
-[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"]{{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:10px!important;width:100%!important;}}
+/* Carga por clic o arrastrando (30-dic-2026): ícono a la izquierda; «Arrastra o selecciona tu archivo» y, debajo, «Formato .xlsx». El cargador sigue siendo el nativo de Streamlit */
+[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"]{{display:flex!important;align-items:center!important;justify-content:center!important;gap:10px!important;width:100%!important;}}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"]::before{{content:"";flex:0 0 22px;width:22px;height:22px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 24 24' fill='none' stroke='%230D4170' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 16V4'/%3E%3Cpath d='m7 9 5-5 5 5'/%3E%3Cpath d='M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3'/%3E%3C/svg%3E") center/contain no-repeat;}}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"] div{{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:0!important;}}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"] span{{font-size:0!important;line-height:1.25!important;}}
-[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"] span::before{{content:"Arrastra o sube tu archivo"!important;display:block!important;font-size:var(--fs-texto,14px);font-weight:700;color:{C_DARK};margin:0!important;width:auto!important;height:auto!important;background:none!important;}}
+[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"] span::before{{content:"Arrastra o selecciona tu archivo"!important;display:block!important;font-size:var(--fs-texto,14px);font-weight:600;color:{C_DARK};margin:0!important;width:auto!important;height:auto!important;background:none!important;}}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"] span::after{{content:"Formato .xlsx";display:block;font-size:var(--fs-aux,12px);font-weight:400;color:#475569;}}
+/* Se mantiene igual en cualquier estado (31-dic-2026): textos alineados a la izquierda junto al ícono, conjunto centrado en el recuadro y borde SIEMPRE discontinuo (también con foco, hover o arrastre). */
+[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzone"],[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzone"]:hover,[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzone"]:focus,[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzone"]:focus-within,[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzone"].ada-arrastrando{{border-style:dashed!important;border-width:1.5px!important;}}
+[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"],[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"] > div,[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"] span,[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"] span::before,[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"] span::after{{text-align:left!important;}}
+/* Toda la superficie del recuadro abre el selector (30-dic-2026): el botón nativo de Streamlit se estira, transparente, sobre el recuadro vacío. Con archivo cargado no se superpone, para no tapar la «X» de quitar. */
+[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzone"]:not(:has([data-testid="stFileChip"])) > span:first-of-type{{position:absolute!important;inset:0!important;z-index:2!important;display:block!important;}}
+[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzone"]:not(:has([data-testid="stFileChip"])) > span:first-of-type button{{display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;opacity:0!important;cursor:pointer!important;border:none!important;padding:0!important;margin:0!important;}}
 [data-testid="stSidebar"] .stFileUploader svg{{fill:{C_MID}!important;color:{C_MID}!important;width:18px!important;height:18px!important;}}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzone"] button{{display:none!important;}}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderFileData"]{{
@@ -340,7 +350,7 @@ div.st-key-nueva_consulta_sb button p{{color:white!important;}}
 .header-box h1{{color:white;font-size:var(--fs-pagina,24px);font-weight:var(--fw-titulo,600);margin:0;font-family:Roboto,Segoe UI,sans-serif;letter-spacing:-0.3px;}}
 .header-box p{{color:#BFDBFE;font-size:var(--fs-texto,14px);margin:5px 0 0 0;font-family:Roboto,Segoe UI,sans-serif;}}
 .logo-divider{{width:1px;height:44px;background:rgba(255,255,255,0.25);margin:0 4px;}}
-.seccion{{font-size:var(--fs-tarjeta,16px);font-weight:700;color:{C_DARK};border-left:6px solid {C_MID};padding:12px 18px;background:{C_BG};border-radius:0 10px 10px 0;margin:28px 0 16px 0;box-shadow:0 2px 8px rgba(74,127,181,0.12);}}
+.seccion{{font-size:var(--fs-seccion,20px);font-weight:700;color:{C_DARK};border-left:6px solid {C_MID};padding:12px 18px;background:{C_BG};border-radius:0 10px 10px 0;margin:28px 0 16px 0;box-shadow:0 2px 8px rgba(74,127,181,0.12);}}
 .card{{background:white;border-radius:12px;padding:18px 16px;box-shadow:0 2px 10px rgba(0,0,0,0.06);border-top:4px solid {C_MID};margin-bottom:12px;}}
 .card.green{{border-top-color:{C_GREEN};}} .card.red{{border-top-color:{C_RED};}}
 .card.orange{{border-top-color:{C_ORANGE};}} .card.blue{{border-top-color:{C_MID};}}
@@ -2983,8 +2993,9 @@ FRASES_AMIGABLES = {
     },
     'Código de ciudad no numérico.': {
         'titulo': 'Código de ciudad no numérico',
-        'ocurre': 'El código de ciudad debe contener únicamente números.',
-        'accion': 'Verifica el código registrado y corrígelo según el catálogo de ciudades.',
+        'ocurre': 'La columna «Ciudad» debe contener el código numérico DANE de la ciudad o municipio, no su nombre.',
+        'accion': ('Consulta el código de la ciudad en la hoja «Ciudades-Departamentos» de la plantilla.<br>Reemplaza el nombre de la ciudad por el código correspondiente. '
+                   'Ejemplo: Bogotá D.C. → 001.<br>Guarda los cambios y vuelve a cargar la plantilla.'),
         'rutas': [],
     },
     'Código de ciudad con más de 6 caracteres.': {
@@ -2995,8 +3006,9 @@ FRASES_AMIGABLES = {
     },
     'Código de departamento no numérico.': {
         'titulo': 'Código de departamento no numérico',
-        'ocurre': 'El código del departamento debe contener únicamente números.',
-        'accion': 'Verifica y corrige el dato registrado.',
+        'ocurre': 'La columna «Departamento» debe contener el código numérico DANE del departamento, no su nombre.',
+        'accion': ('Consulta el código del departamento en la hoja «Ciudades-Departamentos» de la plantilla.<br>Reemplaza el nombre del departamento por el código correspondiente. '
+                   'Ejemplo: Bogotá D.C. → 11.<br>Guarda los cambios y vuelve a cargar la plantilla.'),
         'rutas': [],
     },
     'Código de departamento con más de 2 caracteres.': {
@@ -3391,6 +3403,7 @@ def generar_pdf_inconsistencias(titulo_reporte, plantillas, nombre_cliente='', n
             txt = (txt.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;'))
             txt = (txt.replace('&lt;br&gt;', '<br/>').replace('&lt;br/&gt;', '<br/>')
                       .replace('&lt;b&gt;', '<b>').replace('&lt;/b&gt;', '</b>'))
+            txt = txt.replace('→', '<font name="Symbol">→</font>')      # Roboto no trae la flecha «→»: se dibuja con la fuente Symbol (31-dic-2026)
             return txt
 
         def _acortar(txt, n=118):
@@ -3817,6 +3830,8 @@ def generar_pdf_inconsistencias(titulo_reporte, plantillas, nombre_cliente='', n
                     items.append(_cierre_pdf)
                 else:
                     items.append(_acc_l)
+                if '<br' in items[0] and '•' not in items[0] and ':<br' not in items[0]:      # pasos separados: una flecha por paso (31-dic-2026)
+                    items = [x.strip() for x in _re.split(r'<br\s*/?>', items[0]) if x.strip()] + items[1:]
             if not any('vuelve a cargar la plantilla' in str(i) for i in items):
                 items.append("Guarda los cambios y vuelve a cargar la plantilla.")
             cuerpo = [Paragraph('QUÉ DEBES HACER', _S['acc_hdr'])]       # título en azul #315E92
@@ -5152,7 +5167,7 @@ def _render_tarjetas_inconsistencia(errs_col):
         if _acc_f:
             info_f = dict(info_f)
             info_f.update({'accion': _accion_dinamica(detalle, col, _acc_f, [e[3] for e in errs_col if (e[2], e[4]) == (tag_tipo, detalle)])})
-        cuerpo = f'<div style="font-size:var(--fs-tarjeta,16px);font-weight:var(--fw-titulo,600);color:{C_DARK};margin-bottom:3px">{info_f["titulo"]}</div>'
+        cuerpo = f'<div style="font-size:var(--fs-seccion,20px);font-weight:var(--fw-titulo,600);color:{C_DARK};margin-bottom:3px">{info_f["titulo"]}</div>'
         if info_f.get('ocurre'):
             cuerpo += f'<div style="font-size:var(--fs-texto,14px);color:#374151">{info_f["ocurre"]}</div>'
         _valores_total = len(valores)
@@ -5239,7 +5254,7 @@ def _bloque_listas_para_migrar(listas, etapa):
     st.markdown(
         '<div style="background:linear-gradient(135deg,#F0FDF4,#DCFCE7);border:1px solid #BBF7D0;'
         'border-left:6px solid #16A34A;border-radius:12px;padding:18px 22px;margin:18px 0 10px 0">'
-        f'<div style="font-size:var(--fs-tarjeta,16px);font-weight:700;color:#166534;margin-bottom:6px">'
+        f'<div style="font-size:var(--fs-subtitulo,16px);font-weight:700;color:#166534;margin-bottom:6px">'
         f'✅ {"Plantillas listas" if plural else "Plantilla lista"} para migrar</div>'
         f'<div style="font-size:var(--fs-texto,14px);color:#14532D">No encontramos errores en {"estas plantillas" if plural else "esta plantilla"}. '
         f'Descárgala{"s" if plural else ""} y pásala{"s" if plural else ""} a migrar en SINCO ERP: es '
@@ -5690,7 +5705,7 @@ def _render_tarjeta_recomendacion(t, key_base):
     n = t['n']
     es_mensaje = t['filas'] is None
 
-    cuerpo = f'<div style="font-size:var(--fs-tarjeta,16px);font-weight:var(--fw-titulo,600);color:{C_DARK};margin-bottom:3px">{t["titulo"]}</div>'
+    cuerpo = f'<div style="font-size:var(--fs-seccion,20px);font-weight:var(--fw-titulo,600);color:{C_DARK};margin-bottom:3px">{t["titulo"]}</div>'
     if t['texto']:
         cuerpo += f'<div style="font-size:var(--fs-texto,14px);color:#374151">{t["texto"]}</div>'
     if t['accion']:
@@ -5817,10 +5832,10 @@ def _render_recomendaciones(advertencias, titulo="Recomendaciones", intro=None):
         'gap:32px;flex-wrap:wrap">'
         f'<div style="font-size:var(--fs-texto,14px);font-weight:700;color:{C_DARK}">💡 {titulo}</div>'
         '<div style="display:flex;gap:28px;flex-wrap:wrap">'
-        f'<div><span style="font-size:var(--fs-seccion,18px);font-weight:700;color:{C_DARK}">{total_tipos}</span>'
+        f'<div><span style="font-size:var(--fs-tarjeta,18px);font-weight:700;color:{C_DARK}">{total_tipos}</span>'
         f'<span style="font-size:var(--fs-aux,12px);color:#64748B;margin-left:5px">'
         f'tipo{"s" if total_tipos != 1 else ""} de observación</span></div>'
-        f'<div><span style="font-size:var(--fs-seccion,18px);font-weight:700;color:{C_DARK}">{total_cuentas}</span>'
+        f'<div><span style="font-size:var(--fs-tarjeta,18px);font-weight:700;color:{C_DARK}">{total_cuentas}</span>'
         f'<span style="font-size:var(--fs-aux,12px);color:#64748B;margin-left:5px">'
         f'cuenta{"s" if total_cuentas != 1 else ""} para revisar</span></div>'
         '</div></div>',
@@ -6241,6 +6256,12 @@ def marcar_errores_excel(archivo_orig, errores, df_orig):
                     _h = _eq if _eq in headers else None
                 return _h
             destinos = [columna] if columna in headers else [d for d in (_encabezado(c.strip()) for c in str(columna).split(' / ')) if d]
+            # Departamento y ciudad se validan JUNTOS (combinación): el error se reporta en la columna de la ciudad, pero el Excel debe señalar también la celda del
+            # departamento de esa fila, igual que el PDF habla del par «Departamento / Ciudad» (31-dic-2026).
+            if _clave_e in ('Ciudad o departamento no válidos.', 'Combinación ciudad+departamento no registrada', 'Tercero del exterior.'):
+                _dep_h = next((h for h in headers if _sin_tildes(str(h)).strip().lower().replace(' ', '') in ('terdepartamento', 'departamento', 'codigodepartamento')), None)
+                if _dep_h and _dep_h not in destinos:
+                    destinos = list(destinos) + [_dep_h]
             for destino in (destinos if fila else []):
                 cell = ws.cell(row=fila, column=headers[destino])
                 if tipo == 'advertencia':
@@ -6294,7 +6315,12 @@ def _nombres_lugares_colombia():
     global _NOMBRES_LUGARES_CO
     if _NOMBRES_LUGARES_CO is None:
         _, depto_a_codigo, ciudad_por_depto = _cargar_deptos_ciudades()
-        _NOMBRES_LUGARES_CO = (frozenset(depto_a_codigo), frozenset(n for m in ciudad_por_depto.values() for n in m))
+        # Nombres con los que la hoja CIUDADES-DEPARTAMENTOS de la plantilla oficial escribe 83 lugares que el catálogo DIVIPOLA embebido nombra distinto
+        # («PASTO» vs «SAN JUAN DE PASTO», «PIEDECUESTA», «ARMERO»…). Sin ellos, un tercero de Pasto con nombres en vez de códigos se tomaba como del exterior
+        # y el Excel no lo marcaba como corrección (31-dic-2026).
+        _extra_plantilla = frozenset("""BOGOTA|ALTO BAUDO|ARBOLEDA|ARIGUANI|ARMERO|ATRATO|BAHIA SOLANO|BAJO BAUDO|BARRANCO MINAS|BOJAYA|CACAHUAL|CALIMA|CARMEN APICALA|CARMEN DEL DARIEN|CHIBOLO|CIENEGA|CIUDAD BOLIVAR|COLOSO|CUASPUD|EL CANTON DEL SAN PABLO|EL CARMEN DE CHUCURI|EL ENCANTO|EL LITORAL DEL SAN JUAN|GALERAS|GUADALAJARA DE BUGA|ITSMINA|LA APARTADA|LA CHORRERA|LA GUADALUPE|LA PEDRERA|LA URIBE|LEGUIZAMO|LOPEZ|LOS ANDES|MADRID (COL)|MAGUI|MALLAMA|MAPIRIPANA|MEDIO SAN JUAN|MIRITI-PARANA|MORICHAL|PACOA|PANA PANA|PAPUNAHUA|PASTO|PATIA|PIEDECUESTA|PIJINO DEL CARMEN|PISBA|PROVIDENCIA Y SANTA CATALINA|PUERTO ALEGRIA|PUERTO ARICA|PURACE|ROBERTO PAYAN|SABANAS DE SAN ANGEL|SAN ANDRES DE SOTAVENTO|SAN CARLOS GUAROA|SAN FELIPE|SAN JOSE DE LA FRAGUA|SAN JOSE DE LA MONTANA|SAN JUAN BETULIA|SAN JUAN DE RIOSECO|SAN JUAN NEPOMUCENO|SAN LUIS DE CUBARRAL|SAN PABLO BORBUR|SAN ROSA VITERBO|SAN VICENTE DE CHUCURI|SANTACRUZ|SANTAFE DE ANTIOQUIA|SANTAROSA DE OSOS|SANTIAGO DE TOLU|SOTARA|TARAPACA|TIQUISIO|TUTAZA|UNION PANAMERICANA|VALLE SAN JOSE|VICTORIA|VILLA DE LEYVA|YAVARATE|YONDO|ZAPAYAN|ZONA BANANERA""".split('|'))
+        _NOMBRES_LUGARES_CO = (frozenset(depto_a_codigo) | {'ARCHIPIELAGO DE SAN ANDRES PROVIDENCIA Y SANTA CATALINA'},
+                               frozenset(n for m in ciudad_por_depto.values() for n in m) | _extra_plantilla)
     return _NOMBRES_LUGARES_CO
 
 
@@ -6475,9 +6501,9 @@ def _quitar_leyenda_terceros(df):
 _MSG_T_NUM_NO_NUMERICO = 'El número de identificación debe contener únicamente números para el tipo de documento seleccionado. Verifica el dato y elimina cualquier letra o carácter especial.'
 _MSG_T_NUM_ESPACIOS = 'El número de identificación no debe contener espacios. Elimina los espacios y verifica que el dato esté registrado correctamente.'
 _MSG_T_J_SIN_RAZON = 'Seleccionaste una naturaleza jurídica que requiere razón social, pero este campo está vacío. Ingresa la razón social para continuar.'
-_MSG_T_CIUDAD_NO_NUM = 'El código de ciudad debe contener únicamente números. Verifica el código registrado y corrígelo según el catálogo de ciudades.'
+_MSG_T_CIUDAD_NO_NUM = 'Ingresa el código numérico DANE de la ciudad o municipio, no su nombre. Consulta el código correspondiente en la hoja «Ciudades-Departamentos». Ejemplo: Bogotá D.C. → 001.'
 _MSG_T_CIUDAD_LARGA = 'El código de ciudad no puede tener más de 6 caracteres. Verifica que corresponda al código correcto y ajusta su longitud.'
-_MSG_T_DEPTO_NO_NUM = 'El código del departamento debe contener únicamente números. Verifica y corrige el dato registrado.'
+_MSG_T_DEPTO_NO_NUM = 'Ingresa el código numérico DANE del departamento, no su nombre. Consulta el código correspondiente en la hoja «Ciudades-Departamentos». Ejemplo: Bogotá D.C. → 11.'
 _MSG_T_DEPTO_LARGO = 'El código del departamento debe tener máximo 2 caracteres. Verifica que corresponda al código correcto y ajusta su longitud.'
 _MSG_T_SUBTIPO = 'El subtipo registrado no es válido. Solo se permiten los valores 1, 2, 3, 4 o 5. Verifica y corrige el dato.'
 _MSG_T_TIPO_CUENTA = 'El tipo de cuenta registrado no es válido. Solo se permiten los valores 1, 2 o 5. Verifica y selecciona uno de los valores permitidos.'
@@ -6877,7 +6903,8 @@ def validar_terceros(df, tipos_id, bancos, ciudades_depto, ciiu, tributarios=('0
                     elif len(_cc) > 6:
                         _fmt.append(('Ciudad', _MSG_T_CIUDAD_LARGA, _cc, 'Código de ciudad con más de 6 caracteres.'))
                     for _et, _m, _val, _k in _fmt:
-                        errores.append((fila, (c_depto if _et == 'Departamento' else c_ciudad) or _et, 'formato', f'❌ {_m} Valor encontrado: "{_val}".', _k))
+                        _sin_valor = _k in ('Código de departamento no numérico.', 'Código de ciudad no numérico.')      # nota de Excel con el texto exacto pedido (31-dic-2026)
+                        errores.append((fila, (c_depto if _et == 'Departamento' else c_ciudad) or _et, 'formato', f'❌ {_m}' + ('' if _sin_valor else f' Valor encontrado: "{_val}".'), _k))
                     if not _fmt:
                         errores.append((fila, c_ciudad or 'Ciudad', 'logica',
                             f'🔵 La combinación Departamento "{dep}" / Ciudad "{ciu}" no existe en el catálogo. Consulta la hoja CIUDADES-DEPARTAMENTOS de la plantilla.',
@@ -8291,7 +8318,7 @@ def _validar_terceros_cacheado(contenido, _tipos_id, _bancos, _ciudades_depto, _
     df = _restaurar_errores_de_excel_en_calidades(df, contenido)      # #N/A de fórmula en Responsable de IVA y demás S/N: valor no válido (pandas los vuelve vacíos)
     df = _quitar_filas_sin_datos_terceros(df)
     _ciiu = _ciiu_de_la_hoja(contenido) or _ciiu           # el código debe existir en la hoja CIIU del propio archivo; si no se puede leer, se usa el catálogo interno
-    errores = list(validar_terceros(df, _tipos_id, _bancos, _ciudades_depto, _ciiu, tributarios=('0', '1') if _estructura == 'SINCO' else ('S', 'N'))) + errores_filas_tras_hueco(df)
+    errores = list(validar_terceros(df, _tipos_id, _bancos, _ciudades_depto, _ciiu, tributarios=('S', 'N'))) + errores_filas_tras_hueco(df)
     if _faltan:
         errores.insert(0, _error_columnas_no_reconocidas(df, _faltan))
     return df, None, errores
@@ -8664,9 +8691,9 @@ _CSS_MODAL_VIDEOS_E1 = """<style>
      box-shadow:0 22px 56px rgba(15,30,54,.30), 0 2px 8px rgba(15,30,54,.14) !important; }
 @P { background:transparent !important; padding:0 !important; width:100% !important; }
 @P h2 { background:#FFFFFF !important; margin:0 !important; padding:18px 68px 16px 24px !important; border-bottom:1px solid #D5E0EE !important; }
-@P h2 p { display:flex !important; align-items:center !important; gap:12px !important; margin:0 !important; font-size:var(--fs-seccion,18px) !important; font-weight:700 !important;
+@P h2 p { display:flex !important; align-items:center !important; gap:12px !important; margin:0 !important; font-size:var(--fs-tarjeta,18px) !important; font-weight:700 !important;
           color:#0D4170 !important; line-height:1.25 !important; }
-@P h2 p::before { content:"🎬"; display:inline-flex; align-items:center; justify-content:center; flex:0 0 38px; width:38px; height:38px; font-size:var(--fs-seccion,18px);
+@P h2 p::before { content:"🎬"; display:inline-flex; align-items:center; justify-content:center; flex:0 0 38px; width:38px; height:38px; font-size:var(--fs-tarjeta,18px);
                   background:#DBEAFE; border-radius:10px; }
 @P > button { color:#33527A !important; }
 @P > button:hover { background:#E3ECF8 !important; border-radius:8px !important; }
@@ -8686,7 +8713,7 @@ _CSS_MODAL_VIDEOS_E1 = """<style>
 @C [data-testid="stRadioOption"]:focus-within { outline:2px solid #1F639F; outline-offset:2px; }
 @C [data-testid="stRadioOption"][data-selected="true"] { background:#DBEAFE; border-color:#1F639F; box-shadow:0 0 0 1px #1F639F inset; }
 @C [data-testid="stRadioOption"][data-selected="true"] p { color:#0D4170 !important; font-weight:700 !important; }
-@C .v1-sec { display:flex; align-items:flex-start; gap:12px; font-size:var(--fs-tarjeta,16px); color:#0D4170; line-height:1.35; padding-bottom:14px; }
+@C .v1-sec { display:flex; align-items:flex-start; gap:12px; font-size:var(--fs-subtitulo,16px); color:#0D4170; line-height:1.35; padding-bottom:14px; }
 @C .v1-n { display:inline-flex; align-items:center; justify-content:center; flex:0 0 28px; width:28px; height:28px; border-radius:14px; background:#2A64B0; color:#FFFFFF; font-weight:700; font-size:var(--fs-texto,14px); }
 @C .v1-sub { color:#506078; font-weight:400; font-size:var(--fs-texto,14px); }
 @C .rec-card { background:#FFFFFF; border:1px solid #D5E0EE; border-radius:14px; padding:16px 18px 10px; margin-bottom:14px; }
@@ -8709,8 +8736,8 @@ _CSS_MODAL_VIDEOS_E1 = """<style>
 @CP iframe { display:block !important; width:100% !important; max-width:100% !important; height:auto !important; aspect-ratio:16/9; margin:0 auto; border:0 !important; border-radius:8px; }
 @media (max-width:640px) {
   @P h2 { padding:14px 56px 12px 16px !important; }
-  @P h2 p { font-size:var(--fs-tarjeta,16px) !important; gap:10px !important; }
-  @P h2 p::before { flex:0 0 32px; width:32px; height:32px; font-size:var(--fs-tarjeta,16px); }
+  @P h2 p { font-size:var(--fs-subtitulo,16px) !important; gap:10px !important; }
+  @P h2 p::before { flex:0 0 32px; width:32px; height:32px; font-size:var(--fs-subtitulo,16px); }
   @P > div { padding:14px 14px 18px !important; }
 }
 </style>""".replace("@CP", '.st-key-videos_e1_player').replace("@C", '.st-key-videos_e1').replace("@P", 'section[role="dialog"]:has(.st-key-videos_e1)').replace("@O", 'div:has(> section[role="dialog"] .st-key-videos_e1)')
@@ -8843,7 +8870,7 @@ with st.sidebar:
         nombre_cliente = ''
         nit_cliente    = ''
     else:
-        st.markdown('<div style="font-size:var(--fs-seccion,18px);color:white;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;margin-bottom:6px">👤 Tu empresa</div>', unsafe_allow_html=True)
+        st.markdown('<div style="font-size:var(--fs-tarjeta,18px);color:white;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;margin-bottom:6px">👤 Tu empresa</div>', unsafe_allow_html=True)
         st.markdown('<div style="font-size:var(--fs-texto,14px);color:#BFDBFE;margin-bottom:6px">Ingresa el nombre de tu empresa y su NIT. Son obligatorios para validar tus plantillas.</div>', unsafe_allow_html=True)
         _k_emp = _kup('nombre_empresa')
         if _k_emp not in st.session_state and not st.session_state.get('_upload_counter', 0) and st.session_state.get('_empresa_cliente_consentimiento'):
@@ -9191,19 +9218,19 @@ if not etapa_sel:
             'Cada etapa valida un conjunto específico de plantillas antes de la migración.</div>'
             '<div style="display:flex;flex-direction:column;gap:14px">'
             '<div style="display:flex;gap:14px;align-items:flex-start">'
-            '<div style="min-width:40px;height:40px;background:#EFF6FF;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:var(--fs-seccion,18px)">📋</div>'
+            '<div style="min-width:40px;height:40px;background:#EFF6FF;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:var(--fs-tarjeta,18px)">📋</div>'
             '<div><div style="font-size:var(--fs-texto,14px);font-weight:700;color:#1D4ED8">Etapa 1 — Maestros Contables</div>'
             '<div style="font-size:var(--fs-texto,14px);color:#64748B;margin-top:2px">PUC Principal, PUC Fiscal, Terceros y Centros de Costos. Acceso libre, sin código.</div></div></div>'
             '<div style="display:flex;gap:14px;align-items:flex-start">'
-            '<div style="min-width:40px;height:40px;background:#F0FDF4;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:var(--fs-seccion,18px)">🏦</div>'
+            '<div style="min-width:40px;height:40px;background:#F0FDF4;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:var(--fs-tarjeta,18px)">🏦</div>'
             '<div><div style="font-size:var(--fs-texto,14px);font-weight:700;color:#16A34A">Etapa 2 — CxC y CxP</div>'
             '<div style="font-size:var(--fs-texto,14px);color:#64748B;margin-top:2px">Saldos de cuentas por cobrar y por pagar. Requiere código de acceso.</div></div></div>'
             '<div style="display:flex;gap:14px;align-items:flex-start">'
-            '<div style="min-width:40px;height:40px;background:#FFFBEB;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:var(--fs-seccion,18px)">📊</div>'
+            '<div style="min-width:40px;height:40px;background:#FFFBEB;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:var(--fs-tarjeta,18px)">📊</div>'
             '<div><div style="font-size:var(--fs-texto,14px);font-weight:700;color:#D97706">Etapa 3 — Saldos Iniciales y Movimientos</div>'
             '<div style="font-size:var(--fs-texto,14px);color:#64748B;margin-top:2px">Saldos iniciales y movimientos contables por libro. Requiere código de acceso.</div></div></div>'
             '<div style="display:flex;gap:14px;align-items:flex-start">'
-            '<div style="min-width:40px;height:40px;background:#F5F3FF;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:var(--fs-seccion,18px)">🔗</div>'
+            '<div style="min-width:40px;height:40px;background:#F5F3FF;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:var(--fs-tarjeta,18px)">🔗</div>'
             '<div><div style="font-size:var(--fs-texto,14px);font-weight:700;color:#7C3AED">Etapa 4 — Conciliación</div>'
             '<div style="font-size:var(--fs-texto,14px);color:#64748B;margin-top:2px">Diagnóstico de conciliación CxC/CxP vs contabilidad.</div></div></div>'
             '</div>',
@@ -9257,7 +9284,7 @@ if not etapa_sel:
         f'Sigue las etapas y <b style="color:white">valida tus plantillas</b> antes de la migración.</div>'
         f'<div style="display:flex;align-items:center;gap:10px;background:rgba(255,255,255,0.12);'
         f'border:1px solid rgba(255,255,255,0.25);border-radius:10px;padding:12px 18px;">'
-        f'<span style="font-size:var(--fs-seccion,18px)">💡</span>'
+        f'<span style="font-size:var(--fs-tarjeta,18px)">💡</span>'
         f'<span style="font-size:var(--fs-texto,14px);color:white;font-weight:500;line-height:1.5">'
         f'Selecciona la etapa indicada por tu director de proyecto para comenzar.</span>'
         f'</div></div>',
@@ -9280,10 +9307,10 @@ if not etapa_sel:
     div[class*="st-key-card_e"] [data-testid="stElementContainer"]:has(.etapa-cuerpo) { flex:1 1 auto!important; }
     div[class*="st-key-card_e"] .etapa-cuerpo { height:100%;display:flex;flex-direction:column; }
     .etapa-cab { display:flex;align-items:center;gap:10px;margin-bottom:12px; }
-    .etapa-ico { width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:var(--fs-seccion,18px);flex-shrink:0; }
+    .etapa-ico { width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:var(--fs-tarjeta,18px);flex-shrink:0; }
     .etapa-num { font-size:var(--fs-aux,12px);font-weight:700;text-transform:uppercase;letter-spacing:1.2px; }
     .etapa-acc { font-size:var(--fs-aux,12px);color:#475569;margin-top:2px; }
-    .etapa-titulo { font-size:var(--fs-seccion,18px);font-weight:var(--fw-titulo,600);color:#1E293B;line-height:1.3;margin-bottom:8px; }
+    .etapa-titulo { font-size:var(--fs-tarjeta,18px);font-weight:var(--fw-titulo,600);color:#1E293B;line-height:1.3;margin-bottom:8px; }
     .etapa-desc { font-size:var(--fs-texto,14px);color:#475569;line-height:1.6;margin-bottom:14px;flex:1 1 auto; }
     .etapa-chips { display:flex;flex-wrap:wrap;align-content:flex-start;gap:6px; }
     @media (min-width:1101px) { .etapa-chips { min-height:58px; } }                                       /* hasta 2 filas de etiquetas: empiezan a la misma altura en las 4 tarjetas */
@@ -9291,13 +9318,13 @@ if not etapa_sel:
     div[class*="st-key-card_e"] [data-testid="stWidgetLabel"] p { font-size:var(--fs-texto,14px)!important;font-weight:600!important;color:#334155!important; }
     div[class*="st-key-card_e"] div[data-baseweb="input"] { min-height:44px!important;border-radius:10px!important;background:#FFFFFF!important;border:1px solid #CBD5E1!important; }
     div[class*="st-key-card_e"] div[data-baseweb="base-input"] { background:#FFFFFF!important; }
-    div[class*="st-key-card_e"] input { font-family:var(--fuente,Roboto,Segoe UI,sans-serif)!important;min-height:44px!important;font-size:var(--fs-tarjeta,16px)!important;background:#FFFFFF!important; }
+    div[class*="st-key-card_e"] input { font-family:var(--fuente,Roboto,Segoe UI,sans-serif)!important;min-height:44px!important;font-size:var(--fs-texto,14px)!important;background:#FFFFFF!important; }
     div[class*="st-key-card_e"] div[data-baseweb="input"]:focus-within { border-color:#1F639F!important;box-shadow:0 0 0 3px rgba(74,127,181,0.2)!important; }
     div[class*="st-key-card_e"] [data-testid="stForm"] { border:none!important;padding:0!important; }
-    div[class*="st-key-btn_ingresar_e"] button { color:white!important;border:none!important;font-weight:var(--fw-boton,500)!important;font-size:var(--fs-tarjeta,16px)!important;min-height:44px!important;border-radius:12px!important;
+    div[class*="st-key-btn_ingresar_e"] button { color:white!important;border:none!important;font-weight:var(--fw-boton,500)!important;font-size:var(--fs-texto,14px)!important;min-height:44px!important;border-radius:12px!important;
         letter-spacing:0.2px!important;font-family:var(--fuente,Roboto,Segoe UI,sans-serif)!important;transition:filter .15s ease,box-shadow .15s ease!important;background-color:#82A2B7!important; }   /* habilitado: azul del distintivo A&F */
     div.st-key-btn_ingresar_e1 button { background-color:#0D4170!important; }                                                     /* Etapa 1 (sin código): color primario de la app */
-    div[class*="st-key-btn_ingresar_e"] button p { color:white!important;font-weight:var(--fw-boton,500)!important;font-size:var(--fs-tarjeta,16px)!important; }
+    div[class*="st-key-btn_ingresar_e"] button p { color:white!important;font-weight:var(--fw-boton,500)!important;font-size:var(--fs-texto,14px)!important; }
     div[class*="st-key-btn_ingresar_e"] button:hover { filter:brightness(0.9)!important;box-shadow:0 4px 12px rgba(13,65,112,0.25)!important; }
     div[class*="st-key-btn_ingresar_e"] button:focus-visible { outline:3px solid #1F639F!important;outline-offset:2px!important; }
     div[class*="st-key-card_e"]:has(input:placeholder-shown) button { background-color:#E2E8F0!important;box-shadow:none!important;filter:none!important; }          /* campo vacío: aspecto deshabilitado (gris claro) */
@@ -9852,7 +9879,7 @@ def render_asistente(cfg):
         f'padding:18px 24px;margin-bottom:6px;color:white">'
         f'<div style="font-size:var(--fs-texto,14px);color:#BFDBFE;letter-spacing:1px;text-transform:uppercase">'
         f'{cfg["titulo"]} · Paso {i+1} de {total}</div>'
-        f'<div style="font-size:var(--fs-seccion,18px);font-weight:700;margin-top:2px">{paso["icono"]} {paso["titulo"]}</div>'
+        f'<div style="font-size:var(--fs-tarjeta,18px);font-weight:700;margin-top:2px">{paso["icono"]} {paso["titulo"]}</div>'
         f'{_ayuda_html}'
         f'</div>', unsafe_allow_html=True)
     st.progress((i + 1) / total)
@@ -11560,7 +11587,7 @@ if etapa_sel == "Etapa 1 — Maestro de Cuentas, Terceros y C. Costos":
             'Si encuentra alguna inconsistencia, te indicará exactamente qué debes corregir para que puedas '
             'realizar los ajustes y continuar con el proceso de migración.'
             '</div>'
-            '<div style="font-size:var(--fs-tarjeta,16px);font-weight:600;color:#0D4170;margin-bottom:10px;">🚀 ¿Cómo empezar?</div>'
+            '<div style="font-size:var(--fs-subtitulo,16px);font-weight:600;color:#0D4170;margin-bottom:10px;">🚀 ¿Cómo empezar?</div>'
             '<div style="display:flex;flex-direction:column;gap:8px;font-size:var(--fs-texto,14px);color:#1E293B;line-height:1.5">'
             '<div>🏢 <b>Paso 1:</b> Registra el nombre de tu empresa y su NIT en el menú izquierdo (son obligatorios para validar).</div>'
             '<div>📂 <b>Paso 2:</b> Carga una o varias plantillas (PUC, Terceros, Centros de Costos) desde el menú izquierdo.</div>'
@@ -11584,7 +11611,7 @@ if etapa_sel == "Etapa 1 — Maestro de Cuentas, Terceros y C. Costos":
                           "Mantén esta página abierta: los resultados aparecerán debajo.")
 
     if nombre_cliente or nit_cliente:
-        st.markdown(f'<div style="background:white;border-radius:12px;padding:14px 22px;margin-bottom:18px;border-left:5px solid #1F639F;box-shadow:0 2px 10px rgba(0,0,0,0.06)"><span style="font-size:var(--fs-seccion,18px);font-weight:700;color:#0D4170">{nombre_cliente or "Cliente"}</span>{f" <span style='background:#1F639F;color:white;padding:3px 12px;border-radius:20px;font-size:var(--fs-aux,12px);font-weight:600'>NIT {nit_cliente}</span>" if nit_cliente else ""}</div>', unsafe_allow_html=True)
+        st.markdown(f'<div style="background:white;border-radius:12px;padding:14px 22px;margin-bottom:18px;border-left:5px solid #1F639F;box-shadow:0 2px 10px rgba(0,0,0,0.06)"><span style="font-size:var(--fs-tarjeta,18px);font-weight:700;color:#0D4170">{nombre_cliente or "Cliente"}</span>{f" <span style='background:#1F639F;color:white;padding:3px 12px;border-radius:20px;font-size:var(--fs-aux,12px);font-weight:600'>NIT {nit_cliente}</span>" if nit_cliente else ""}</div>', unsafe_allow_html=True)
 
     total_errores_e1 = 0
     total_plantillas_e1 = 0
@@ -11593,7 +11620,7 @@ if etapa_sel == "Etapa 1 — Maestro de Cuentas, Terceros y C. Costos":
     _plantillas_e1_export = []  # (nombre, errores_reales, archivo, df) para descarga agrupada (Excel marcado)
     _plantillas_e1_pdf    = []  # (nombre, errores_completos) para el Reporte PDF: incluye inconsistencias Y recomendaciones
     if archivo_puc_principal:
-        st.markdown('<div style="font-size:var(--fs-tarjeta,16px);font-weight:700;color:#0D4170;border-left:6px solid #1F639F;padding:12px 18px;background:#EFF6FF;border-radius:0 10px 10px 0;margin:16px 0">📋 PUC Principal (NIF)</div>', unsafe_allow_html=True)
+        st.markdown('<div style="font-size:var(--fs-seccion,20px);font-weight:700;color:#0D4170;border-left:6px solid #1F639F;padding:12px 18px;background:#EFF6FF;border-radius:0 10px 10px 0;margin:16px 0">📋 PUC Principal (NIF)</div>', unsafe_allow_html=True)
         _ayuda_video_plantilla('puc_principal', key='video_puc_principal')
         with st.expander("📖 ¿Cómo diligenciar esta plantilla?", expanded=False):
             st.markdown("""
@@ -11634,7 +11661,7 @@ Esta plantilla define el maestro de cuentas contables bajo normativa NIIF. Es la
 
     # PUC Fiscal
     if archivo_puc_fiscal:
-        st.markdown('<div style="font-size:var(--fs-tarjeta,16px);font-weight:700;color:#0D4170;border-left:6px solid #1F639F;padding:12px 18px;background:#EFF6FF;border-radius:0 10px 10px 0;margin:16px 0">📋 PUC Fiscal</div>', unsafe_allow_html=True)
+        st.markdown('<div style="font-size:var(--fs-seccion,20px);font-weight:700;color:#0D4170;border-left:6px solid #1F639F;padding:12px 18px;background:#EFF6FF;border-radius:0 10px 10px 0;margin:16px 0">📋 PUC Fiscal</div>', unsafe_allow_html=True)
         _ayuda_video_plantilla('puc_fiscal', key='video_puc_fiscal')
         with st.expander("📖 ¿Cómo diligenciar esta plantilla?", expanded=False):
             st.markdown("""
@@ -11666,7 +11693,7 @@ Esta plantilla es igual al PUC Principal, con una columna adicional:
 
     # Terceros
     if archivo_terceros_e1:
-        st.markdown('<div style="font-size:var(--fs-tarjeta,16px);font-weight:700;color:#0D4170;border-left:6px solid #1F639F;padding:12px 18px;background:#EFF6FF;border-radius:0 10px 10px 0;margin:16px 0">👥 Terceros</div>', unsafe_allow_html=True)
+        st.markdown('<div style="font-size:var(--fs-seccion,20px);font-weight:700;color:#0D4170;border-left:6px solid #1F639F;padding:12px 18px;background:#EFF6FF;border-radius:0 10px 10px 0;margin:16px 0">👥 Terceros</div>', unsafe_allow_html=True)
         _ayuda_video_plantilla('terceros', key='video_terceros')
         with st.expander("📖 ¿Cómo diligenciar esta plantilla?", expanded=False):
             st.markdown("""
@@ -11708,7 +11735,7 @@ Esta plantilla contiene todos los proveedores, clientes y demás terceros que se
 
     # Centros de Costos
     if archivo_cc_e1:
-        st.markdown('<div style="font-size:var(--fs-tarjeta,16px);font-weight:700;color:#0D4170;border-left:6px solid #1F639F;padding:12px 18px;background:#EFF6FF;border-radius:0 10px 10px 0;margin:16px 0">🏗️ Centros de Costos</div>', unsafe_allow_html=True)
+        st.markdown('<div style="font-size:var(--fs-seccion,20px);font-weight:700;color:#0D4170;border-left:6px solid #1F639F;padding:12px 18px;background:#EFF6FF;border-radius:0 10px 10px 0;margin:16px 0">🏗️ Centros de Costos</div>', unsafe_allow_html=True)
         _ayuda_video_plantilla('centros_costos', key='video_centros_costos')
         with st.expander("📖 Puntos clave para diligenciar esta plantilla", expanded=False):
             st.markdown("""
@@ -11738,14 +11765,14 @@ Esta plantilla contiene todos los proveedores, clientes y demás terceros que se
 
     # Resumen Etapa 1
     if total_plantillas_e1 > 0:
-        st.markdown('<div style="font-size:var(--fs-tarjeta,16px);font-weight:700;color:#0D4170;border-left:6px solid #1F639F;padding:12px 18px;background:#EFF6FF;border-radius:0 10px 10px 0;margin:28px 0 16px 0">📊 Resumen Etapa 1</div>', unsafe_allow_html=True)
+        st.markdown('<div style="font-size:var(--fs-seccion,20px);font-weight:700;color:#0D4170;border-left:6px solid #1F639F;padding:12px 18px;background:#EFF6FF;border-radius:0 10px 10px 0;margin:28px 0 16px 0">📊 Resumen Etapa 1</div>', unsafe_allow_html=True)
         c1, c2 = st.columns(2)
         with c1:
             st.markdown(f'<div style="background:white;border-radius:12px;padding:18px;border-top:4px solid #1F639F;box-shadow:0 2px 10px rgba(0,0,0,0.06)"><div style="font-size:var(--fs-aux,12px);color:#64748B;font-weight:700;text-transform:uppercase">PLANTILLAS REVISADAS</div><div style="font-size:var(--fs-pagina,24px);font-weight:700;color:#1E293B;margin:6px 0">{total_plantillas_e1}</div></div>', unsafe_allow_html=True)
         with c2:
             color = "#16A34A" if total_errores_e1 == 0 else "#DC2626"
             estado = "✅ Listas para importar" if total_errores_e1 == 0 else "⚠️ Corrige antes de importar"
-            st.markdown(f'<div style="background:white;border-radius:12px;padding:18px;border-top:4px solid {color};box-shadow:0 2px 10px rgba(0,0,0,0.06)"><div style="font-size:var(--fs-aux,12px);color:#64748B;font-weight:700;text-transform:uppercase">ESTADO</div><div style="font-size:var(--fs-seccion,18px);font-weight:700;color:{color};margin:6px 0">{estado}</div></div>', unsafe_allow_html=True)
+            st.markdown(f'<div style="background:white;border-radius:12px;padding:18px;border-top:4px solid {color};box-shadow:0 2px 10px rgba(0,0,0,0.06)"><div style="font-size:var(--fs-aux,12px);color:#64748B;font-weight:700;text-transform:uppercase">ESTADO</div><div style="font-size:var(--fs-tarjeta,18px);font-weight:700;color:{color};margin:6px 0">{estado}</div></div>', unsafe_allow_html=True)
 
     # ── Seguimiento del avance (apagado por defecto) ──
     if _seguimiento_activo():
@@ -11767,7 +11794,7 @@ Esta plantilla contiene todos los proveedores, clientes y demás terceros que se
     _marcado_e1 = [(_n, _e_todo, _a, _d) for (_n, _e, _a, _d), (_n2, _e_todo) in zip(_plantillas_e1_export, _plantillas_e1_pdf)]
     _gen_e1 = [p for p in _marcado_e1 if any(e[2] != 'advertencia' or e[0] for e in p[1])]
     if _gen_e1:
-        st.markdown('<div style="background:linear-gradient(135deg,#FEF2F2,#FEE2E2);border:1px solid #FECACA;border-left:6px solid #DC2626;border-radius:12px;padding:18px 22px;margin:18px 0 10px 0"><div style="font-size:var(--fs-tarjeta,16px);font-weight:700;color:#991B1B;margin-bottom:6px">📥 Descarga tus plantillas con los errores y recomendaciones marcados</div><div style="font-size:var(--fs-texto,14px);color:#7F1D1D">Cada celda con inconsistencias está <b>resaltada en rojo</b> (errores) o <b>en amarillo</b> (recomendaciones para revisar), con un comentario que te explica qué corregir, fila por fila. Ábrela en Excel, corrige las celdas rojas, revisa las amarillas y vuelve a cargarla aquí para validar de nuevo.</div></div>', unsafe_allow_html=True)
+        st.markdown('<div style="background:linear-gradient(135deg,#FEF2F2,#FEE2E2);border:1px solid #FECACA;border-left:6px solid #DC2626;border-radius:12px;padding:18px 22px;margin:18px 0 10px 0"><div style="font-size:var(--fs-subtitulo,16px);font-weight:700;color:#991B1B;margin-bottom:6px">📥 Descarga tus plantillas con los errores y recomendaciones marcados</div><div style="font-size:var(--fs-texto,14px);color:#7F1D1D">Cada celda con inconsistencias está <b>resaltada en rojo</b> (errores) o <b>en amarillo</b> (recomendaciones para revisar), con un comentario que te explica qué corregir, fila por fila. Ábrela en Excel, corrige las celdas rojas, revisa las amarillas y vuelve a cargarla aquí para validar de nuevo.</div></div>', unsafe_allow_html=True)
         st.markdown('<style>div[data-testid="stDownloadButton"]>button{background:#DC2626!important;color:white!important;border:none!important;font-weight:600!important;border-radius:10px!important;width:100%!important;}div[data-testid="stDownloadButton"]>button:hover{background:#b91c1c!important;}</style>', unsafe_allow_html=True)
         _btns_e1 = []
         with st.spinner(f"Preparando tu{'s' if len(_gen_e1) > 1 else ''} archivo{'s' if len(_gen_e1) > 1 else ''} de descarga…"):
@@ -11821,14 +11848,14 @@ if etapa_sel == "Etapa 2 — Saldos CxC / CxP":
 
     if nombre_cliente or nit_cliente:
         st.markdown(
-            f'<div style="background:white;border-radius:12px;padding:14px 22px;margin-bottom:18px;'            f'border-left:5px solid #1F639F;box-shadow:0 2px 10px rgba(0,0,0,0.06)">'            f'<span style="font-size:var(--fs-seccion,18px);font-weight:700;color:#0D4170">{nombre_cliente or "Cliente"}</span>'            f'{f" <span style='background:#1F639F;color:white;padding:3px 12px;border-radius:20px;font-size:var(--fs-aux,12px);font-weight:600'>NIT {nit_cliente}</span>" if nit_cliente else ""}'            f'</div>',
+            f'<div style="background:white;border-radius:12px;padding:14px 22px;margin-bottom:18px;'            f'border-left:5px solid #1F639F;box-shadow:0 2px 10px rgba(0,0,0,0.06)">'            f'<span style="font-size:var(--fs-tarjeta,18px);font-weight:700;color:#0D4170">{nombre_cliente or "Cliente"}</span>'            f'{f" <span style='background:#1F639F;color:white;padding:3px 12px;border-radius:20px;font-size:var(--fs-aux,12px);font-weight:600'>NIT {nit_cliente}</span>" if nit_cliente else ""}'            f'</div>',
             unsafe_allow_html=True
         )
 
     if not archivo_cxc and not archivo_cxp and not archivo_cxc_me and not archivo_cxp_me:
         with st.expander("Como utilizar esta etapa", expanded=False):
           st.markdown(
-            '<div style="background:linear-gradient(135deg,#EFF6FF,#DBEAFE);border-radius:14px;'            'padding:28px 32px;margin-bottom:24px;border-left:6px solid #0D4170;'            'box-shadow:0 4px 16px rgba(13,65,112,0.10);font-family:Roboto,Segoe UI,sans-serif;">'            '<div style="font-size:var(--fs-pagina,24px);font-weight:600;color:#0D4170;margin-bottom:8px;">'            '🏦 Etapa 2 — Saldos Cuentas por Cobrar / Cuentas por Pagar</div>'            '<div style="font-size:var(--fs-texto,14px);color:#374151;margin-bottom:18px;line-height:1.6">'            'En esta etapa validamos los saldos de tus cuentas por cobrar y por pagar '            '<b>antes de importarlos al sistema</b>. Carga una o ambas plantillas desde el menú izquierdo.'            '</div>'            '<div style="font-size:var(--fs-tarjeta,16px);font-weight:600;color:#0D4170;margin-bottom:10px;">📋 ¿Cómo usarlo?</div>'            '<div style="display:flex;flex-direction:column;gap:8px;font-size:var(--fs-texto,14px);color:#1E293B;line-height:1.5">'            '<div>🏢 <b>Paso 1:</b> Registra el nombre de tu empresa y su NIT en el menú izquierdo.</div>'            '<div>📥 <b>Paso 2:</b> Carga los <b>informes del sistema</b> en el menú izquierdo — el de <b>Cuentas Cruce (Excel)</b> es obligatorio.</div>'            '<div>📂 <b>Paso 3:</b> Carga la plantilla de <b>Saldos CxC</b> y/o <b>Saldos CxP</b> desde el menú izquierdo.</div>'            '<div>🔍 <b>Paso 4:</b> El validador te indicará exactamente qué corregir y en qué fila.</div>'            '<div>✏️ <b>Paso 5:</b> Corrige los errores en tu Excel y vuelve a cargarlo hasta que no haya problemas.</div>'            '<div>✅ <b>Paso 6:</b> Una vez que todo esté listo, comunícaselo a tu director de proyecto para continuar con la importación en el sistema.</div>'            '</div></div>',
+            '<div style="background:linear-gradient(135deg,#EFF6FF,#DBEAFE);border-radius:14px;'            'padding:28px 32px;margin-bottom:24px;border-left:6px solid #0D4170;'            'box-shadow:0 4px 16px rgba(13,65,112,0.10);font-family:Roboto,Segoe UI,sans-serif;">'            '<div style="font-size:var(--fs-pagina,24px);font-weight:600;color:#0D4170;margin-bottom:8px;">'            '🏦 Etapa 2 — Saldos Cuentas por Cobrar / Cuentas por Pagar</div>'            '<div style="font-size:var(--fs-texto,14px);color:#374151;margin-bottom:18px;line-height:1.6">'            'En esta etapa validamos los saldos de tus cuentas por cobrar y por pagar '            '<b>antes de importarlos al sistema</b>. Carga una o ambas plantillas desde el menú izquierdo.'            '</div>'            '<div style="font-size:var(--fs-subtitulo,16px);font-weight:600;color:#0D4170;margin-bottom:10px;">📋 ¿Cómo usarlo?</div>'            '<div style="display:flex;flex-direction:column;gap:8px;font-size:var(--fs-texto,14px);color:#1E293B;line-height:1.5">'            '<div>🏢 <b>Paso 1:</b> Registra el nombre de tu empresa y su NIT en el menú izquierdo.</div>'            '<div>📥 <b>Paso 2:</b> Carga los <b>informes del sistema</b> en el menú izquierdo — el de <b>Cuentas Cruce (Excel)</b> es obligatorio.</div>'            '<div>📂 <b>Paso 3:</b> Carga la plantilla de <b>Saldos CxC</b> y/o <b>Saldos CxP</b> desde el menú izquierdo.</div>'            '<div>🔍 <b>Paso 4:</b> El validador te indicará exactamente qué corregir y en qué fila.</div>'            '<div>✏️ <b>Paso 5:</b> Corrige los errores en tu Excel y vuelve a cargarlo hasta que no haya problemas.</div>'            '<div>✅ <b>Paso 6:</b> Una vez que todo esté listo, comunícaselo a tu director de proyecto para continuar con la importación en el sistema.</div>'            '</div></div>',
             unsafe_allow_html=True
           )
         st.stop()
@@ -11983,7 +12010,7 @@ if etapa_sel == "Etapa 2 — Saldos CxC / CxP":
         if not _arch_e2:
             continue
         st.markdown(
-            f'<div style="font-size:var(--fs-tarjeta,16px);font-weight:700;color:#0D4170;border-left:6px solid #1F639F;padding:12px 18px;background:#EFF6FF;border-radius:0 10px 10px 0;margin:16px 0">{"💱" if _es_me_e2 else "📄"} {_nombre_e2}</div>',
+            f'<div style="font-size:var(--fs-seccion,20px);font-weight:700;color:#0D4170;border-left:6px solid #1F639F;padding:12px 18px;background:#EFF6FF;border-radius:0 10px 10px 0;margin:16px 0">{"💱" if _es_me_e2 else "📄"} {_nombre_e2}</div>',
             unsafe_allow_html=True
         )
         _df_e2, _err_e2 = leer_migracion(_arch_e2, ignorar_notas=True)
@@ -12007,7 +12034,7 @@ if etapa_sel == "Etapa 2 — Saldos CxC / CxP":
 
     if total_plantillas_e2 > 0:
         st.markdown(
-            '<div style="font-size:var(--fs-tarjeta,16px);font-weight:700;color:#0D4170;border-left:6px solid #1F639F;'            'padding:12px 18px;background:#EFF6FF;border-radius:0 10px 10px 0;margin:28px 0 16px 0">'            '📊 Resumen Etapa 2</div>',
+            '<div style="font-size:var(--fs-seccion,20px);font-weight:700;color:#0D4170;border-left:6px solid #1F639F;'            'padding:12px 18px;background:#EFF6FF;border-radius:0 10px 10px 0;margin:28px 0 16px 0">'            '📊 Resumen Etapa 2</div>',
             unsafe_allow_html=True
         )
         c1, c2 = st.columns(2)
@@ -12020,7 +12047,7 @@ if etapa_sel == "Etapa 2 — Saldos CxC / CxP":
             color_res = "#16A34A" if total_errores_e2 == 0 else "#DC2626"
             estado_res = "✅ Listas para importar" if total_errores_e2 == 0 else "⚠️ Corrige antes de importar"
             st.markdown(
-                f'<div style="background:white;border-radius:12px;padding:18px;border-top:4px solid {color_res};'                f'box-shadow:0 2px 10px rgba(0,0,0,0.06)">'                f'<div style="font-size:var(--fs-aux,12px);color:#64748B;font-weight:700;text-transform:uppercase">ESTADO</div>'                f'<div style="font-size:var(--fs-seccion,18px);font-weight:700;color:{color_res};margin:6px 0">{estado_res}</div>'                f''                f'</div>',
+                f'<div style="background:white;border-radius:12px;padding:18px;border-top:4px solid {color_res};'                f'box-shadow:0 2px 10px rgba(0,0,0,0.06)">'                f'<div style="font-size:var(--fs-aux,12px);color:#64748B;font-weight:700;text-transform:uppercase">ESTADO</div>'                f'<div style="font-size:var(--fs-tarjeta,18px);font-weight:700;color:{color_res};margin:6px 0">{estado_res}</div>'                f''                f'</div>',
                 unsafe_allow_html=True
             )
 
@@ -12040,7 +12067,7 @@ if etapa_sel == "Etapa 2 — Saldos CxC / CxP":
         _btns_e2 = []
         _gen_e2 = [p for p in _plantillas_e2_export if len(p[1]) > 0]
         if _gen_e2:
-            st.markdown('<div style="background:linear-gradient(135deg,#FEF2F2,#FEE2E2);border:1px solid #FECACA;border-left:6px solid #DC2626;border-radius:12px;padding:18px 22px;margin:18px 0 10px 0"><div style="font-size:var(--fs-tarjeta,16px);font-weight:700;color:#991B1B;margin-bottom:6px">📥 Descarga tu plantilla con los errores marcados</div><div style="font-size:var(--fs-texto,14px);color:#7F1D1D">Cada celda con inconsistencias está <b>resaltada en rojo</b> con un comentario que te explica qué corregir, fila por fila. Ábrela en Excel, corrige las celdas rojas y vuelve a cargarla aquí para validar de nuevo.</div></div>', unsafe_allow_html=True)
+            st.markdown('<div style="background:linear-gradient(135deg,#FEF2F2,#FEE2E2);border:1px solid #FECACA;border-left:6px solid #DC2626;border-radius:12px;padding:18px 22px;margin:18px 0 10px 0"><div style="font-size:var(--fs-subtitulo,16px);font-weight:700;color:#991B1B;margin-bottom:6px">📥 Descarga tu plantilla con los errores marcados</div><div style="font-size:var(--fs-texto,14px);color:#7F1D1D">Cada celda con inconsistencias está <b>resaltada en rojo</b> con un comentario que te explica qué corregir, fila por fila. Ábrela en Excel, corrige las celdas rojas y vuelve a cargarla aquí para validar de nuevo.</div></div>', unsafe_allow_html=True)
             st.markdown('<style>div[data-testid="stDownloadButton"]>button{background:#DC2626!important;color:white!important;border:none!important;font-weight:600!important;border-radius:10px!important;width:100%!important;}div[data-testid="stDownloadButton"]>button:hover{background:#b91c1c!important;}</style>', unsafe_allow_html=True)
             with st.spinner(f"Preparando tu{'s' if len(_gen_e2) > 1 else ''} archivo{'s' if len(_gen_e2) > 1 else ''} de descarga…"):
                 for nombre_p, errores_p, contenido_p in _plantillas_e2_export:
@@ -12162,7 +12189,7 @@ if tiene_principal: libros_sel.append("📘 Principal")
 if tiene_fiscal:    libros_sel.append("📙 Fiscal")
 if tiene_nif:       libros_sel.append("📗 NIF")
 with st.expander("Como utilizar esta etapa", expanded=False):
-  st.markdown(f'''<div style="background:linear-gradient(135deg,#EFF6FF,#DBEAFE);border-radius:14px;padding:24px 28px;margin-bottom:20px;border-left:6px solid #0D4170;box-shadow:0 4px 16px rgba(13,65,112,0.10);"> <div style="font-size:var(--fs-pagina,24px);font-weight:600;color:#0D4170;margin-bottom:8px;"> 📊 Etapa 3 — Saldos Iniciales y Movimientos </div> <div style="font-size:var(--fs-texto,14px);color:#374151;margin-bottom:18px;line-height:1.6"> Esta herramienta revisa tus plantillas <b>antes de importarlas al sistema</b>. Detecta errores con precisión y te indica <b>qué debes corregir, en qué fila se encuentra el error y por qué</b>, para que llegues a la conciliación sin contratiempos. </div> <div style="font-size:var(--fs-tarjeta,16px);font-weight:600;color:#0D4170;margin-bottom:10px;">📋 ¿Cómo usarlo?</div> <div style="display:flex;flex-direction:column;gap:8px;font-size:var(--fs-texto,14px);color:#1E293B;line-height:1.5"> <div>📥 <b>Paso 1:</b> Desde el menú izquierdo, carga los informes requeridos (PUC Principal, PUC Fiscal, Centros de Costos, Terceros).</div> <div>📚 <b>Paso 2:</b> Selecciona los <b>libros contables</b> que aplican a tu empresa (Principal, Fiscal o NIF).</div> <div>📂 <b>Paso 3:</b> Carga las plantillas de <b>Saldos Iniciales</b> y/o <b>Movimientos</b> según cada libro — si vas a migrar Movimientos, también carga los informes de Consecutivos y Tipos de Documentos que aparecen junto a esa plantilla.</div> <div>🔍 <b>Paso 4:</b> El validador te indicará qué debes corregir, en qué fila está el error y la razón.</div> <div>✏️ <b>Paso 5:</b> Corrige los errores en tu archivo Excel y vuelve a cargarlo.</div> <div>✅ <b>Paso 6:</b> Cuando no existan errores, tu plantilla estará lista para la conciliación.</div> </div> <div style="margin-top:14px;padding-top:12px;border-top:1px solid #BFDBFE;font-size:var(--fs-aux,12px);color:#1F639F;"> 📚 <b>Libros seleccionados:</b> {" &nbsp;·&nbsp; ".join(libros_sel) if libros_sel else "<span style='color:#DC2626'>Ninguno — selecciona al menos uno en el menú izquierdo</span>"} </div> </div>''', unsafe_allow_html=True)
+  st.markdown(f'''<div style="background:linear-gradient(135deg,#EFF6FF,#DBEAFE);border-radius:14px;padding:24px 28px;margin-bottom:20px;border-left:6px solid #0D4170;box-shadow:0 4px 16px rgba(13,65,112,0.10);"> <div style="font-size:var(--fs-pagina,24px);font-weight:600;color:#0D4170;margin-bottom:8px;"> 📊 Etapa 3 — Saldos Iniciales y Movimientos </div> <div style="font-size:var(--fs-texto,14px);color:#374151;margin-bottom:18px;line-height:1.6"> Esta herramienta revisa tus plantillas <b>antes de importarlas al sistema</b>. Detecta errores con precisión y te indica <b>qué debes corregir, en qué fila se encuentra el error y por qué</b>, para que llegues a la conciliación sin contratiempos. </div> <div style="font-size:var(--fs-subtitulo,16px);font-weight:600;color:#0D4170;margin-bottom:10px;">📋 ¿Cómo usarlo?</div> <div style="display:flex;flex-direction:column;gap:8px;font-size:var(--fs-texto,14px);color:#1E293B;line-height:1.5"> <div>📥 <b>Paso 1:</b> Desde el menú izquierdo, carga los informes requeridos (PUC Principal, PUC Fiscal, Centros de Costos, Terceros).</div> <div>📚 <b>Paso 2:</b> Selecciona los <b>libros contables</b> que aplican a tu empresa (Principal, Fiscal o NIF).</div> <div>📂 <b>Paso 3:</b> Carga las plantillas de <b>Saldos Iniciales</b> y/o <b>Movimientos</b> según cada libro — si vas a migrar Movimientos, también carga los informes de Consecutivos y Tipos de Documentos que aparecen junto a esa plantilla.</div> <div>🔍 <b>Paso 4:</b> El validador te indicará qué debes corregir, en qué fila está el error y la razón.</div> <div>✏️ <b>Paso 5:</b> Corrige los errores en tu archivo Excel y vuelve a cargarlo.</div> <div>✅ <b>Paso 6:</b> Cuando no existan errores, tu plantilla estará lista para la conciliación.</div> </div> <div style="margin-top:14px;padding-top:12px;border-top:1px solid #BFDBFE;font-size:var(--fs-aux,12px);color:#1F639F;"> 📚 <b>Libros seleccionados:</b> {" &nbsp;·&nbsp; ".join(libros_sel) if libros_sel else "<span style='color:#DC2626'>Ninguno — selecciona al menos uno en el menú izquierdo</span>"} </div> </div>''', unsafe_allow_html=True)
 
 if not hay_archivos:
     st.stop()
@@ -12281,7 +12308,7 @@ if not nombre_cliente or not nit_cliente:
 
 if nombre_cliente or nit_cliente:
     _badge_nit = f'<span style="background:{C_MID};color:white;padding:3px 12px;border-radius:20px;font-size:var(--fs-aux,12px);font-weight:600">{_id_label_actual()} {nit_cliente}</span>' if nit_cliente else ""
-    st.markdown(f'<div style="background:white;border-radius:12px;padding:14px 22px;margin-bottom:18px;border-left:5px solid {C_MID};box-shadow:0 2px 10px rgba(0,0,0,0.06);display:flex;align-items:center;gap:12px"><span style="font-size:var(--fs-seccion,18px);font-weight:700;color:{C_DARK}">{nombre_cliente or "Cliente"}</span>{_badge_nit}</div>', unsafe_allow_html=True)
+    st.markdown(f'<div style="background:white;border-radius:12px;padding:14px 22px;margin-bottom:18px;border-left:5px solid {C_MID};box-shadow:0 2px 10px rgba(0,0,0,0.06);display:flex;align-items:center;gap:12px"><span style="font-size:var(--fs-tarjeta,18px);font-weight:700;color:{C_DARK}">{nombre_cliente or "Cliente"}</span>{_badge_nit}</div>', unsafe_allow_html=True)
 
 # Leyenda de categorías — debajo del nombre de la empresa (solo Etapa 3)
 if etapa_sel == "Etapa 3 — SI y Movimientos":
@@ -12390,10 +12417,10 @@ if total_plantillas > 0:
         st.markdown(f'<div class="card blue"><div class="card-label">PLANTILLAS REVISADAS</div><div class="card-value">{total_plantillas}</div></div>', unsafe_allow_html=True)
     with c2:
         color = 'green' if total_errores_global == 0 else 'red'
-        st.markdown(f'<div class="card {color}"><div class="card-label">RESULTADO</div><div class="card-value" style="font-size:var(--fs-tarjeta,16px)">{"✅ Sin inconsistencias" if total_errores_global == 0 else "⚠️ Con inconsistencias"}</div><div class="card-sub">{"Listo para importar" if total_errores_global == 0 else "Revisa el detalle más abajo"}</div></div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="card {color}"><div class="card-label">RESULTADO</div><div class="card-value" style="font-size:var(--fs-subtitulo,16px)">{"✅ Sin inconsistencias" if total_errores_global == 0 else "⚠️ Con inconsistencias"}</div><div class="card-sub">{"Listo para importar" if total_errores_global == 0 else "Revisa el detalle más abajo"}</div></div>', unsafe_allow_html=True)
     with c3:
         estado = "✅ Listo para importar" if total_errores_global == 0 else "⚠️ Requiere ajustes"
-        st.markdown(f'<div class="card {"green" if total_errores_global == 0 else "red"}"><div class="card-label">ESTADO GENERAL</div><div class="card-value" style="font-size:var(--fs-tarjeta,16px)">{estado}</div></div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="card {"green" if total_errores_global == 0 else "red"}"><div class="card-label">ESTADO GENERAL</div><div class="card-value" style="font-size:var(--fs-subtitulo,16px)">{estado}</div></div>', unsafe_allow_html=True)
 
     _listas_e3 = [(_n.replace('SI ', 'Saldos Iniciales ').replace('MOV ', 'Movimientos '), _n, _c, 'si' if _n.startswith('SI ') else 'mov')
                   for _n, _e, _d, _c in plantillas_resultados_export if not _e]
@@ -12417,7 +12444,7 @@ if total_plantillas > 0:
         hay_errores_reales = any(len(e[1]) > 0 for e in plantillas_resultados_export)
         if hay_errores_reales:
             # Banner de descarga de plantillas marcadas (estilo Etapa 1)
-            st.markdown('<div style="background:linear-gradient(135deg,#FEF2F2,#FEE2E2);border:1px solid #FECACA;border-left:6px solid #DC2626;border-radius:12px;padding:18px 22px;margin:18px 0 10px 0"><div style="font-size:var(--fs-tarjeta,16px);font-weight:700;color:#991B1B;margin-bottom:6px">📥 Descarga tu plantilla con los errores marcados</div><div style="font-size:var(--fs-texto,14px);color:#7F1D1D">Cada celda con inconsistencias está <b>resaltada en rojo</b> con un comentario que te explica qué corregir, fila por fila. Ábrela en Excel, corrige las celdas rojas y vuelve a cargarla aquí para validar de nuevo.</div></div>', unsafe_allow_html=True)
+            st.markdown('<div style="background:linear-gradient(135deg,#FEF2F2,#FEE2E2);border:1px solid #FECACA;border-left:6px solid #DC2626;border-radius:12px;padding:18px 22px;margin:18px 0 10px 0"><div style="font-size:var(--fs-subtitulo,16px);font-weight:700;color:#991B1B;margin-bottom:6px">📥 Descarga tu plantilla con los errores marcados</div><div style="font-size:var(--fs-texto,14px);color:#7F1D1D">Cada celda con inconsistencias está <b>resaltada en rojo</b> con un comentario que te explica qué corregir, fila por fila. Ábrela en Excel, corrige las celdas rojas y vuelve a cargarla aquí para validar de nuevo.</div></div>', unsafe_allow_html=True)
             st.markdown('<style>div[data-testid="stDownloadButton"]>button{background:#DC2626!important;color:white!important;border:none!important;font-weight:600!important;border-radius:10px!important;width:100%!important;}div[data-testid="stDownloadButton"]>button:hover{background:#b91c1c!important;}</style>', unsafe_allow_html=True)
             _botones_marcadas = []
             _gen_pendientes = [p for p in plantillas_resultados_export if len(p[1]) > 0]

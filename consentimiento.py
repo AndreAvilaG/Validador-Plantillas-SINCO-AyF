@@ -234,7 +234,7 @@ def _dar_acceso(datos, correo, registrada=False):
 # Escala: página 24 px · sección y ventanas 18 px · tarjetas y observaciones 16 px · texto, instrucciones, botones y etiquetas 14 px · información complementaria 12 px (nada menor).
 # El validador define las MISMAS variables en su CSS global (la pantalla de consentimiento se dibuja ANTES de ese CSS); una prueba verifica que los valores coincidan.
 TIPOGRAFIA_CSS = ("@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap');\n"
-                  ":root{--fuente:'Roboto','Segoe UI',sans-serif;--fs-pagina:24px;--fs-seccion:18px;--fs-tarjeta:16px;--fs-texto:14px;--fs-aux:12px;--lh-lectura:1.5;--fw-titulo:600;--fw-boton:500;--fw-texto:400;}\n"
+                  ":root{--fuente:'Roboto','Segoe UI',sans-serif;--fs-pagina:24px;--fs-seccion:20px;--fs-tarjeta:18px;--fs-subtitulo:16px;--fs-texto:14px;--fs-aux:12px;--lh-lectura:1.5;--fw-titulo:600;--fw-boton:500;--fw-texto:400;}\n"
                   "html,body,[class*=\"css\"],button,input,textarea,select{font-family:var(--fuente);}\n"
                   "html,body,[class*=\"css\"]{font-size:var(--fs-texto);line-height:var(--lh-lectura);}\n"
                   "/* Textos de Streamlit que traen su propia fuente («Source Sans») o tamaño: se llevan a la escala (Roboto; 14 px; botones en peso Medium). Los íconos (Material) no se tocan. */\n"
@@ -251,9 +251,9 @@ _CSS = "<style>" + TIPOGRAFIA_CSS + """
     background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 18px; box-shadow: 0 10px 34px rgba(13,65,112, .13); }
 [data-testid="stMainBlockContainer"] [data-testid="stVerticalBlock"] { gap: .8rem !important; }
 .cs-cab { background: #2A426E; color: #fff; border-radius: 14px; padding: 34px 20px 30px; text-align: center; margin-bottom: 12px; }
-.cs-cab .t1 { font-size: var(--fs-seccion,18px); font-weight: 800; letter-spacing: .2px; }
+.cs-cab .t1 { font-size: var(--fs-tarjeta,18px); font-weight: 800; letter-spacing: .2px; }
 .cs-cab .t2 { font-size: var(--fs-pagina,24px); font-weight: 700; margin-top: 2px; }
-.cs-cab .t3 { font-size: var(--fs-seccion,18px); font-weight: 500; margin-top: 2px; opacity: .9; }
+.cs-cab .t3 { font-size: var(--fs-tarjeta,18px); font-weight: 500; margin-top: 2px; opacity: .9; }
 .cs-logo { height: 76px; margin-bottom: 14px; }
 .cs-lec-cab { display: flex; justify-content: space-between; align-items: center; background: #2A426E; border-radius: 12px; padding: 10px 14px; margin-bottom: 8px; }
 .cs-lec-cab .l img { height: 30px; display: block; }
@@ -262,7 +262,7 @@ _CSS = "<style>" + TIPOGRAFIA_CSS + """
 .cs-lec-cab .pp { background: #DBEAFE; color: #1D4ED8; border-radius: 999px; font-size: var(--fs-aux,12px); font-weight: 700; padding: 3px 10px; white-space: nowrap; }
 [data-testid="stDialog"] [data-testid="stExpander"] { border: 2px solid #1D5FB8 !important; background: #EAF2FD !important; border-radius: 12px !important; box-shadow: 0 2px 8px rgba(29,95,184,.18); }
 [data-testid="stDialog"] [data-testid="stExpander"] summary { padding: 14px 16px !important; }
-[data-testid="stDialog"] [data-testid="stExpander"] summary p, [data-testid="stDialog"] [data-testid="stExpander"] summary span { color: #1D5FB8 !important; font-weight: 800 !important; font-size: var(--fs-tarjeta,16px) !important; }
+[data-testid="stDialog"] [data-testid="stExpander"] summary p, [data-testid="stDialog"] [data-testid="stExpander"] summary span { color: #1D5FB8 !important; font-weight: 800 !important; font-size: var(--fs-subtitulo,16px) !important; }
 [data-testid="stDialog"] [data-testid="stExpander"] summary:hover { background: #DCEAFB !important; }
 .cs-prog { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 0 0 16px; }
 .cs-prog .ps { display: flex; align-items: center; gap: 8px; color: #94A3B8; font-size: var(--fs-texto,14px); font-weight: 600; }
@@ -276,9 +276,9 @@ _CSS = "<style>" + TIPOGRAFIA_CSS + """
 @media (max-width: 640px) { .cs-prog { gap: 6px; } .cs-prog .ps { font-size: var(--fs-aux,12px); } .cs-prog .ln { flex-basis: 24px; } }
 [data-testid="stMainBlockContainer"] [data-testid="stExpander"] { border: 2px solid #1D5FB8 !important; background: #EAF2FD !important; border-radius: 12px !important; box-shadow: 0 2px 8px rgba(29,95,184,.18); }
 [data-testid="stMainBlockContainer"] [data-testid="stExpander"] summary { padding: 14px 16px !important; }
-[data-testid="stMainBlockContainer"] [data-testid="stExpander"] summary p, [data-testid="stMainBlockContainer"] [data-testid="stExpander"] summary span { color: #1D5FB8 !important; font-weight: 800 !important; font-size: var(--fs-tarjeta,16px) !important; }
+[data-testid="stMainBlockContainer"] [data-testid="stExpander"] summary p, [data-testid="stMainBlockContainer"] [data-testid="stExpander"] summary span { color: #1D5FB8 !important; font-weight: 800 !important; font-size: var(--fs-subtitulo,16px) !important; }
 [data-testid="stMainBlockContainer"] [data-testid="stExpander"] summary:hover { background: #DCEAFB !important; }
-.cs-lec-tit { font-size: var(--fs-seccion,18px); font-weight: 700; color: #0F172A; margin: 6px 0 2px; }
+.cs-lec-tit { font-size: var(--fs-tarjeta,18px); font-weight: 700; color: #0F172A; margin: 6px 0 2px; }
 .cs-lec-sub { font-size: var(--fs-aux,12px); color: #64748B; text-transform: uppercase; margin-bottom: 8px; }
 .cs-info2 { background: #F1F1F2; border-radius: 10px; padding: 12px 14px; margin-bottom: 8px; }
 .cs-info2 .a { font-weight: 700; color: #0F172A; font-size: var(--fs-texto,14px); margin-top: 6px; }
@@ -306,10 +306,10 @@ _CSS = "<style>" + TIPOGRAFIA_CSS + """
 [data-testid="stMainBlockContainer"] [data-baseweb="checkbox"]:has(input[aria-checked="true"]) > span:first-child, [data-testid="stDialog"] [data-baseweb="checkbox"]:has(input[aria-checked="true"]) > span:first-child { background-color: #0D4170 !important; border-color: #0D4170 !important; }
 [data-testid="stMainBlockContainer"] [data-testid="stCheckbox"] label[data-selected="true"] > div:nth-of-type(1), [data-testid="stDialog"] [data-testid="stCheckbox"] label[data-selected="true"] > div:nth-of-type(1) { background-color: #0D4170 !important; border-color: #0D4170 !important; }
 .cs-bien { background: #F0F7F1; border: 1px solid #BFE0C6; border-radius: 12px; padding: 14px 16px; text-align: center; margin: 4px 0 6px; }
-.cs-bien .t { font-size: var(--fs-seccion,18px); font-weight: 800; color: #14532D; margin-top: 4px; }
+.cs-bien .t { font-size: var(--fs-tarjeta,18px); font-weight: 800; color: #14532D; margin-top: 4px; }
 .st-key-cs_aviso_ok { background: #F0F7F1; border: 1px solid #BFE0C6; border-radius: 12px; padding: 14px 16px 6px; margin: 0 0 10px; }
 .cs-ok-t { display: flex; align-items: center; gap: 8px; }
-.cs-ok-t .n { font-weight: 700; color: #0F172A; font-size: var(--fs-tarjeta,16px); flex: 1; }
+.cs-ok-t .n { font-weight: 700; color: #0F172A; font-size: var(--fs-subtitulo,16px); flex: 1; }
 .cs-ok-t .ins { background: #DCFCE7; color: #15803D; font-size: var(--fs-aux,12px); font-weight: 700; border-radius: 999px; padding: 2px 10px; }
 .cs-ok-p { color: #334155; font-size: var(--fs-texto,14px); margin: 8px 0 2px; }
 .st-key-_consent_btn_consultar_aviso button { padding: 0 !important; min-height: 0 !important; }
@@ -325,14 +325,14 @@ _CSS = "<style>" + TIPOGRAFIA_CSS + """
 .cs-correo { font-size: var(--fs-texto,14px); color: #334155; margin: 6px 0 4px; }
 .cs-lec-intro { font-size: var(--fs-texto,14px); color: #475569; margin: 2px 0 8px; line-height: 1.5; }
 .cs-lec-ver { font-size: var(--fs-aux,12px); color: #64748B; margin: 0 0 10px; }
-[data-testid="stMainBlockContainer"] label p, [data-testid="stDialog"] label p { font-size: var(--fs-tarjeta,16px) !important; }
-[data-testid="stMainBlockContainer"] input { font-size: var(--fs-tarjeta,16px) !important; min-height: 54px !important; }
-[data-testid="stMainBlockContainer"] .stButton button { min-height: 54px !important; font-size: var(--fs-seccion,18px) !important; }
+[data-testid="stMainBlockContainer"] label p, [data-testid="stDialog"] label p { font-size: var(--fs-texto,14px) !important; }
+[data-testid="stMainBlockContainer"] input { font-size: var(--fs-texto,14px) !important; min-height: 54px !important; }
+[data-testid="stMainBlockContainer"] .stButton button { min-height: 54px !important; font-size: var(--fs-tarjeta,18px) !important; }
 [data-testid="stMainBlockContainer"] button[kind="primary"], [data-testid="stDialog"] button[kind="primary"] { background: #0D4170 !important; border-color: #0D4170 !important; color: #fff !important; font-weight: 700 !important; border-radius: 10px !important; }
 [data-testid="stMainBlockContainer"] button[kind="primary"]:hover:not(:disabled), [data-testid="stDialog"] button[kind="primary"]:hover:not(:disabled) { background: #14305C !important; }
 [data-testid="stMainBlockContainer"] button[kind="primary"]:disabled, [data-testid="stDialog"] button[kind="primary"]:disabled { background: #CBD5E1 !important; border-color: #CBD5E1 !important; color: #64748B !important; }
 [data-testid="stMainBlockContainer"] button[kind="secondary"], [data-testid="stDialog"] button[kind="secondary"] { border-radius: 10px !important; border: 1px solid #BFCBDD !important; color: #0D4170 !important; background: #fff !important; font-weight: 600 !important; }
-@media (max-width: 640px) { [data-testid="stMainBlockContainer"] { padding: 18px 16px 18px !important; border-radius: 14px; margin: 0 .35rem !important; width: auto !important; } .cs-cab .t1 { font-size: var(--fs-seccion,18px); } }
+@media (max-width: 640px) { [data-testid="stMainBlockContainer"] { padding: 18px 16px 18px !important; border-radius: 14px; margin: 0 .35rem !important; width: auto !important; } .cs-cab .t1 { font-size: var(--fs-tarjeta,18px); } }
 </style>"""
 
 _ESCUDO = ('<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0D4170" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'

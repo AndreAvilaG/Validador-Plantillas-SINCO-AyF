@@ -2469,10 +2469,10 @@ def render_conciliacion(df_r, tipo, tipo_label, info_cliente=None, err_si=None, 
         col_ = 'red' if con_diff > 0 else 'green'
         lbl_ = '⚠️ Con diferencias' if con_diff > 0 else '✅ Sin diferencias'
         st.markdown(f'<div class="card {col_}"><div class="card-label">{lbl_}</div><div class="card-value">{con_diff:,}</div><div class="card-sub">Requieren revisión</div></div>',unsafe_allow_html=True)
-    with c4: st.markdown(f'<div class="card"><div class="card-label">💰 Total {tipo_label}</div><div class="card-value" style="font-size:var(--fs-tarjeta,16px)">${tm:,.2f}</div><div class="card-sub">Saldo {tipo_label}</div></div>',unsafe_allow_html=True)
+    with c4: st.markdown(f'<div class="card"><div class="card-label">💰 Total {tipo_label}</div><div class="card-value" style="font-size:var(--fs-subtitulo,16px)">${tm:,.2f}</div><div class="card-sub">Saldo {tipo_label}</div></div>',unsafe_allow_html=True)
     with c5:
         col2_ = 'green' if abs(dn) < 1 else 'red'
-        st.markdown(f'<div class="card {col2_}"><div class="card-label">📊 Diferencia neta</div><div class="card-value" style="font-size:var(--fs-tarjeta,16px)">${dn:,.2f}</div><div class="card-sub">Módulo vs. Contabilidad</div></div>',unsafe_allow_html=True)
+        st.markdown(f'<div class="card {col2_}"><div class="card-label">📊 Diferencia neta</div><div class="card-value" style="font-size:var(--fs-subtitulo,16px)">${dn:,.2f}</div><div class="card-sub">Módulo vs. Contabilidad</div></div>',unsafe_allow_html=True)
 
     col_sem, col_xls_rapido = st.columns([5, 1])
     with col_sem:
@@ -2793,6 +2793,10 @@ html,body,[class*="css"]{{font-family:'Roboto','Segoe UI',sans-serif;font-size:v
 .main{{background:{C_GRAY};}}
 [data-testid="stAppViewBlockContainer"]{{padding-top:1rem!important;}}
 [data-testid="stSidebar"]{{background:{C_DARK}!important;}}
+/* Barra lateral un poco más ancha (30-dic-2026): «Arrastra o selecciona tu archivo» (14 px, semibold) cabe completo sin reducir la letra */
+section[data-testid="stSidebar"]{{width:320px!important;min-width:320px!important;}}
+section[data-testid="stSidebar"][data-collapsed="true"]{{margin-left:-20px!important;}}
+[data-testid="stSidebarContent"]{{padding-left:12px!important;padding-right:12px!important;}}
 [data-testid="stSidebar"] *{{color:white!important;}}
 [data-testid="stSidebar"] label{{color:white!important;font-weight:600;font-size:var(--fs-texto,14px);}}
 [data-testid="stSidebar"] .stFileUploader{{background:transparent!important;border:none!important;padding:0!important;margin-bottom:12px!important;}}
@@ -2841,7 +2845,7 @@ html,body,[class*="css"]{{font-family:'Roboto','Segoe UI',sans-serif;font-size:v
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzone"]{{
     background:#EFF6FF!important;border:1.5px dashed #93B4E0!important;border-radius:12px!important;
     min-height:52px!important;max-height:52px!important;display:flex!important;
-    align-items:center!important;justify-content:flex-start!important;
+    align-items:center!important;justify-content:center!important;
     cursor:pointer!important;transition:all 0.2s ease!important;padding:0 14px!important;}}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzone"]:hover,[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzone"].ada-arrastrando{{
     background:#DBEAFE!important;border-color:#315E92!important;box-shadow:none!important;}}
@@ -2870,13 +2874,19 @@ html,body,[class*="css"]{{font-family:'Roboto','Segoe UI',sans-serif;font-size:v
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"] span{{font-size:0!important;}}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"] span::before{{content:"";display:inline-block;width:20px;height:20px;margin-right:8px;vertical-align:middle;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%230D4170' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 16V4'/%3E%3Cpath d='m7 9 5-5 5 5'/%3E%3Cpath d='M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3'/%3E%3C/svg%3E") center/contain no-repeat;}}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"] span::after{{content:"Subir archivo";font-size:var(--fs-texto,14px);font-weight:700;color:{C_DARK};vertical-align:middle;}}
-/* Carga por clic o arrastrando (30-dic-2026): ícono a la izquierda; «Arrastra o sube tu archivo» y, debajo, «Formato .xlsx». El cargador sigue siendo el nativo de Streamlit */
-[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"]{{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:10px!important;width:100%!important;}}
+/* Carga por clic o arrastrando (30-dic-2026): ícono a la izquierda; «Arrastra o selecciona tu archivo» y, debajo, «Formato .xlsx». El cargador sigue siendo el nativo de Streamlit */
+[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"]{{display:flex!important;align-items:center!important;justify-content:center!important;gap:10px!important;width:100%!important;}}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"]::before{{content:"";flex:0 0 22px;width:22px;height:22px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 24 24' fill='none' stroke='%230D4170' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 16V4'/%3E%3Cpath d='m7 9 5-5 5 5'/%3E%3Cpath d='M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3'/%3E%3C/svg%3E") center/contain no-repeat;}}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"] div{{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:0!important;}}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"] span{{font-size:0!important;line-height:1.25!important;}}
-[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"] span::before{{content:"Arrastra o sube tu archivo"!important;display:block!important;font-size:var(--fs-texto,14px);font-weight:700;color:{C_DARK};margin:0!important;width:auto!important;height:auto!important;background:none!important;}}
+[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"] span::before{{content:"Arrastra o selecciona tu archivo"!important;display:block!important;font-size:var(--fs-texto,14px);font-weight:600;color:{C_DARK};margin:0!important;width:auto!important;height:auto!important;background:none!important;}}
 [data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"] span::after{{content:"Formato .xlsx";display:block;font-size:var(--fs-aux,12px);font-weight:400;color:#475569;}}
+/* Se mantiene igual en cualquier estado (31-dic-2026): textos alineados a la izquierda junto al ícono, conjunto centrado en el recuadro y borde SIEMPRE discontinuo (también con foco, hover o arrastre). */
+[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzone"],[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzone"]:hover,[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzone"]:focus,[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzone"]:focus-within,[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzone"].ada-arrastrando{{border-style:dashed!important;border-width:1.5px!important;}}
+[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"],[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"] > div,[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"] span,[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"] span::before,[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"] span::after{{text-align:left!important;}}
+/* Toda la superficie del recuadro abre el selector (30-dic-2026): el botón nativo de Streamlit se estira, transparente, sobre el recuadro vacío. Con archivo cargado no se superpone, para no tapar la «X» de quitar. */
+[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzone"]:not(:has([data-testid="stFileChip"])) > span:first-of-type{{position:absolute!important;inset:0!important;z-index:2!important;display:block!important;}}
+[data-testid="stSidebar"] .stFileUploader [data-testid="stFileUploaderDropzone"]:not(:has([data-testid="stFileChip"])) > span:first-of-type button{{display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;opacity:0!important;cursor:pointer!important;border:none!important;padding:0!important;margin:0!important;}}
 [data-testid="stSidebar"] .stFileUploader svg{{
     fill:{C_MID}!important;
     color:{C_MID}!important;
@@ -2934,9 +2944,9 @@ html,body,[class*="css"]{{font-family:'Roboto','Segoe UI',sans-serif;font-size:v
 .header-box p{{color:#BFDBFE;font-size:var(--fs-texto,14px);margin:5px 0 0 0;font-family:Roboto,Segoe UI,sans-serif;}}
 .logo-divider{{width:1px;height:44px;background:rgba(255,255,255,0.25);margin:0 4px;}}
 .cliente-badge{{background:white;border-radius:12px;padding:16px 22px;margin-bottom:22px;border-left:5px solid {C_MID};box-shadow:0 2px 10px rgba(0,0,0,0.06);}}
-.cliente-nombre{{font-size:var(--fs-seccion,18px);font-weight:700;color:{C_DARK};}}
+.cliente-nombre{{font-size:var(--fs-tarjeta,18px);font-weight:700;color:{C_DARK};}}
 .cliente-tag{{background:{C_MID};color:white;padding:4px 12px;border-radius:20px;font-size:var(--fs-aux,12px);font-weight:600;margin-left:8px;}}
-.seccion{{font-size:var(--fs-seccion,18px);font-weight:700;color:{C_DARK};border-left:6px solid {C_MID};padding:12px 18px;background:{C_BG};border-radius:0 10px 10px 0;margin:28px 0 16px 0;box-shadow:0 2px 8px rgba(74,127,181,0.12);}}
+.seccion{{font-size:var(--fs-tarjeta,18px);font-weight:700;color:{C_DARK};border-left:6px solid {C_MID};padding:12px 18px;background:{C_BG};border-radius:0 10px 10px 0;margin:28px 0 16px 0;box-shadow:0 2px 8px rgba(74,127,181,0.12);}}
 .card{{background:white;border-radius:12px;padding:18px 16px;box-shadow:0 2px 10px rgba(0,0,0,0.06);border-top:4px solid {C_MID};margin-bottom:12px;}}
 .card.green{{border-top-color:{C_GREEN};}} .card.red{{border-top-color:{C_RED};}}
 .card.orange{{border-top-color:{C_ORANGE};}} .card.blue{{border-top-color:{C_MID};}}
@@ -3050,7 +3060,7 @@ html,body,[class*="css"]{{font-family:'Roboto','Segoe UI',sans-serif;font-size:v
             '<b>contra el módulo contable del sistema SINCO</b>. '
             'Detecta diferencias, documentos sin cuadre y genera un informe de diagnóstico completo.'
             '</div>'
-            '<div style="font-size:var(--fs-tarjeta,16px);font-weight:600;color:#0D4170;margin-bottom:10px;">📋 ¿Cómo usarlo?</div>'
+            '<div style="font-size:var(--fs-subtitulo,16px);font-weight:600;color:#0D4170;margin-bottom:10px;">📋 ¿Cómo usarlo?</div>'
             '<div style="display:flex;flex-direction:column;gap:8px;font-size:var(--fs-texto,14px);color:#1E293B;line-height:1.5">'
             '<div>📄 <b>Paso 1:</b> Carga el informe de <b>Cuentas por Cobrar</b> y/o <b>Cuentas por Pagar</b> exportado desde SINCO ERP, generarlo con la fecha de corte de la migración. Para CxC, en el filtro "Tipo documento" no seleccionar ninguno.</div>'
             '<div>📂 <b>Paso 2:</b> Carga la <b>Plantilla de Saldos Iniciales</b> y/o la <b>Plantilla de Movimientos</b> (al menos una es obligatoria).</div>'
